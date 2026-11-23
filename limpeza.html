@@ -116,7 +116,7 @@ main{padding-bottom:80px}
   </ol>
   <div class="nota" style="background:#EEF5F4;color:#1F5F57">
     • Só aparecem as limpezas que lhe foram atribuídas: o <b>dia</b> e o <b>imóvel</b>.<br>
-    • O botão <b>Comecei</b> só aparece perto do dia da limpeza (da véspera até 2 dias depois).<br>
+    • O botão <b>Comecei</b> aparece no dia da limpeza (e até 2 dias depois, se ficou atrasada).<br>
     • A hora fica registada sozinha — não precisa de escrever nada.<br>
     • <b>↻</b> (em cima, à direita) atualiza a lista.
   </div>
@@ -149,10 +149,13 @@ function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.remove('hide
 /* ---------- o link (fica guardado neste telemóvel) ---------- */
 let TOKEN=null;
 (function(){
-  const q=new URLSearchParams(location.search).get('c');
+  const q0=new URLSearchParams(location.search).get('c');
+  /* tolera lixo colado ao link (ex.: um ")" ou "." que o WhatsApp junta) */
+  const m=(q0||'').match(/[A-Za-z0-9_-]{32,128}/),q=m?m[0]:null;
   const ok=s=>/^[A-Za-z0-9_-]{32,128}$/.test(s||'');
   let guardado=null;try{guardado=localStorage.getItem(LS);}catch(e){}
   if(ok(q)){TOKEN=q;try{localStorage.setItem(LS,q);}catch(e){}}
+  else if(q0){TOKEN=null;window.__linkMau=true;}   // link estragado: não usar o de outra pessoa guardado neste telemóvel
   else if(ok(guardado))TOKEN=guardado;
 })();
 
@@ -167,7 +170,7 @@ async function rpc(fn,args){
 /* ---------- estado e desenho ---------- */
 const E={dados:null,erro:null,anular:{}};
 async function carregar(manual){
-  if(!TOKEN){E.dados={ok:false,semLink:true};desenhar();return;}
+  if(!TOKEN){E.dados={ok:false,semLink:true,mau:!!window.__linkMau};desenhar();return;}
   try{E.dados=await rpc('limpeza_dados',{p_token:TOKEN});E.erro=null;E.quando=new Date();if(manual)toast('Atualizado ✓',1500);}
   catch(e){E.erro=navigator.onLine===false?'Sem internet. Verifique os dados móveis ou o Wi-Fi.':'Não foi possível ligar. Tente de novo daqui a pouco.';if(manual||!E.dados)toast(E.erro,4000);}
   desenhar();
@@ -176,21 +179,22 @@ function rotuloDia(s,hoje){
   if(s===hoje)return'Hoje';if(s===addD(hoje,1))return'Amanhã';if(s===addD(hoje,-1))return'Ontem';
   const d=new Date(pd(s));return DS[d.getUTCDay()]+', '+d.getUTCDate()+' '+MS[d.getUTCMonth()];
 }
-const podeComecar=(l,hoje)=>l.data&&l.data>=addD(hoje,-2)&&l.data<=addD(hoje,1);
+const podeComecar=(l,hoje)=>l.data&&l.data>=addD(hoje,-2)&&l.data<=hoje;   // do próprio dia até 2 dias depois (amanhã ainda não)
 function desenhar(){
   const d=E.dados,m=$('main');
   if(!d){m.innerHTML=E.erro?`<div class="aviso"><h3>📶 Sem ligação</h3><p>${esc(E.erro)}</p><button class="big" onclick="carregar(true)">Tentar de novo</button></div>`:'';return;}
   if(!d.ok){
     $('ola').textContent='Gestão AL';
-    m.innerHTML=`<div class="aviso"><h3>🔒 ${d.semLink?'Falta o link':'Link desativado'}</h3><p>${d.semLink?'Abra o link que recebeu por mensagem (WhatsApp ou SMS).':'Este link já não está ativo. Fale com o responsável para receber um link novo.'}</p></div>`;
+    m.innerHTML=`<div class="aviso"><h3>🔒 ${d.mau?'Link incompleto':d.semLink?'Falta o link':'Link desativado'}</h3><p>${d.mau?'O link parece estar cortado ou com letras a mais. Abra-o outra vez a partir da mensagem que recebeu, ou peça um link novo ao responsável.':d.semLink?'Abra o link que recebeu por mensagem (WhatsApp ou SMS).':'Este link já não está ativo. Fale com o responsável para receber um link novo.'}</p></div>`;
     return;
   }
   $('ola').textContent='Olá, '+d.nome;
   const hoje=d.hoje,L=d.limpezas||[];
-  const curso=L.filter(l=>l.inicio&&!l.fim);
+  const curso=L.filter(l=>l.inicio&&!l.fim&&l.estado!=='feita');
   const porFazer=L.filter(l=>!l.inicio&&!l.fim&&l.estado!=='feita');
   const atuais=porFazer.filter(l=>podeComecar(l,hoje)&&l.data<=hoje);
   const proximas=porFazer.filter(l=>l.data>hoje);
+  const antigas=porFazer.filter(l=>l.data<hoje&&!podeComecar(l,hoje));
   const feitas=L.filter(l=>l.fim||l.estado==='feita').sort((a,b)=>a.data<b.data?1:-1);
   let h='';
   if(mostrarBotaoInstalar())h+=`<button class="inst" onclick="instalar()"><span>📲</span>Pôr ícone no telemóvel<small style="margin-left:auto;font-weight:400;color:var(--ink2)">1 toque</small></button>`;
@@ -198,6 +202,7 @@ function desenhar(){
   if(curso.length){h+='<h2>⏳ A decorrer</h2>'+curso.map(l=>cartao(l,hoje,'curso')).join('');}
   if(atuais.length){h+='<h2>🧹 Para fazer</h2>'+atuais.map(l=>cartao(l,hoje,'fazer')).join('');}
   if(!curso.length&&!atuais.length)h+=`<div class="empty" style="margin-top:6px">✅ Não há limpezas para hoje.</div>`;
+  if(antigas.length){h+='<h2>⚠️ Em atraso</h2>'+antigas.map(l=>`<div class="mini" style="background:#FDECEA"><span class="dot" style="background:${esc(l.cor||'#2FB5A5')}"></span><b>${esc(l.imovel)}</b><small>${esc(rotuloDia(l.data,hoje))}<br>fale com o responsável</small></div>`).join('');}
   if(proximas.length){h+='<h2>📅 Próximas</h2>'+proximas.map(l=>{
     const amanha=l.data===addD(hoje,1);
     return amanha?cartao(l,hoje,'fazer'):`<div class="mini"><span class="dot" style="background:${esc(l.cor||'#2FB5A5')}"></span><b>${esc(l.imovel)}</b><small>${esc(rotuloDia(l.data,hoje))}</small></div>`;}).join('');}
@@ -212,12 +217,13 @@ function cartao(l,hoje,tipo){
   const est=tipo==='curso'?'curso':l.data<hoje?'atrasada':l.data===hoje?'hoje':l.data===addD(hoje,1)?'amanha':'';
   let h=`<div class="card ${est}" style="border-left-color:${cor}"><div class="top"><span class="im">${esc(l.imovel)}</span><span class="dt">${esc(rotuloDia(l.data,hoje))}</span></div>`;
   if(tipo==='curso'){
-    h+=`<div class="st">Começou às <b>${hora(l.inicio)}</b></div><div class="timer" data-ini="${esc(l.inicio)}">—</div>
+    const dIni=new Date(l.inicio),diaIni=new Date(dIni.getTime()-dIni.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+    h+=`<div class="st">Começou ${diaIni!==hoje?esc(rotuloDia(diaIni,hoje).toLowerCase())+' ':''}às <b>${hora(l.inicio)}</b></div><div class="timer" data-ini="${esc(l.inicio)}">—</div>
         <button class="big fim" onclick="pedir('fim','${l.id}')">■ Terminei</button>`;
     if(E.anular[l.id]&&Date.now()-new Date(l.inicio)<15*6e4)h+=`<button class="lnk" onclick="pedir('anular_inicio','${l.id}')">Carreguei por engano — anular</button>`;
   }else if(podeComecar(l,hoje)){
     h+=`<div class="st">Ao chegar ao imóvel, carregue em <b>Comecei</b>.</div><button class="big" onclick="pedir('inicio','${l.id}')">▶ Comecei</button>`;
-  }else h+=`<div class="st">Pode carregar em "Comecei" no próprio dia.</div>`;
+  }else h+=`<div class="st">${l.data>hoje?'O botão <b>Comecei</b> aparece no dia da limpeza.':'Esta limpeza já passou — fale com o responsável.'}</div>`;
   return h+'</div>';
 }
 function tique(){document.querySelectorAll('.timer[data-ini]').forEach(e=>{e.textContent='⏱ '+dur(Date.now()-new Date(e.dataset.ini))});}
@@ -243,7 +249,7 @@ async function confirmar(){
   try{
     const r=await rpc('limpeza_marcar',{p_token:TOKEN,p_tarefa:id,p_acao:acao,p_nota:acao==='fim'?$('cfNota').value:null});
     if(!r.ok){
-      const m={link:'Este link já não está ativo.',dia:'Esta limpeza só pode ser registada no próprio dia.',sem_inicio:'Primeiro carregue em "Comecei".',anular:'Já não é possível anular (passaram mais de 15 minutos).',tarefa:'Esta limpeza já não lhe está atribuída.'}[r.erro]||'Não foi possível registar.';
+      const m={link:'Este link já não está ativo.',dia:'Esta limpeza só pode ser começada no próprio dia.',sem_inicio:'Primeiro carregue em "Comecei".',anular:'Já não é possível anular (passaram mais de 15 minutos).',tarefa:'Esta limpeza já não lhe está atribuída.'}[r.erro]||'Não foi possível registar.';
       toast(m,4500);fecharConf();await carregar();return;
     }
     if(acao==='inicio')E.anular[id]=1;else delete E.anular[id];
