@@ -114,7 +114,7 @@ h3.sec{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 .ov{position:fixed;inset:0;background:rgba(31,28,24,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50}
 .sheet{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92dvh;overflow-y:auto}
 .sheet h2{font-size:17px;margin-bottom:2px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.row2>*{min-width:0}.row2 input{min-width:0;max-width:100%}
 .sheet .acts{display:flex;gap:8px;margin-top:16px}
 .sheet .acts .btn{flex:1}
 .nights{font-size:12px;color:var(--ink2);margin-top:6px;min-height:17px}
@@ -247,7 +247,7 @@ h3.ajg{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 <!-- APP -->
 <div id="app" class="hide">
   <header>
-    <div class="t"><div class="logo" style="width:32px;height:32px;font-size:13px;border-radius:9px">AL</div> Gestão AL <span class="badge hide" id="demoBadge">EXEMPLO</span><small style="font-size:10px;color:var(--ink3);font-weight:600">v3.15</small></div>
+    <div class="t"><div class="logo" style="width:32px;height:32px;font-size:13px;border-radius:9px">AL</div> Gestão AL <span class="badge hide" id="demoBadge">EXEMPLO</span><small style="font-size:10px;color:var(--ink3);font-weight:600">v3.16</small></div>
     <a class="lnk hide" id="lnkGerirmais" href="index.html" title="Ir para a Gestão de Negócio (mesma conta)">Gerirmais ↗</a>
     <button class="ibtn" id="copiaBtn" onclick="abrirCopias()" title="Cópias na Google Drive">☁️</button>
     <button class="ibtn" onclick="sair()" title="Sair">⏻</button>
@@ -332,6 +332,8 @@ h3.ajg{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--
   <label class="fld" id="tRespBox"><span>Responsável (opcional)</span><input id="tResp" placeholder="Ex: D. Rosa"></label>
   <div id="tLimpBox" class="hide">
     <label class="fld"><span>🧽 Quem limpa (equipa de limpeza)</span><select id="tLimp"></select></label>
+    <div id="tAjBox" class="hide"><div class="note" id="tAjLista"></div>
+      <label class="fld" id="tLimp2Box"><span>👥 Juntar outra pessoa a esta limpeza (opcional)</span><select id="tLimp2"></select></label></div>
     <div class="row2">
       <label class="fld"><span>Começou</span><input id="tIni" type="datetime-local"></label>
       <label class="fld"><span>Terminou</span><input id="tFim" type="datetime-local"></label>
@@ -404,7 +406,7 @@ h3.ajg{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--
     <label class="fld"><span>Preço por hora (€, opcional)</span><input id="lPreco" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
   </div>
   <div class="fld"><span>Imóveis que limpa normalmente</span><div id="lAlojs" class="lchk"></div></div>
-  <div class="note">As limpezas destes imóveis (as novas e as já marcadas de hoje em diante) ficam atribuídas a esta pessoa. Podes sempre mudar uma limpeza em particular no separador Tarefas.</div>
+  <div class="note">As limpezas destes imóveis (as novas e as já marcadas de hoje em diante) ficam atribuídas a esta pessoa. Se o imóvel já tiver outra pessoa, a app pergunta se <b>ficam as duas</b> (cada uma com o seu link e as suas horas) ou se passa só para esta. Podes sempre mudar uma limpeza em particular no separador Tarefas.</div>
   <label style="display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px"><input type="checkbox" id="lAtivo" style="width:18px;height:18px"> Link ativo <small style="color:var(--ink3)">(desliga para bloquear o acesso)</small></label>
   <div id="lLinkBox" class="hide">
     <div class="lnkbox" id="lLink"></div>
@@ -563,7 +565,15 @@ h3.ajg{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--
     <li>Em <b>Começou</b> e <b>Terminou</b> corrige a data e hora (ex.: se a pessoa se esqueceu de carregar). Com hora de fim, a limpeza fica <b>feita</b>.</li>
     <li>Carrega em <b>Guardar</b>.</li>
   </ol></details>
-  <details class="aj"><summary><span class="n">17</span>Bloquear, trocar ou apagar o link de uma pessoa</summary><ol>
+  <details class="aj"><summary><span class="n">17</span>👥 Duas (ou mais) pessoas a limpar a mesma casa</summary><ol>
+    <li>Cada pessoa tem <b>o seu link</b>, o seu <b>▶ Comecei / ■ Terminei</b>, os seus avisos e as <b>suas horas</b> (e o seu pagamento).</li>
+    <li><b>Sempre as duas nessa casa</b>: na <b>Equipa de limpeza</b> → <b>✏️ Editar</b> a segunda pessoa → marca o imóvel → Guardar → responde <b>OK</b> («ficam as duas»). As limpezas desse imóvel (as que vêm e as seguintes) passam a aparecer no link das duas.</li>
+    <li><b>Só numa limpeza</b>: em <b>Tarefas</b> toca na limpeza → <b>👥 Juntar outra pessoa</b> → escolhe → Guardar.</li>
+    <li>Na lista aparece uma limpeza para cada pessoa, com <b>👥 com …</b>. A casa só fica <b>verde</b> quando todas terminarem.</li>
+    <li><b>Tirar uma pessoa</b>: abre a limpeza e carrega em <b>✕ tirar</b> ao lado do nome (só se ainda não começou). Para deixar de ir sempre àquela casa, desmarca o imóvel na ficha dela.</li>
+    <li>Se mudares o dia da reserva, a limpeza das duas muda junto. Se apagares a limpeza principal, a parte da outra pessoa também é apagada.</li>
+  </ol></details>
+  <details class="aj"><summary><span class="n">18</span>Bloquear, trocar ou apagar o link de uma pessoa</summary><ol>
     <li>Na <b>Equipa de limpeza</b>, carrega em <b>✏️ Editar</b> ao lado da pessoa.</li>
     <li><b>Bloquear</b>: desliga <b>Link ativo</b> → Guardar. O link deixa de funcionar (as horas ficam).</li>
     <li><b>Link novo</b> (ex.: perdeu o telemóvel): <b>🔄 Trocar link</b>. O antigo deixa logo de funcionar — envia-lhe o novo.</li>
@@ -627,6 +637,7 @@ h3.ajg{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--
     <li><b>A limpeza não aparece no link da pessoa</b> — confirma em Tarefas que a limpeza tem essa pessoa em "Quem limpa" e que a reserva está <b>Confirmada</b>.</li>
     <li><b>A pessoa diz "Link desativado"</b> — o link foi desligado ou trocado: em Equipa de limpeza → Editar → liga "Link ativo" ou envia o link novo.</li>
     <li><b>A pessoa mudou de telemóvel</b> — envia-lhe outra vez o link (📤 Enviar link) e ela volta a pôr o ícone.</li>
+    <li><b>Duas pessoas na mesma casa</b> — cada uma com o seu link e as suas horas; vê o tema «👥 Duas (ou mais) pessoas a limpar a mesma casa».</li>
     <li><b>Desmarcar uma limpeza feita</b> — ao tocar no ✓ de uma limpeza com horas, a app pergunta se quer apagar as horas (a pessoa volta a ver o botão Comecei).</li>
     <li><b>Esqueceu-se de carregar em Comecei/Terminei</b> — corrige as horas tu (tema "Corrigir horas ou mudar quem limpa").</li>
     <li><b>A pessoa não recebe avisos</b> — na Equipa de limpeza vê se tem "🔔 avisos ligados". Se não: ela abre o link e carrega em 🔔 Receber avisos. Se tiver bloqueado as notificações, tem de as permitir nas definições do telemóvel. No iPhone só funciona pelo ícone no ecrã.</li>
@@ -652,7 +663,7 @@ h3.ajg{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--
    ==================================================================== */
 const SUPA_URL='https://xkfshzlcwiuvztfdwvjm.supabase.co';   // MESMO projeto da gerirmais (Gestao de Negocio) → mesma conta, sem novo login
 const SUPA_KEY='sb_publishable_SGjww6C455tzA6wpIevT-w_t2X9lqMJ';   // chave publishable da gerirmais (pública; a segurança está no RLS)
-const VERSAO='3.15';
+const VERSAO='3.16';
 const GERIRMAIS_URL='index.html';
 
 /* ---------- utilitários ---------- */
@@ -847,6 +858,7 @@ async function carregarExtra(){
     sb.from('al_push').select('limpador_id,ultimo_aviso')]);
   if(t.error)throw t.error;if(m.error)throw m.error;
   S.tar=t.data;S.mov=m.data;
+  S.duasOk=S.tar.length?'ajuda_de' in S.tar[0]:S.aloj.length?'limpadores_extra' in S.aloj[0]:false;
   if(l.error){S.limp=[];S.limpOk=false;}else{S.limp=l.data;S.limpOk=true;}
   S.push=pu&&!pu.error?pu.data:null;
   if(n.error){S.notas=[];S.notasOk=false;}else{S.notas=n.data;S.notasOk=true;}
@@ -869,14 +881,18 @@ function demoLimpeza(r){
   if(nuvem())return;
   const ex=S.tar.find(t=>t.reserva_id===r.id&&t.tipo==='limpeza');
   if(r.estado==='confirmada'){
-    if(ex){if(ex.estado!=='feita'){ex.data=r.checkout;ex.alojamento_id=r.alojamento_id;}}
-    else S.tar.push({id:uuid(),reserva_id:r.id,alojamento_id:r.alojamento_id,tipo:'limpeza',titulo:'Limpeza após check-out',data:r.checkout,estado:'pendente',limpador_id:(S.aloj.find(a=>a.id===r.alojamento_id)||{}).limpador_id||null});
-  }else if(ex&&ex.estado==='pendente')S.tar=S.tar.filter(t=>t!==ex);
+    if(ex){if(ex.estado!=='feita'){ex.data=r.checkout;ex.alojamento_id=r.alojamento_id;demoSeguem(ex);}}
+    else{const m={id:uuid(),reserva_id:r.id,alojamento_id:r.alojamento_id,tipo:'limpeza',titulo:'Limpeza após check-out',data:r.checkout,estado:'pendente',limpador_id:(S.aloj.find(a=>a.id===r.alojamento_id)||{}).limpador_id||null};S.tar.push(m);demoAjudas(m);}
+  }else if(ex&&ex.estado==='pendente'&&!S.tar.some(h=>h.ajuda_de===ex.id&&(h.estado!=='pendente'||h.inicio)))S.tar=S.tar.filter(t=>t.reserva_id!==r.id||t.tipo!=='limpeza'||t.estado!=='pendente');
 }
+/* no modo exemplo, imita a base de dados: partes das outras pessoas do imóvel / acompanham a principal */
+function demoAjudas(m){if(nuvem()||m.tipo!=='limpeza'||m.ajuda_de)return;const a=S.aloj.find(x=>x.id===m.alojamento_id);
+  extrasDe(a).forEach(p=>{if(p!==m.limpador_id&&!S.tar.some(h=>h.ajuda_de===m.id&&h.limpador_id===p))S.tar.push(novaAjuda(m,p));});}
+function demoSeguem(m){if(nuvem()||m.tipo!=='limpeza'||m.ajuda_de)return;S.tar.forEach(h=>{if(h.ajuda_de===m.id&&h.estado!=='feita'&&!h.inicio){h.data=m.data;h.alojamento_id=m.alojamento_id;h.titulo=m.titulo;}});}
 function demoExtra(){
   ['Portugal','Reino Unido','Brasil','Alemanha','Portugal','França'].forEach((p,i)=>{if(S.hosp[i])S.hosp[i].pais=p;});
   S.limp=[{id:uuid(),nome:'D. Rosa',telefone:'912345678',preco_hora:8,ativo:true,token:tokenNovo()},{id:uuid(),nome:'Limpezas Brilho, Lda',telefone:'',preco_hora:12,ativo:true,token:tokenNovo()}];S.limpOk=true;
-  S.aloj[0].limpador_id=S.aloj[1].limpador_id=S.limp[0].id;S.aloj[2].limpador_id=S.limp[1].id;
+  S.aloj[0].limpador_id=S.aloj[1].limpador_id=S.limp[0].id;S.aloj[2].limpador_id=S.limp[1].id;S.aloj[2].limpadores_extra=[S.limp[0].id];
   S.tar=[];S.res.forEach(demoLimpeza);
   const t=hoje(),A=S.aloj[0].id,B=S.aloj[1].id,C=S.aloj[2].id;
   const passada=S.tar.find(x=>x.data<t);if(passada){passada.estado='feita';const d0=new Date(pd(passada.data)+10*36e5);passada.inicio=new Date(d0.getTime()+5*6e4).toISOString();passada.fim=new Date(d0.getTime()+(2*60+20)*6e4).toISOString();passada.nota_limpeza='Falta detergente da loiça';}
@@ -918,8 +934,9 @@ function renderTarefas(m){
 function cartaoTarefa(t){
   const [ic,nm]=TIPOS_T[t.tipo]||TIPOS_T.lembrete,r=t.reserva_id?S.res.find(x=>x.id===t.reserva_id):null,feita=t.estado==='feita';
   const lp=t.tipo==='limpeza'&&t.limpador_id?nomeLimp(t.limpador_id):'';
+  const outros=t.tipo==='limpeza'?grupoLimp(t).filter(x=>x!==t&&x.limpador_id).map(x=>nomeLimp(x.limpador_id)):[];
   const hrs=t.tipo==='limpeza'&&t.inicio?(t.fim?'⏱ '+horaL(t.inicio)+'–'+horaL(t.fim)+' ('+durFmt(minutosT(t))+')':'⏳ a limpar desde '+horaL(t.inicio)):'';
-  const sub=[nomeAloj(t.alojamento_id),r&&nomeHosp(r)?'saída de '+nomeHosp(r):'',lp?'🧽 '+lp:'',t.responsavel&&!lp?'👤 '+t.responsavel:'',hrs,t.nota_limpeza?'💬 '+t.nota_limpeza:''].filter(Boolean).map(esc).join(' · ');
+  const sub=[nomeAloj(t.alojamento_id),r&&nomeHosp(r)?'saída de '+nomeHosp(r):'',lp?'🧽 '+lp:'',outros.length?'👥 com '+outros.join(' e '):'',t.responsavel&&!lp?'👤 '+t.responsavel:'',hrs,t.nota_limpeza?'💬 '+t.nota_limpeza:''].filter(Boolean).map(esc).join(' · ');
   const T0=hoje(),stl=t.tipo!=='limpeza'?'':feita||t.fim?' st-feita':t.inicio?' st-curso':!t.data?'':t.data<T0?' st-atrasada':t.data===T0?' st-falta':t.data===addD(T0,1)?' st-amanha':'';
   return`<div class="ev${feita?' feita':''}${stl}" onclick="abrirTarefa('${t.id}')">
     <div class="d"><b>${t.data?new Date(pd(t.data)).getUTCDate():'—'}</b><span>${t.data?MS[new Date(pd(t.data)).getUTCMonth()]:''}</span></div>
@@ -951,7 +968,7 @@ function abrirTarefa(id){
   $('tIni').value=t&&t.inicio?paraInput(t.inicio):'';$('tFim').value=t&&t.fim?paraInput(t.fim):'';
   S._tOrig={estado:$('tEst').value,ini:$('tIni').value,fim:$('tFim').value,limp:t?(t.limpador_id||''):null};
   $('tLimpInfo').innerHTML=(t&&t.inicio&&t.fim?`⏱ Duração: <b>${durFmt(minutosT(t))}</b>. `:'')+(t&&t.nota_limpeza?`💬 Nota de quem limpou: <b>${esc(t.nota_limpeza)}</b><br>`:'')+'As horas são registadas pela pessoa no link dela (botões Comecei / Terminei). Aqui podes corrigir, se for preciso.';
-  tTipoMudou();tLimpPadrao();
+  tAjDesenhar(t);tTipoMudou();tLimpPadrao();
   abrir('mTar');
 }
 async function guardarTarefa(){
@@ -971,15 +988,65 @@ async function guardarTarefa(){
     /* não apagar o que a pessoa da limpeza registou entretanto (Comecei/Terminei) com a janela aberta */
     if(S.editT&&!horasMudaram&&o.estado===O.estado)delete o.estado;
   }else if(S.editT&&S._tOrig&&o.estado===S._tOrig.estado)delete o.estado;
-  try{await gravar('al_tarefas',o);fechar('mTar');render();toast(S.editT?'Tarefa atualizada ✓':'Tarefa criada ✓');}catch(e){toast('Não foi possível guardar: '+(e.message||e),4500);}
+  const p2=o.tipo==='limpeza'&&duasOk()&&!$('tAjBox').classList.contains('hide')&&!$('tLimp2Box').classList.contains('hide')?$('tLimp2').value:'';
+  if(o.tipo==='limpeza'){const cur=S.editT?S.tar.find(x=>x.id===S.editT):null;
+    if(o.limpador_id&&cur&&grupoLimp(cur).some(x=>x!==cur&&x.limpador_id===o.limpador_id)){toast('Essa pessoa já está nesta limpeza (👥). Escolhe outra.');return;}
+    if(p2&&p2===o.limpador_id){toast('Escolheste a mesma pessoa duas vezes.');return;}}
+  const novo=!S.editT;
+  try{
+    if(novo&&o.tipo==='limpeza'){o.id=uuid();await inserirTarefa(o);}else await gravar('al_tarefas',o);
+    const m=S.tar.find(x=>x.id===(o.id||S.editT));
+    if(m&&m.tipo==='limpeza')demoSeguem(m);
+    if(p2&&m){await opsTar([novaAjuda(m,p2)],[],[]);if(nuvem())await carregar();}
+    fechar('mTar');render();toast((novo?'Tarefa criada ✓':'Tarefa atualizada ✓')+(p2?' 👥 '+nomeLimp(p2)+' também vê esta limpeza no link.':''),p2?4500:undefined);
+  }catch(e){if(novo)delete o.id;toast('Não foi possível guardar: '+(e.message||e),4500);}
 }
 async function apagarTarefa(){
-  if(!S.editT||!confirm('Apagar esta tarefa?'))return;
-  try{await apagarDe('al_tarefas',S.editT);fechar('mTar');render();toast('Tarefa apagada');}catch(e){toast('Erro: '+(e.message||e),4500);}
+  const t0=S.tar.find(x=>x.id===S.editT),G=t0&&t0.tipo==='limpeza'&&!t0.ajuda_de?grupoLimp(t0).slice(1):[];
+  if(!S.editT||!confirm('Apagar esta tarefa?'+(G.length?'\n\nA parte de '+G.map(h=>nomeLimp(h.limpador_id)||'outra pessoa').join(' e ')+' nesta limpeza também é apagada.':'')))return;
+  try{const id0=S.editT;await apagarDe('al_tarefas',id0);if(!nuvem())S.tar=S.tar.filter(x=>x.ajuda_de!==id0);fechar('mTar');render();toast('Tarefa apagada');}catch(e){toast('Erro: '+(e.message||e),4500);}
 }
 
 /* ================= EQUIPA DE LIMPEZA (link Comecei / Terminei) — v3.5 ================= */
 const limpDisponivel=()=>!nuvem()||S.limpOk;
+/* v3.16 — várias pessoas na mesma limpeza: cada uma tem a sua "parte" (tarefa com ajuda_de = limpeza principal) */
+const duasOk=()=>!nuvem()||!!S.duasOk;
+const extrasDe=a=>(a&&a.limpadores_extra||[]).filter(x=>x&&S.limp.some(l=>l.id===x));
+const quemA=a=>[a.limpador_id,...extrasDe(a)].filter((x,i,v)=>x&&v.indexOf(x)===i&&S.limp.some(l=>l.id===x));
+const grupoLimp=t=>{if(!t)return[];if(t.tipo!=='limpeza')return[t];const m=t.ajuda_de?(S.tar.find(x=>x.id===t.ajuda_de)||t):t;return[m,...S.tar.filter(x=>x.ajuda_de===m.id&&x!==m)];};
+const novaAjuda=(m,pid)=>({id:uuid(),reserva_id:m.reserva_id||null,alojamento_id:m.alojamento_id,tipo:'limpeza',titulo:m.titulo,data:m.data,estado:'pendente',limpador_id:pid,ajuda_de:m.id});
+async function opsTar(ins,upd,del){
+  if(!nuvem()){S.tar=S.tar.filter(t=>!del.includes(t.id));upd.forEach(([id,o])=>{const t=S.tar.find(x=>x.id===id);if(t)Object.assign(t,o);});
+    ins.forEach(o=>{if(!S.tar.some(h=>h.ajuda_de&&h.ajuda_de===o.ajuda_de&&h.limpador_id===o.limpador_id))S.tar.push({...o,criado_em:new Date().toISOString()});});return;}
+  if(del.length){const r=await S.sb.from('al_tarefas').delete().in('id',del);if(r.error)throw r.error;}
+  for(const[id,o]of upd){const r=await S.sb.from('al_tarefas').update(o).eq('id',id);if(r.error)throw r.error;}
+  for(const o of ins){const r=await S.sb.from('al_tarefas').insert(o);if(r.error&&r.error.code!=='23505')throw r.error;}
+}
+async function inserirTarefa(o){
+  if(!nuvem()){const t={...o,criado_em:new Date().toISOString()};S.tar.push(t);demoAjudas(t);return;}
+  const{error}=await S.sb.from('al_tarefas').insert(o);if(error)throw error;await carregar();
+}
+function tAjDesenhar(t){
+  const box=$('tAjBox');
+  if(!duasOk()||S.limp.length<2){box.classList.add('hide');$('tLimp2').innerHTML='';return;}
+  box.classList.remove('hide');
+  const G=t?grupoLimp(t):[],m=G[0],nm=x=>esc(x.limpador_id?nomeLimp(x.limpador_id):'sem pessoa');
+  if(t&&t.ajuda_de){
+    $('tAjLista').innerHTML=`👥 Esta é a parte de <b>${nm(t)}</b> numa limpeza feita com ${G.filter(x=>x!==t).map(x=>'<b>'+nm(x)+'</b>').join(' e ')||'outra pessoa'}. Cada pessoa regista as suas horas no seu link.${m&&m!==t?` <a href="#" onclick="abrirTarefa('${m.id}');return false">Abrir a limpeza principal ›</a>`:''}`;
+    $('tLimp2Box').classList.add('hide');$('tLimp2').innerHTML='';return;
+  }
+  const hs=G.slice(1);
+  $('tAjLista').innerHTML=hs.length?'👥 <b>Também nesta limpeza:</b> '+hs.map(h=>`<span style="white-space:nowrap">${nm(h)} ${h.fim||h.estado==='feita'?'✅':h.inicio?'🧽':'⏳'}${!h.inicio&&h.estado!=='feita'?` <a href="#" title="Tirar desta limpeza" onclick="tirarAjuda('${h.id}');return false">✕ tirar</a>`:''}</span>`).join(' · ')+'<br>Cada pessoa tem a limpeza no seu link e regista as suas horas.':'👥 São duas pessoas? Escolhe aqui a segunda — cada uma recebe a limpeza no seu link e regista as suas horas.';
+  const ja=new Set(G.map(x=>x.limpador_id).filter(Boolean));
+  $('tLimp2').innerHTML='<option value="">— mais ninguém —</option>'+S.limp.filter(l=>!ja.has(l.id)).map(l=>`<option value="${l.id}">${esc(l.nome)}${l.ativo?'':' (link desligado)'}</option>`).join('');
+  $('tLimp2Box').classList.remove('hide');
+}
+async function tirarAjuda(id){
+  const h=S.tar.find(x=>x.id===id);if(!h)return;
+  if(!confirm('Tirar '+(nomeLimp(h.limpador_id)||'esta pessoa')+' desta limpeza?\n\nDeixa de a ver no link dela.'))return;
+  try{await opsTar([],[],[id]);if(nuvem())await carregar();render();const t=S.tar.find(x=>x.id===S.editT);if(t)tAjDesenhar(t);toast('Retirada desta limpeza ✓');}
+  catch(e){toast('Erro: '+(e.message||e),4500);}
+}
 const nomeLimp=id=>id?((S.limp.find(l=>l.id===id)||{}).nome||'(pessoa apagada)'):'';
 const tokenNovo=()=>Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');
 const linkLimp=l=>new URL('limpeza.html?c='+encodeURIComponent(l.token),location.href).href;
@@ -995,7 +1062,7 @@ function semSQL(){toast('Falta ativar a Equipa de limpeza na base de dados (fich
 function abrirEquipa(){if(!limpDisponivel()){semSQL();return;}desenharEquipa();abrir('mEquipa');}
 function desenharEquipa(){
   $('eqLista').innerHTML=S.limp.length?S.limp.map(l=>{
-    const aj=S.aloj.filter(a=>a.limpador_id===l.id).map(a=>a.nome);
+    const aj=S.aloj.filter(a=>quemA(a).includes(l.id)).map(a=>{const o=quemA(a).filter(x=>x!==l.id).map(nomeLimp);return a.nome+(o.length?' (com '+o.join(' e ')+')':'');});
     return`<div class="eqc"><div class="t">🧽 ${esc(l.nome)} ${l.ativo?'':'<span class="tagoff">LINK DESLIGADO</span>'}</div>
       <div class="s">${avisosDe(l)}</div>
       <div class="s">${aj.length?'Imóveis: '+aj.map(esc).join(', '):'Sem imóvel atribuído'}${l.preco_hora!=null&&l.preco_hora!==''?' · '+eur(l.preco_hora)+'/hora':''}${l.telefone?' · 📞 '+esc(l.telefone):''}</div>
@@ -1030,8 +1097,8 @@ function abrirLimp(id){
   $('lNome').value=l?l.nome:'';$('lTel').value=l?(l.telefone||''):'';
   $('lPreco').value=l&&l.preco_hora!=null?String(l.preco_hora).replace('.',','):'';
   $('lAtivo').checked=l?l.ativo!==false:true;
-  $('lAlojs').innerHTML=S.aloj.length?S.aloj.map(a=>{const outro=a.limpador_id&&a.limpador_id!==(l&&l.id)?nomeLimp(a.limpador_id):'';
-    return`<label><input type="checkbox" value="${a.id}"${l&&a.limpador_id===l.id?' checked':''}><span style="width:10px;height:10px;border-radius:50%;background:${esc(a.cor||'#2FB5A5')}"></span>${esc(a.nome)}${outro?`<small>agora: ${esc(outro)}</small>`:''}</label>`;}).join(''):'<div class="note">Ainda não tens alojamentos.</div>';
+  $('lAlojs').innerHTML=S.aloj.length?S.aloj.map(a=>{const Q=quemA(a),outro=Q.filter(x=>x!==(l&&l.id)).map(nomeLimp).join(' e ');
+    return`<label><input type="checkbox" value="${a.id}"${l&&Q.includes(l.id)?' checked':''}><span style="width:10px;height:10px;border-radius:50%;background:${esc(a.cor||'#2FB5A5')}"></span>${esc(a.nome)}${outro?`<small>${l&&Q.includes(l.id)?'também':'agora'}: ${esc(outro)}</small>`:''}</label>`;}).join(''):'<div class="note">Ainda não tens alojamentos.</div>';
   $('lLinkBox').classList.toggle('hide',!l||!l.ativo);if(l)$('lLink').textContent=linkLimp(l);
   $('lDel').classList.toggle('hide',!l);
   abrir('mLimp');
@@ -1057,23 +1124,42 @@ async function guardarLimp(){
 }
 /* imóveis marcados → esta pessoa; limpezas ainda por começar (de hoje em diante) acompanham */
 async function atribuirImoveis(id,marcados){
-  const T=hoje(),mudar=[];
-  S.aloj.forEach(a=>{const tem=marcados.includes(a.id);
-    if(tem&&a.limpador_id!==id)mudar.push([a.id,id,a.limpador_id||null]);
-    else if(!tem&&a.limpador_id===id)mudar.push([a.id,null,id]);});
-  for(const[aid,novo,antigo]of mudar){
-    if(!nuvem()){
-      S.aloj.find(a=>a.id===aid).limpador_id=novo;
-      S.tar.forEach(t=>{if(t.tipo==='limpeza'&&t.alojamento_id===aid&&!t.inicio&&t.estado!=='feita'&&t.data&&t.data>=T&&(!t.limpador_id||t.limpador_id===antigo))t.limpador_id=novo;});
-      continue;
+  const T=hoje(),pessoa=nomeLimp(id)||'esta pessoa',ins=[],upd=[],del=[],alojU=[];
+  const abertas=aid=>S.tar.filter(t=>t.tipo==='limpeza'&&t.alojamento_id===aid&&!t.inicio&&t.estado!=='feita'&&t.data&&t.data>=T);
+  const parada=h=>h.inicio||h.fim||h.estado==='feita',comEx=o=>duasOk()?o:(delete o.limpadores_extra,o);
+  for(const a of S.aloj){
+    const tem=marcados.includes(a.id),ex=extrasDe(a),princ=a.limpador_id===id,extra=ex.includes(id);
+    const temPrinc=a.limpador_id&&S.limp.some(l=>l.id===a.limpador_id);
+    if(tem&&!princ&&!extra){
+      const outro=temPrinc?nomeLimp(a.limpador_id):'';
+      if(duasOk()&&temPrinc&&confirm('«'+a.nome+'» já é limpo por '+outro+'.\n\nOK → ficam as DUAS pessoas ('+outro+' e '+pessoa+'), cada uma com o seu link e as suas horas.\nCancelar → passa a ser só '+pessoa+'.')){
+        alojU.push([a,{limpadores_extra:[...ex,id]}]);
+        abertas(a.id).filter(m=>!m.ajuda_de&&m.limpador_id!==id&&!S.tar.some(h=>h.ajuda_de===m.id&&h.limpador_id===id)).forEach(m=>ins.push(novaAjuda(m,id)));
+      }else{
+        /* passa a ser a pessoa habitual: só mexe nas limpezas sem pessoa ou da pessoa habitual anterior */
+        const antigo=a.limpador_id||null;
+        alojU.push([a,comEx({limpador_id:id,limpadores_extra:ex.filter(x=>x!==id)})]);
+        abertas(a.id).filter(m=>!m.ajuda_de&&(!m.limpador_id||m.limpador_id===antigo)).forEach(m=>{upd.push([m.id,{limpador_id:id}]);
+          S.tar.filter(h=>h.ajuda_de===m.id&&h.limpador_id===id&&!parada(h)).forEach(h=>del.push(h.id));});
+      }
+    }else if(!tem&&extra){
+      alojU.push([a,{limpadores_extra:ex.filter(x=>x!==id)}]);
+      abertas(a.id).filter(h=>h.ajuda_de&&h.limpador_id===id).forEach(h=>del.push(h.id));
+    }else if(!tem&&princ){
+      /* sai a pessoa habitual: se houver outra no imóvel, essa passa a habitual */
+      const novo=ex[0]||null;
+      alojU.push([a,comEx({limpador_id:novo,limpadores_extra:ex.slice(1)})]);
+      abertas(a.id).filter(m=>!m.ajuda_de&&m.limpador_id===id).forEach(m=>{
+        const h=novo&&S.tar.find(x=>x.ajuda_de===m.id&&x.limpador_id===novo);
+        if(h&&parada(h)){upd.push([m.id,{limpador_id:null}]);return;}
+        if(h)del.push(h.id);upd.push([m.id,{limpador_id:novo}]);});
     }
-    const r1=await S.sb.from('al_alojamentos').update({limpador_id:novo}).eq('id',aid);if(r1.error)throw r1.error;
-    let q=S.sb.from('al_tarefas').update({limpador_id:novo}).eq('alojamento_id',aid).eq('tipo','limpeza').is('inicio',null).neq('estado','feita').gte('data',T);
-    /* só passa as limpezas sem pessoa ou da pessoa habitual anterior (não mexe nas atribuídas à mão a outra pessoa) */
-    q=antigo?q.or('limpador_id.is.null,limpador_id.eq.'+antigo):q.is('limpador_id',null);
-    if(!novo)q=S.sb.from('al_tarefas').update({limpador_id:null}).eq('alojamento_id',aid).eq('tipo','limpeza').is('inicio',null).neq('estado','feita').gte('data',T).eq('limpador_id',antigo);
-    const r2=await q;if(r2.error)throw r2.error;
   }
+  for(const[a,o]of alojU){
+    if(!nuvem()){Object.assign(a,o);continue;}
+    const r=await S.sb.from('al_alojamentos').update(o).eq('id',a.id);if(r.error)throw r.error;
+  }
+  await opsTar(ins,upd,del);
 }
 async function trocarLink(){
   const l=S.limp.find(x=>x.id===S.editL);if(!l)return;
@@ -1087,11 +1173,11 @@ async function apagarLimp(){
   if(!confirm('Apagar '+l.nome+' da equipa?\n\nO link deixa de funcionar e as limpezas ficam sem pessoa atribuída (as horas já registadas ficam, mas sem o nome).\n\nSe só queres bloquear o acesso, desliga o "Link ativo" em vez de apagar.'))return;
   try{
     if(nuvem()){const{error}=await S.sb.from('al_limpadores').delete().eq('id',l.id);if(error)throw error;await carregar();}
-    else{S.limp=S.limp.filter(x=>x!==l);S.aloj.forEach(a=>{if(a.limpador_id===l.id)a.limpador_id=null;});S.tar.forEach(t=>{if(t.limpador_id===l.id)t.limpador_id=null;});}
+    else{S.aloj.forEach(a=>{if(a.limpadores_extra)a.limpadores_extra=a.limpadores_extra.filter(x=>x!==l.id);});S.tar=S.tar.filter(t=>!(t.ajuda_de&&t.limpador_id===l.id&&t.estado==='pendente'&&!t.inicio));S.limp=S.limp.filter(x=>x!==l);S.aloj.forEach(a=>{if(a.limpador_id===l.id)a.limpador_id=null;});S.tar.forEach(t=>{if(t.limpador_id===l.id)t.limpador_id=null;});}
     S.editL=null;fechar('mLimp');desenharEquipa();render();toast('Apagado');
   }catch(e){toast('Erro: '+(e.message||e),4500);}
 }
-function msgLink(l){return'Olá '+l.nome+'! 👋\nEste é o seu link para registar as limpezas'+(S.aloj.some(a=>a.limpador_id===l.id)?' ('+S.aloj.filter(a=>a.limpador_id===l.id).map(a=>a.nome).join(', ')+')':'')+':\n'+linkLimp(l)+'\n\n1) Abra o link e carregue em «📲 Pôr ícone no telemóvel» — fica com o ícone Limpezas no ecrã.\n2) Carregue em «🔔 Receber avisos» e aceite — recebe uma notificação antes de cada limpeza.\n3) Ao chegar ao imóvel carregue em ▶ Comecei; ao sair, em ■ Terminei.\n\nObrigado!';}
+function msgLink(l){return'Olá '+l.nome+'! 👋\nEste é o seu link para registar as limpezas'+(S.aloj.some(a=>quemA(a).includes(l.id))?' ('+S.aloj.filter(a=>quemA(a).includes(l.id)).map(a=>a.nome).join(', ')+')':'')+':\n'+linkLimp(l)+'\n\n1) Abra o link e carregue em «📲 Pôr ícone no telemóvel» — fica com o ícone Limpezas no ecrã.\n2) Carregue em «🔔 Receber avisos» e aceite — recebe uma notificação antes de cada limpeza.\n3) Ao chegar ao imóvel carregue em ▶ Comecei; ao sair, em ■ Terminei.\n\nObrigado!';}
 function telWhats(t){let d=String(t||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.length===9&&/^9/.test(d))d='351'+d;return d;}
 function enviarLink(id){const l=S.limp.find(x=>x.id===id);if(!l)return;window.open('https://wa.me/'+telWhats(l.telefone)+'?text='+encodeURIComponent(msgLink(l)),'_blank','noopener');}
 async function copiarLink(id){const l=S.limp.find(x=>x.id===id);if(!l)return;const t=msgLink(l);
@@ -1384,7 +1470,7 @@ function excelCopia(){
   add('Reservas',S.res.slice().sort((a,b)=>a.checkin<b.checkin?-1:1).map(r=>({Alojamento:nA(r.alojamento_id),'Hóspede':nH(r.hospede_id),Nacionalidade:(()=>{const h=S.hosp.find(x=>x.id===r.hospede_id);return h&&h.pais?nomePais(h.pais):'';})(),'Check-in':r.checkin,'Check-out':r.checkout,Noites:diffD(r.checkin,r.checkout),Origem:ORIG[r.origem]||r.origem,Estado:r.estado,'Nº hóspedes':r.num_hospedes||'','Valor (€)':r.valor_total==null?'':+r.valor_total,Notas:r.notas||''})));
   add('Contas',S.mov.slice().sort((a,b)=>a.data<b.data?-1:1).map(x=>({Data:x.data,Tipo:x.tipo,Alojamento:x.alojamento_id?nA(x.alojamento_id):'Geral',Categoria:x.categoria||'',Reserva:(()=>{const r=x.reserva_id&&S.res.find(v=>v.id===x.reserva_id);return r?rotuloRes(r):'';})(),'Descrição':x.descricao||'','Valor (€)':x.tipo==='despesa'?-(+x.valor):+x.valor})));
   add('Tarefas',S.tar.slice().sort((a,b)=>(a.data||'')<(b.data||'')?-1:1).map(t=>({Data:t.data||'',Tipo:t.tipo,Tarefa:t.titulo,Alojamento:nA(t.alojamento_id),Estado:EST_T[t.estado]||t.estado,'Responsável':t.limpador_id?nomeLimp(t.limpador_id):(t.responsavel||''),'Começou':t.inicio?new Date(t.inicio).toLocaleString('pt-PT'):'','Terminou':t.fim?new Date(t.fim).toLocaleString('pt-PT'):'','Horas':t.fim?+(minutosT(t)/60).toFixed(2):'','Nota da limpeza':t.nota_limpeza||'',Notas:t.notas||''})));
-  add('Equipa limpeza',S.limp.map(l=>({Nome:l.nome,'Telemóvel':l.telefone||'','Preço/hora (€)':l.preco_hora==null?'':+l.preco_hora,'Link ativo':l.ativo?'Sim':'Não','Imóveis':S.aloj.filter(a=>a.limpador_id===l.id).map(a=>a.nome).join(', ')})));
+  add('Equipa limpeza',S.limp.map(l=>({Nome:l.nome,'Telemóvel':l.telefone||'','Preço/hora (€)':l.preco_hora==null?'':+l.preco_hora,'Link ativo':l.ativo?'Sim':'Não','Imóveis':S.aloj.filter(a=>quemA(a).includes(l.id)).map(a=>a.nome).join(', ')})));
   add('Hóspedes',S.hosp.map(h=>({Nome:h.nome,Email:h.email||'',Telefone:h.telefone||'',Nacionalidade:h.pais?nomePais(h.pais):'',Estadias:estadiasDe(h.id).length,Notas:h.notas||''})));
   add('Notas',S.notas.map(n=>({Alojamento:n.alojamento_id?nA(n.alojamento_id):'Geral',Título:n.titulo,Texto:n.texto||'',Fixada:n.fixada?'Sim':''})));
   add('Alojamentos',S.aloj.map(a=>({Nome:a.nome,'Lotação':a.capacidade||'',Morada:a.morada||''})));
@@ -1493,7 +1579,7 @@ function optsPais(sel){
 /* ---------- estado da limpeza por imóvel (hoje) ---------- */
 function estadoLimp(ajId){
   const T=hoje(),L=S.tar.filter(t=>t.tipo==='limpeza'&&t.alojamento_id===ajId);
-  const quem=t=>t.limpador_id?nomeLimp(t.limpador_id):(t.responsavel||'');
+  const quem=t=>[...new Set(grupoLimp(t).map(x=>x.limpador_id?nomeLimp(x.limpador_id):(x.responsavel||'')).filter(Boolean))].join(' + ');
   const c=L.find(t=>t.inicio&&!t.fim&&t.estado!=='feita');
   if(c){const dIni=iso(Date.parse(c.inicio)-new Date(c.inicio).getTimezoneOffset()*6e4);return{k:'curso',ic:'🧽',txt:'Em curso desde '+(dIni!==T?fd(dIni)+' ':'')+horaL(c.inicio),q:quem(c),t:c};}
   const at=L.filter(t=>t.data&&t.data<T&&t.estado!=='feita'&&!t.fim).sort((a,b)=>a.data<b.data?-1:1)[0];
