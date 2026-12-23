@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ficha de Inscrição de Sócio</title>
+<link rel="icon" href="../icon-192.png">
+<script src="../config.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,Arial,sans-serif;background:linear-gradient(135deg,#1B4570,#2E6199);min-height:100vh;padding:24px 16px;display:flex;justify-content:center}
+  .card{background:#fff;border-radius:20px;padding:32px 28px;max-width:460px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25);align-self:flex-start;margin-top:20px;margin-bottom:20px}
+  .cabecalho{text-align:center;margin-bottom:22px}
+  .logo{width:64px;height:64px;border-radius:50%;object-fit:cover;margin-bottom:8px}
+  .titulo{font-size:14px;font-weight:700;color:#1B4570;letter-spacing:.5px;text-transform:uppercase}
+  .sub{font-size:20px;font-weight:700;color:#222;margin-top:4px}
+  .seccao{font-size:11.5px;font-weight:700;color:#8A6425;text-transform:uppercase;letter-spacing:.4px;margin-top:22px;padding-top:16px;border-top:1px solid #eee}
+  .seccao:first-of-type{border-top:none;margin-top:16px;padding-top:0}
+  label{display:block;font-size:12.5px;font-weight:600;color:#555;margin-bottom:5px;margin-top:14px}
+  input,select{width:100%;padding:10px 12px;border:1.5px solid #E2D5BC;border-radius:8px;font-size:14px;font-family:inherit;background:#FBF8F0}
+  input:focus,select:focus{outline:none;border-color:#2E6199}
+  .obrig{color:#A23B2E}
+  .linha2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ajuda{font-size:11px;color:#999;margin-top:4px}
+  .caixa-valor{background:#F6F1E4;border-radius:10px;padding:12px 14px;margin-top:16px}
+  .caixa-valor .quota-ref{font-size:12.5px;color:#555}
+  .caixa-valor .quota-ref strong{color:#1B4570}
+  .donativo-linha{font-size:12.5px;color:#B8863B;font-weight:700;margin-top:8px;display:none}
+  button{width:100%;margin-top:22px;padding:13px;background:#1B4570;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer}
+  button:disabled{opacity:.6;cursor:default}
+  .erro{color:#A23B2E;font-size:12.5px;margin-top:10px;text-align:center;display:none}
+  .sucesso{display:none;text-align:center;padding:20px 0}
+  .sucesso .num{font-size:40px;font-weight:800;color:#085041;margin:14px 0 6px}
+  .sucesso p{color:#555;font-size:13.5px;line-height:1.6}
+  .link-cartao{display:inline-block;margin-top:16px;padding:11px 20px;background:#1B4570;color:#fff;text-decoration:none;border-radius:10px;font-size:13.5px;font-weight:700}
+  .rodape{text-align:center;margin-top:18px;font-size:11px;color:rgba(255,255,255,.75)}
+  .chk{display:flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer}
+  .chk input{width:16px;height:16px;cursor:pointer;flex-shrink:0;margin:0}
+</style>
+</head>
+<body>
+<div>
+<div class="card">
+  <div id="form-area">
+    <div class="cabecalho">
+      <img class="logo" id="logo" alt="">
+      <div class="titulo" id="nomeAssoc">Associação</div>
+      <div class="sub">Ficha de Inscrição de Sócio</div>
+    </div>
+
+    <div class="seccao">Dados Pessoais</div>
+    <label>Nome completo <span class="obrig">*</span></label>
+    <input type="text" id="f-nome" placeholder="O teu nome completo">
+
+    <div class="linha2">
+      <div><label>Sexo</label>
+        <select id="f-sexo"><option value="">—</option><option value="M">Masculino</option><option value="F">Feminino</option></select>
+      </div>
+      <div><label>NIF</label>
+        <input type="text" id="f-nif" placeholder="123456789" maxlength="9">
+      </div>
+    </div>
+
+    <label>Data de nascimento</label>
+    <input type="date" id="f-nasc">
+
+    <label>Tipo de sócio pretendido</label>
+    <select id="f-tipo" onchange="atualizarValorQuota()"><option value="">A carregar…</option></select>
+
+    <label>Telemóvel</label>
+    <input type="tel" id="f-tel" placeholder="9XXXXXXXX">
+
+    <label>Email</label>
+    <input type="email" id="f-email" placeholder="email@exemplo.com">
+
+    <label>Morada</label>
+    <input type="text" id="f-morada" placeholder="Rua, nº, andar...">
+
+    <label>Código Postal</label>
+    <input type="text" id="f-cp" placeholder="9000-000" maxlength="8" oninput="formatarCodigoPostal(this)">
+    <div class="ajuda" id="cp-ajuda"></div>
+
+    <div class="seccao">Inscrição e Quota</div>
+    <label>Período da Quota</label>
+    <select id="f-periodo" onchange="atualizarValorQuota()">
+      <option value="3meses">3 Meses</option>
+      <option value="6meses">6 Meses</option>
+      <option value="9meses">9 Meses</option>
+      <option value="1ano" selected>12 Meses (1 Ano)</option>
+    </select>
+
+    <div class="caixa-valor">
+      <div class="quota-ref">Valor da quota para este tipo/período: <strong id="quota-ref-valor">€ —</strong></div>
+      <label style="margin-top:10px">Valor que pretendes pagar (€)</label>
+      <input type="number" id="f-valor-pago" step="0.01" min="0" oninput="this.dataset.editadoManual='1';calcularDonativo()">
+      <div class="donativo-linha" id="donativo-linha">🎗️ Donativo incluído: <span id="donativo-valor">€0,00</span></div>
+      <div class="ajuda">Se pagares mais do que o valor da quota, a diferença fica registada como donativo à associação. A quota só fica válida depois de a Direção confirmar o pagamento.</div>
+    </div>
+
+    <div class="seccao">Outros</div>
+    <label>Observações</label>
+    <input type="text" id="f-obs" placeholder="Ex: quero inscrever-me na modalidade X">
+
+    <label class="chk" style="font-weight:500;color:#444">
+      <input type="checkbox" id="f-aceita-email">
+      <span>📧 Aceito receber emails da associação (avisos, informações, etc.)</span>
+    </label>
+    <label class="chk" style="font-weight:500;color:#444">
+      <input type="checkbox" id="f-aceita-sms">
+      <span>📱 Aceito receber SMS/mensagens da associação</span>
+    </label>
+
+    <button id="btn-submeter" onclick="submeterInscricao()">Submeter Inscrição</button>
+    <div class="erro" id="erro-msg"></div>
+  </div>
+
+  <div class="sucesso" id="sucesso-area">
+    <div style="font-size:38px">✅</div>
+    <div style="font-size:16px;font-weight:700;color:#222;margin-top:8px">Inscrição recebida!</div>
+    <div class="num" id="sucesso-num"></div>
+    <p>É o teu número de sócio. A Direção vai confirmar a tua inscrição e entrar em contacto em breve.</p>
+    <a class="link-cartao" id="link-cartao" href="#" target="_blank">🪪 Ver o meu Cartão de Sócio</a>
+  </div>
+</div>
+<div class="rodape" id="rodape"></div>
+</div>
+
+<script>
+var CFG = window.APP_CONFIG||{};
+var SUPA_URL = String(CFG.SUPABASE_URL||'').replace(/\/+$/,'');
+var SUPA_KEY = String(CFG.SUPABASE_KEY||'');
+var NOME = CFG.NOME_CURTO||'A Associação';
+(function(){
+  var SIGLA=(CFG.SIGLA||'AAA').toUpperCase();
+  function logoGerado(){
+    var ini=SIGLA.slice(0,3), fs=ini.length>2?64:ini.length>1?78:96;
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B4570"/><stop offset="1" stop-color="#2E86C9"/></linearGradient></defs><circle cx="96" cy="96" r="96" fill="url(#g)"/><text x="96" y="96" font-family="Arial" font-weight="800" font-size="'+fs+'" fill="#fff" text-anchor="middle" dominant-baseline="central">'+ini.replace(/[<>&]/g,'')+'</text></svg>';
+    return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+  }
+  document.getElementById('logo').src=(CFG.LOGO&&String(CFG.LOGO).trim())||logoGerado();
+  document.getElementById('nomeAssoc').textContent=NOME;
+  document.getElementById('rodape').textContent=CFG.NOME_COMPLETO||NOME;
+  document.title='Ficha de Inscrição — '+NOME;
+  if(!SUPA_URL||!SUPA_KEY||/COLE_AQUI/i.test(SUPA_URL+SUPA_KEY)){
+    document.getElementById('form-area').innerHTML='<p style="font-size:14px;line-height:1.6;color:#334155">⚙️ A aplicação ainda não foi configurada (ficheiro config.js).</p>';
+  }
+})();
+var CLUBE=/^[0-9a-f-]{36}$/i.test(new URLSearchParams(location.search).get('k')||'')?new URLSearchParams(location.search).get('k'):'00000000-0000-0000-0000-000000000000';
+function porNome(d){NOME=d.nome;document.getElementById('nomeAssoc').textContent=d.nome;document.getElementById('rodape').textContent=d.nome_longo||d.nome;document.title='Ficha de Inscrição — '+d.nome}
+var precosCache = [];
+var tiposCache = [];
+
+function formatarCodigoPostal(input){
+  var v = input.value.replace(/[^0-9]/g,'').slice(0,7);
+  if(v.length > 4) v = v.slice(0,4) + '-' + v.slice(4);
+  input.value = v;
+  var ajuda = document.getElementById('cp-ajuda');
+  var valido = /^\d{4}-\d{3}$/.test(v);
+  ajuda.textContent = (v.length>0 && !valido) ? 'Formato esperado: 0000-000' : '';
+  ajuda.style.color = '#A23B2E';
+}
+
+async function carregarPrecos(){
+  var fic=null;
+  try{
+    var resF = await fetch(SUPA_URL+'/rest/v1/rpc/sc_ficha',{method:'POST',headers:{'Content-Type':'application/json','apikey':SUPA_KEY,'Authorization':'Bearer '+SUPA_KEY},body:JSON.stringify({p_clube:CLUBE})});
+    if(resF.ok) fic = await resF.json();
+  }catch(e){ console.warn(e); }
+  if(!fic){ document.getElementById('form-area').innerHTML='<p style="font-size:14px;line-height:1.6;color:#334155">Esta ficha não está disponível. Peça o link certo ao seu clube.</p>'; return; }
+  tiposCache=fic.tipos; precosCache=fic.precos; porNome({nome:fic.nome}); idPublica(porNome);
+
+  var sel = document.getElementById('f-tipo');
+  if(tiposCache.length){
+    sel.innerHTML = tiposCache.map(function(t){
+      var nomeBonito = t.nome.charAt(0) + t.nome.slice(1).toLowerCase();
+      return '<option value="'+t.nome.replace(/"/g,'&quot;')+'">'+nomeBonito+'</option>';
+    }).join('');
+  }else{
+    sel.innerHTML = '<option value="EFETIVO">Efetivo</option>';
+  }
+
+  atualizarValorQuota();
+}
+
+function tipoEhIsento(tipo){
+  var t = tiposCache.find(function(x){return x.nome===tipo});
+  return t ? !!t.isento : false;
+}
+
+function getPrecoAtual(){
+  var tipo = document.getElementById('f-tipo').value;
+  var periodo = document.getElementById('f-periodo').value;
+  if(tipoEhIsento(tipo)) return 0;
+  var p = precosCache.find(function(x){return x.tipo===tipo && x.periodo===periodo});
+  return p ? parseFloat(p.valor)||0 : 0;
+}
+
+function atualizarValorQuota(){
+  var tipo = document.getElementById('f-tipo').value;
+  var isento = tipoEhIsento(tipo);
+  var valor = getPrecoAtual();
+  var refEl = document.getElementById('quota-ref-valor');
+  refEl.textContent = isento ? 'Isento' : ('€ ' + valor.toFixed(2));
+  var campoValor = document.getElementById('f-valor-pago');
+  if(!campoValor.dataset.editadoManual) campoValor.value = valor.toFixed(2);
+  calcularDonativo();
+}
+
+function calcularDonativo(){
+    var pago = parseFloat(document.getElementById('f-valor-pago').value)||0;
+  var padrao = getPrecoAtual();
+  var diff = pago - padrao;
+  var linha = document.getElementById('donativo-linha');
+  if(diff > 0.009){
+    linha.style.display = 'block';
+    document.getElementById('donativo-valor').textContent = '€' + diff.toFixed(2);
+  } else {
+    linha.style.display = 'none';
+  }
+}
+
+async function submeterInscricao(){
+  var nome = document.getElementById('f-nome').value.trim();
+  var cp = document.getElementById('f-cp').value.trim();
+  var erroEl = document.getElementById('erro-msg');
+  erroEl.style.display='none';
+
+  if(!nome){
+    erroEl.textContent = 'Por favor preenche o nome completo.';
+    erroEl.style.display='block';
+    return;
+  }
+  if(cp && !/^\d{4}-\d{3}$/.test(cp)){
+    erroEl.textContent = 'O código postal deve ter o formato 0000-000.';
+    erroEl.style.display='block';
+    return;
+  }
+  var nasc = document.getElementById('f-nasc').value || null;
+  if(nasc && (nasc > new Date().toISOString().slice(0,10) || nasc < '1900-01-01')){
+    erroEl.textContent = 'A data de nascimento não é válida.';
+    erroEl.style.display='block';
+    return;
+  }
+
+  var btn = document.getElementById('btn-submeter');
+  btn.disabled = true; btn.textContent = 'A enviar...';
+
+  var periodo = document.getElementById('f-periodo').value;
+  var valorPago = parseFloat(document.getElementById('f-valor-pago').value) || 0;
+  var valorPadrao = getPrecoAtual();
+
+  var obsFinal = document.getElementById('f-obs').value.trim();
+  if(valorPago > valorPadrao + 0.009){
+    var donativo = (valorPago - valorPadrao).toFixed(2);
+    obsFinal = (obsFinal ? obsFinal + ' | ' : '') + 'Donativo previsto: €'+donativo;
+  }
+
+  var payload = {
+    p_clube: CLUBE,
+    p_nome: nome,
+    p_sexo: document.getElementById('f-sexo').value || null,
+    p_nif: document.getElementById('f-nif').value.trim() || null,
+    p_tipo: document.getElementById('f-tipo').value || 'EFETIVO',
+    p_tel: document.getElementById('f-tel').value.trim() || null,
+    p_morada: document.getElementById('f-morada').value.trim() || null,
+    p_cp: cp || null,
+    p_email: document.getElementById('f-email').value.trim() || null,
+    p_obs: obsFinal || null,
+    p_aceita_email: document.getElementById('f-aceita-email').checked,
+    p_aceita_sms: document.getElementById('f-aceita-sms').checked,
+    p_data_nascimento: nasc,
+    p_periodo_quota: periodo,
+    p_valor: valorPago || null
+  };
+
+  try{
+    var res = await fetch(SUPA_URL+'/rest/v1/rpc/sc_inscrever_socio', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json','apikey': SUPA_KEY,'Authorization': 'Bearer ' + SUPA_KEY},
+      body: JSON.stringify(payload)
+    });
+    if(!res.ok){
+      var txt = await res.text();
+      throw new Error(txt || ('Erro '+res.status));
+    }
+    var novoSocio = await res.json();
+    document.getElementById('form-area').style.display = 'none';
+    document.getElementById('sucesso-area').style.display = 'block';
+    document.getElementById('sucesso-num').textContent = 'Nº ' + novoSocio.num;
+    if(novoSocio.codigo_verificacao){
+      document.getElementById('link-cartao').href = '../verificar/?c='+novoSocio.codigo_verificacao;
+    } else {
+      document.getElementById('link-cartao').style.display = 'none';
+    }
+  }catch(e){
+    console.error(e);
+    erroEl.textContent = 'Não foi possível enviar a inscrição. Tenta novamente ou contacta a associação diretamente.';
+    erroEl.style.display = 'block';
+    btn.disabled = false; btn.textContent = 'Submeter Inscrição';
+  }
+}
+
+
+/* logótipo e nome escolhidos na aplicação (se existirem) */
+function idPublica(aplicar){
+  var B=SUPA_URL+'/storage/v1/object/public/sc-clubes/'+CLUBE+'/';
+  fetch(B+'identidade.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.nome){NOME=d.nome;aplicar(d)}}).catch(function(){});
+  var i=new Image();i.onload=function(){document.getElementById('logo').src=i.src};i.src=B+'logo.png';
+}
+if(SUPA_URL && SUPA_KEY && !/COLE_AQUI/i.test(SUPA_URL+SUPA_KEY)){ carregarPrecos(); }
+</script>
+</body>
+</html>
