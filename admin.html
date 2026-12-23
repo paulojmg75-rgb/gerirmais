@@ -87,9 +87,10 @@ td button{width:auto;padding:5px 8px;font-size:10px;margin:0 4px 0 0;background:
     </div>
     <div class="form-group" id="appsNovo">
       <label>Aplicações a que este cliente tem acesso</label>
-      <div style="display:flex;gap:14px;font-size:13px;margin-top:4px">
+      <div style="display:flex;flex-wrap:wrap;gap:8px 14px;font-size:13px;margin-top:4px">
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);font-weight:600;margin:0"><input type="checkbox" id="novoGerirmais" checked style="width:auto"> Gerirmais</label>
         <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);font-weight:600;margin:0"><input type="checkbox" id="novoAL" style="width:auto"> Gestão AL</label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);font-weight:600;margin:0"><input type="checkbox" id="novoSocios" style="width:auto"> Sócios Clube</label>
       </div>
     </div>
     <button id="gerarBtn" onclick="gerarCodigo()">Gerar link</button>
@@ -228,7 +229,9 @@ async function carregarClientes(){
   setErr('listaMsg','');
   try{
     // v2 traz também os interruptores por aplicação; se ainda não existir, usa a antiga
-    let{data:dataBruta,error}=await supaClient.rpc('listar_clientes_admin_v2');
+    let{data:dataBruta,error}=await supaClient.rpc('listar_clientes_admin_v3');
+    temSocios=!error;
+    if(error)({data:dataBruta,error}=await supaClient.rpc('listar_clientes_admin_v2'));
     if(error){ temApps=false; ({data:dataBruta,error}=await supaClient.rpc('listar_clientes_admin')); } else temApps=true;
     const body=document.getElementById('tabelaClientesBody');
     if(error){ setErr('listaMsg','Não foi possível carregar a lista.'); return; }
@@ -240,10 +243,10 @@ async function carregarClientes(){
       const usado=!!row.usado_por_email;
       const bloqueado=!!row.bloqueado;
       const protegido=!!row.protegido;
-      const apG=row.acesso_gerirmais!==false, apA=!!row.acesso_al;
-      const tipoLink=(!apG&&apA)?'al':'g';
+      const apG=row.acesso_gerirmais!==false, apA=!!row.acesso_al, apS=!!row.acesso_socios;
+      const tipoLink=apG?'g':apA?'al':apS?'socios':'g';
       const btnApp=(app,lig,nome)=>`<button style="background:${lig?'var(--teal)':'#A8A29E'};display:block;width:100%;margin:0 0 4px 0;text-align:left" title="Clica para ${lig?'desligar':'ligar'}" onclick="alternarApp('${codigoSeguro}','${app}',${!lig})">${lig?'✅':'⛔'} ${nome}</button>`;
-      const celApps=temApps?(btnApp('gerirmais',apG,'Gerirmais')+btnApp('al',apA,'Gestão AL')):'<span style="font-size:10px;color:var(--ink2)">corre o SQL 02</span>';
+      const celApps=temApps?(btnApp('gerirmais',apG,'Gerirmais')+btnApp('al',apA,'Gestão AL')+(temSocios?btnApp('socios',apS,'Sócios Clube')+(row.n_contas?`<span style="font-size:10px;color:var(--ink2)">${Number(row.n_socios)} sócios · ${Number(row.n_contas)} contas</span>`:''):'')):'<span style="font-size:10px;color:var(--ink2)">corre o SQL 02</span>';
       const botaoEliminar=usado
         ? `<button style="background:var(--ink2)" onclick="eliminarCliente('${codigoSeguro}')">Eliminar</button>`
         : `<button style="background:var(--red)" onclick="eliminarCodigo('${codigoSeguro}')">Eliminar</button>`;
@@ -309,9 +312,9 @@ async function alternarBloqueio(codigo,bloquear){
     carregarClientes();
   }catch(e){ setErr('listaMsg','Erro de ligação.'); }
 }
-let temApps=false;
+let temApps=false, temSocios=false;
 async function alternarApp(codigo,app,ligar){
-  const nome=app==='al'?'Gestão AL':'Gerirmais';
+  const nome=app==='al'?'Gestão AL':app==='socios'?'Sócios Clube':'Gerirmais';
   if(!ligar && !confirm('Desligar o acesso à '+nome+' para este cliente? Os dados dele ficam guardados; volta a ver tudo quando ligares de novo.'))return;
   try{
     const{data,error}=await supaClient.rpc('alternar_acesso_app',{p_codigo:codigo,p_app:app,p_ligar:ligar});
@@ -347,22 +350,26 @@ async function gerarCodigo(){
   const nome=document.getElementById('nomeCliente').value.trim();
   setErr('adminErr',''); document.getElementById('adminOk').style.display='none'; hide('linkWrap');
   if(!nome){ setErr('adminErr','Escreve o nome do cliente.'); return; }
-  const querG=document.getElementById('novoGerirmais').checked, querA=document.getElementById('novoAL').checked;
-  if(!querG&&!querA){ setErr('adminErr','Escolhe pelo menos uma aplicação.'); return; }
+  const querG=document.getElementById('novoGerirmais').checked, querA=document.getElementById('novoAL').checked, querS=document.getElementById('novoSocios').checked;
+  if(!querG&&!querA&&!querS){ setErr('adminErr','Escolhe pelo menos uma aplicação.'); return; }
   const btn=document.getElementById('gerarBtn');
   btn.disabled=true; btn.textContent='A gerar...';
   try{
     // com interruptores (SQL 02); se ainda não existir e for só gerirmais, usa a antiga
-    let{data,error}=await supaClient.rpc('criar_codigo_ativacao_v2',{p_cliente:nome,p_gerirmais:querG,p_al:querA});
-    if(error&&querG&&!querA){ ({data,error}=await supaClient.rpc('criar_codigo_ativacao',{p_cliente:nome})); }
+    let{data,error}=querS
+      ? await supaClient.rpc('criar_codigo_ativacao_v3',{p_cliente:nome,p_gerirmais:querG,p_al:querA,p_socios:true})
+      : await supaClient.rpc('criar_codigo_ativacao_v2',{p_cliente:nome,p_gerirmais:querG,p_al:querA});
+    if(error&&querG&&!querA&&!querS){ ({data,error}=await supaClient.rpc('criar_codigo_ativacao',{p_cliente:nome})); }
     if(error||!data){
       setErr('adminErr','Não foi possível gerar. Tenta novamente.');
     }else{
-      document.getElementById('linkGerado').value=linkCliente(data,(!querG&&querA)?'al':'g');
+      document.getElementById('linkGerado').value=linkCliente(data,querG?'g':querA?'al':'socios');
       show('linkWrap');
       document.getElementById('nomeCliente').value='';
-      document.getElementById('googleStepsBody').classList.remove('hidden');
-      document.getElementById('googleStepsToggle').textContent='Ocultar passo a passo';
+      if(querG||querA){
+        document.getElementById('googleStepsBody').classList.remove('hidden');
+        document.getElementById('googleStepsToggle').textContent='Ocultar passo a passo';
+      }
       carregarClientes();
     }
   }catch(e){ setErr('adminErr','Erro de ligação. Tenta novamente.'); }
@@ -370,7 +377,7 @@ async function gerarCodigo(){
 }
 
 function linkCliente(codigo,tipo){
-  return (tipo==='al'?'https://gerirmais.com/al.html?codigo=':'https://gerirmais.com/?codigo=')+encodeURIComponent(codigo);
+  return (tipo==='socios'?'https://gerirmais.com/sociosclube/?codigo=':tipo==='al'?'https://gerirmais.com/al.html?codigo=':'https://gerirmais.com/?codigo=')+encodeURIComponent(codigo);
 }
 function copiarLinkCliente(codigo,btn,tipo){
   const link=linkCliente(codigo,tipo);
