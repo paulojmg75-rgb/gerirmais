@@ -3810,9 +3810,12 @@ let currentUser=null;
    Atualiza estes dois valores sempre que publicares uma versão nova do index.html:
    sobe o número e acrescenta um novo objeto no TOPO de APP_CHANGELOG (fica visível
    no cartão "Versão" em Configurações). */
-const APP_VERSION='3.91';
+const APP_VERSION='3.92';
 const APP_UPDATE_DATE='2026-12-26'; // formato AAAA-MM-DD
 const APP_CHANGELOG=[
+  {v:'3.92',data:'2026-12-26',resumo:'Nos contactos das feiras, o campo da câmara / associação / empresa ficou mais largo.',notas:[
+    'Em "Termo / Contactos", o campo da câmara / associação / empresa tem agora mais espaço, para os nomes maiores se lerem melhor.'
+  ]},
   {v:'3.91',data:'2026-12-26',resumo:'Nos contactos das feiras, o telemóvel passa a ficar a seguir ao nome do terradeiro, e o nome da feira tem mais espaço.',notas:[
     'Em "Termo / Contactos" e no formulário da feira, o telemóvel (e os botões de ligar) ficam agora logo a seguir ao nome do terradeiro.',
     'A coluna com o nome da feira ficou mais larga, para os nomes grandes (ex.: Festas do Senhor de Matosinhos - Matosinhos) aparecerem inteiros sem ficarem cortados.'
@@ -5234,7 +5237,7 @@ function renderContactos(){
     return`<div class="contacto-feira-linha" data-enc="${enc}" style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);margin-bottom:6px;flex-wrap:wrap">
       <i class="ti ti-building-carousel" style="color:var(--text3)"></i>
       <div style="flex:1 1 300px;min-width:240px;font-size:13px;font-weight:700;line-height:1.25;white-space:normal;word-break:break-word" title="${escHtml(nome)}">${escHtml(nome)}</div>
-      <input type="text" class="cf-ent" placeholder="câmara / associação" value="${escHtml(c.entidade||'')}" onchange="guardarContactoFeira('${enc}','entidade',this.value)" style="flex:1 1 140px;min-width:120px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
+      <input type="text" class="cf-ent" placeholder="câmara / associação" value="${escHtml(c.entidade||'')}" onchange="guardarContactoFeira('${enc}','entidade',this.value)" style="flex:2 1 250px;min-width:210px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       <input type="email" multiple class="cf-email" placeholder="email da entidade (podes pôr vários, separados por ;)" value="${escHtml(c.email||'')}" onchange="guardarContactoFeira('${enc}','email',this.value)" style="flex:1 1 150px;min-width:120px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       <input type="text" class="cf-terra" placeholder="terradeiro (nome)" title="Nome do contacto da feira (o terradeiro)" value="${escHtml(c.terradeiro||'')}" onchange="guardarContactoFeira('${enc}','terradeiro',this.value)" style="flex:1 1 130px;min-width:110px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       <input type="tel" class="cf-tel" placeholder="telemóvel" title="Podes pôr mais do que um número, separados por ;  (ex.: 252 123 456; 965 494 046)" value="${escHtml(c.tel||'')}" onchange="guardarContactoFeira('${enc}','tel',this.value)" style="flex:1 1 140px;min-width:120px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
