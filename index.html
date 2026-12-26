@@ -858,6 +858,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
       <div style="flex:1;min-width:180px">
         <div style="font-weight:800;font-size:13px;color:var(--text)">Gestão de Negócio <span id="appVersionLabel" style="background:linear-gradient(90deg,var(--blue),var(--purple),var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent">v2.1</span></div>
         <div id="appVersionDate" style="font-size:11px;color:var(--text2)">Atualizado a —</div>
+        <div id="appVersionResumo" style="font-size:11px;color:var(--text);margin-top:3px;line-height:1.4"></div>
       </div>
       <button class="btn btn-sm" onclick="toggleChangelog()"><i class="ti ti-chevron-down" id="changelogToggleIcon"></i> Novidades</button>
     </div>
@@ -984,6 +985,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
         <div class="form-group" style="margin:0"><label class="form-label">Sede/Morada</label><input type="text" id="dec-morada"></div>
         <div class="form-group" style="margin:0"><label class="form-label">NIF</label><input type="text" id="dec-nif"></div>
         <div class="form-group" style="margin:0"><label class="form-label">Equipamento de diversão</label><input type="text" id="dec-equipamento" placeholder="SIMULADOR REALIDADE VIRTUAL 9D"></div>
+        <div class="form-group" style="margin:0"><label class="form-label">O meu telemóvel</label><input type="tel" id="dec-tel" placeholder="aparece no fim do email às câmaras"></div>
         <div class="form-group" style="margin:0"><label class="form-label">O meu email profissional</label><input type="email" id="dec-email" placeholder="o email que usas p/ as câmaras e festeiros" title="Quando abres um email pelos botões ✉ ou 📎 + Termo, este email vai em cópia (CC) — fica sempre com registo da troca de informação"></div>
       </div>
       <div class="form-group" style="margin:0 0 10px"><label class="form-label">Texto do termo (personalizável — as etiquetas {NOME}, {QUALIDADE}, {MORADA}, {NIF}, {EQUIPAMENTO}, {FEIRA}, {INICIO}, {FIM} e {DATA} são substituídas automaticamente)</label>
@@ -1005,12 +1007,30 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
     </div>
   </div>
 
+  <div class="card" style="padding:1rem;margin-bottom:1rem">
+    <div class="card-title" style="cursor:pointer" onclick="const c=document.getElementById('doc-email-body');c.style.display=c.style.display==='none'?'block':'none';if(c.style.display==='block')preencherUIEmailTpl()"><i class="ti ti-mail-cog"></i> Texto do email (preenchido sozinho) <span style="font-size:10px;color:var(--text3)">— clica para abrir/fechar</span></div>
+    <div id="doc-email-body" style="display:none">
+      <div style="font-size:11px;color:var(--text2);margin-bottom:8px">É este o texto que os botões ✉ e "+ Termo" usam. As etiquetas entre chavetas são trocadas pelos dados de cada feira e pelos teus. Carrega numa etiqueta para a pôr onde tens o cursor. Escreves o texto uma vez e fica para todas as feiras.</div>
+      <div id="em-tags" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px"></div>
+      <div class="form-group" style="margin:0 0 8px"><label class="form-label">Assunto</label><input type="text" id="em-assunto" onfocus="emFoco='em-assunto'" oninput="atualizarPreviewEmail()"></div>
+      <div class="form-group" style="margin:0 0 8px"><label class="form-label">Texto</label>
+        <textarea id="em-corpo" rows="12" onfocus="emFoco='em-corpo'" oninput="atualizarPreviewEmail()" style="width:100%;font-size:12px;font-family:inherit;padding:8px;border-radius:var(--radius);border:.5px solid var(--border2);resize:vertical"></textarea>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        <button class="btn btn-sm" onclick="guardarEmailTpl()"><i class="ti ti-device-floppy"></i> Guardar texto</button>
+        <button class="btn btn-sm" onclick="reporEmailTpl()" title="Volta ao texto original"><i class="ti ti-restore"></i> Repor texto original</button>
+      </div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:4px">Pré-visualização com a feira: <select id="em-prev-feira" onchange="atualizarPreviewEmail()" style="font-size:11px;padding:3px 6px;max-width:100%"></select></div>
+      <div id="em-preview" style="white-space:pre-wrap;font-size:12px;line-height:1.5;background:var(--bg);border:.5px dashed var(--border2);border-radius:var(--radius);padding:10px"></div>
+    </div>
+  </div>
+
   <div class="card" style="padding:1rem">
     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
       <span class="card-title" style="margin-bottom:0"><i class="ti ti-mail"></i> Contactos das feiras/eventos</span>
       <button class="btn btn-sm" onclick="recuperarContactosDrive()" title="Buscar/juntar os contactos guardados noutros aparelhos (via Google Drive)"><i class="ti ti-brand-google-drive"></i> Sincronizar contactos</button>
     </div>
-    <div style="font-size:10px;color:var(--text3);margin-bottom:10px">A lista vem das feiras/eventos que já criaste (cada feira aparece uma vez, seja de que ano for). Preenche o email e o telemóvel de cada uma — ficam guardados sozinhos. O ✉ abre o teu email já com o destinatário e o assunto preenchidos; o telemóvel é só para consulta.</div>
+    <div style="font-size:10px;color:var(--text3);margin-bottom:10px">A lista vem das feiras/eventos que já criaste (cada feira aparece uma vez, seja de que ano for). Preenche a entidade (câmara/associação), o email e o telemóvel de cada uma — ficam guardados sozinhos. O ✉ abre o teu email já com o destinatário, o assunto e o texto preenchidos preenchidos; o telemóvel é só para consulta.</div>
     <div id="doc-contactos-lista"><div class="empty">Ainda não há feiras/eventos criados</div></div>
   </div>
 </div>
@@ -1272,9 +1292,37 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
     <div class="form-group"><label class="form-label">Data de início</label><input type="date" id="ff-inicio"></div>
     <div class="form-group"><label class="form-label">Data de fim</label><input type="date" id="ff-fim"></div>
   </div>
+  <div class="form-group" id="ff-per-wrap">
+    <button type="button" class="btn btn-sm" id="ff-per-btn" onclick="togglePeriodosUI()"><i class="ti ti-calendar-plus"></i> Escolher dias no calendário (fins de semana, dias soltos…)</button>
+    <div id="ff-per-box" style="display:none;margin-top:8px;padding:10px;border:.5px solid var(--border);border-radius:var(--radius);background:var(--bg)">
+      <div style="font-size:11px;color:var(--text2);margin-bottom:8px">Carrega nos dias em que a feira se realiza (carrega outra vez para tirar um dia). Muda de mês com as setas. Só os dias escolhidos contam como dias da feira; as datas de cima ficam definidas por aqui.</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <button type="button" class="btn btn-sm" onclick="miniCalMes(-1)" style="min-width:40px;font-size:16px;line-height:1">‹</button>
+        <b id="ff-cal-titulo" style="font-size:12px"></b>
+        <button type="button" class="btn btn-sm" onclick="miniCalMes(1)" style="min-width:40px;font-size:16px;line-height:1">›</button>
+      </div>
+      <div id="ff-cal-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;font-size:11px;color:var(--text2)">
+        Atalho: repetir os dias do 1.º período de 7 em 7 dias, mais
+        <input type="number" id="ff-per-n" min="1" max="52" value="4" style="width:56px">
+        vezes
+        <button type="button" class="btn btn-sm" onclick="repetirPeriodoSemanal()">Repetir</button>
+        <button type="button" class="btn btn-sm" onclick="limparDiasSel()">Limpar dias</button>
+      </div>
+      <div id="ff-per-resumo" style="font-size:11px;color:var(--text2);margin-top:8px;line-height:1.5"></div>
+    </div>
+  </div>
   <div class="form-row">
     <div class="form-group"><label class="form-label">Ano</label><select id="ff-ano"><option>2023</option><option>2024</option><option>2025</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option><option>2031</option><option>2032</option><option>2033</option><option>2034</option><option>2035</option></select></div>
     <div class="form-group"><label class="form-label">Cor (atribuída automaticamente — podes alterar)</label><input type="color" id="ff-cor" value="#BA7517" style="height:38px;padding:2px 4px;cursor:pointer"></div>
+  </div>
+  <div id="ff-ct-wrap" style="border-top:.5px solid var(--border);padding-top:10px;margin-top:2px">
+    <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px"><i class="ti ti-address-book"></i> Contacto (câmara / associação) — opcional</div>
+    <div class="form-group"><label class="form-label">Entidade</label><input type="text" id="ff-ct-ent" placeholder="Ex: Câmara Municipal de Famalicão"></div>
+    <div class="form-row">
+      <div class="form-group"><label class="form-label">Email</label><input type="email" id="ff-ct-email" placeholder="para onde enviar o pedido"></div>
+      <div class="form-group"><label class="form-label">Telemóvel</label><input type="tel" id="ff-ct-tel"></div>
+    </div>
   </div>
   <div class="modal-footer"><button class="btn" onclick="closeFairModal()">Cancelar</button><button class="btn btn-primary" onclick="saveFair()"><i class="ti ti-check"></i> Guardar</button></div>
 </div></div>
@@ -2211,7 +2259,7 @@ function renderCalendar(){
   for(let d=1;d<=last;d++){
     const ds=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
     const isTd=today.getFullYear()===calYear&&today.getMonth()===calMonth&&today.getDate()===d;
-    const inF=fairs.filter(f=>!ehOutro(f)&&ds>=f.inicio&&ds<=f.fim);
+    const inF=fairs.filter(f=>!ehOutro(f)&&feiraTemDia(f,ds));
     const hasFair=inF.length>0;
     html+=`<div class="cal-d${isTd?' today':''}${hasFair?' fair-day':''}" ${hasFair?`style="background:${hbg(inF[0].cor)};color:${inF[0].cor}"`:''} title="${hasFair?inF[0].nome:''}">${d}${hasFair?`<span class="fdot" style="background:${inF[0].cor}"></span>`:''}</div>`;
   }
@@ -2261,7 +2309,7 @@ function buildYcalMonthsHTML(y){
     for(let d=1;d<=last;d++){
       const ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
       const isTd=today.getFullYear()===y&&today.getMonth()===m&&today.getDate()===d;
-      const inF=fairs.filter(f=>!ehOutro(f)&&ds>=f.inicio&&ds<=f.fim);
+      const inF=fairs.filter(f=>!ehOutro(f)&&feiraTemDia(f,ds));
       const hasFair=inF.length>0;
       days+=`<div class="ycal-d${isTd?' today':''}" ${hasFair?`style="background:${hbg(inF[0].cor)};color:${inF[0].cor};font-weight:700"`:''} title="${hasFair?inF[0].nome:''}">${d}</div>`;
     }
@@ -2284,7 +2332,7 @@ function renderAnnualCalendar(){
   document.getElementById('ycalLegend').innerHTML=yFairs.length?yFairs.map(f=>
     `<span style="display:inline-flex;align-items:center;gap:5px;font-size:10px;color:var(--text2);background:var(--bg);border:.5px solid var(--border);border-radius:20px;padding:3px 9px">
       <span style="width:8px;height:8px;border-radius:50%;background:${f.cor};flex-shrink:0"></span>${f.nome}
-      <span style="color:var(--text2);opacity:.7">${f.inicio.slice(8)}/${f.inicio.slice(5,7)} → ${f.fim.slice(8)}/${f.fim.slice(5,7)}</span>
+      <span style="color:var(--text2);opacity:.7" title="${textoPeriodosFeira(f)}">${f.inicio.slice(8)}/${f.inicio.slice(5,7)} → ${f.fim.slice(8)}/${f.fim.slice(5,7)}${periodosFeira(f).length>1?' · '+periodosFeira(f).length+' períodos':''}</span>
     </span>`).join(''):`<span style="font-size:11px;color:var(--text2)">Sem feiras em ${y} — cria uma com o botão "Nova feira"</span>`;
 }
 function printAnnualCalendar(){
@@ -2295,7 +2343,7 @@ function printAnnualCalendar(){
     <table class="ltable">
       <thead><tr><th style="width:40px">Cor</th><th>Feira</th><th style="width:90px">Início</th><th style="width:90px">Fim</th><th style="width:55px">Duração</th></tr></thead>
       <tbody>${yFairs.map(f=>{
-        const dias=Math.round((new Date(f.fim)-new Date(f.inicio))/864e5)+1;
+        const dias=diasFeira(f);
         return`<tr>
           <td><span class="swatch" style="background:${hbg(f.cor)};border:1.5px solid ${f.cor}"></span></td>
           <td class="fname" style="color:${f.cor}">${f.nome}</td>
@@ -2338,6 +2386,13 @@ function printAnnualCalendar(){
   win.focus();
   setTimeout(()=>{win.print();},400);
 }
+function linhaContactoFeira(f){
+  if(ehOutro(f))return'';
+  const c=docContactosFeira()[(f.nome||'').trim()]||{};
+  if(!c.entidade&&!c.tel&&!c.email)return'';
+  const tel=c.tel?`<a href="tel:${escHtml(String(c.tel).replace(/[^\d+]/g,''))}" style="color:var(--teal);text-decoration:none" onclick="event.stopPropagation()"><i class="ti ti-phone"></i> ${escHtml(c.tel)}</a>`:'';
+  return`<div style="font-size:10px;color:var(--text2);margin-top:2px">${[c.entidade?escHtml(c.entidade):'',tel].filter(Boolean).join(' · ')}</div>`;
+}
 function renderFairList(){
   const sel=document.getElementById('yearFilter');
   if(!sel)return;
@@ -2346,7 +2401,7 @@ function renderFairList(){
   const yr=sel.value;
   const fl=fairs.filter(f=>!yr||String(f.ano)===String(yr)).sort((a,b)=>a.inicio.localeCompare(b.inicio));
   document.getElementById('fairList').innerHTML=fl.length?fl.map(f=>{
-    const dias=Math.round((new Date(f.fim)-new Date(f.inicio))/864e5)+1;
+    const dias=diasFeira(f);
     const tf=tipoFeira(f);
     const badge=tf==='evento'
       ?`<span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;background:var(--blue-l);color:var(--blue)">EVENTO</span>`
@@ -2355,7 +2410,7 @@ function renderFairList(){
       :`<span style="font-size:9px;font-weight:700;padding:1px 6px;border-radius:8px;background:var(--amber-l);color:var(--amber)">FEIRA</span>`;
     return`<div class="fair-item">
       <div class="fair-dot" style="background:${f.cor}"></div>
-      <div class="fair-info"><div class="fair-name">${f.nome} ${badge}</div><div class="fair-dates">${f.inicio} → ${f.fim}</div></div>
+      <div class="fair-info"><div class="fair-name">${f.nome} ${badge}</div><div class="fair-dates">${datasFeiraTxt(f)}</div>${linhaContactoFeira(f)}${periodosFeira(f).length>1?`<div style="font-size:10px;color:var(--text2);margin-top:2px;line-height:1.4">${textoPeriodosFeira(f)}</div>`:''}</div>
       <span class="fair-days">${dias}d</span>
       ${tf==='outro'?'':`<button class="btn btn-sm btn-icon" onclick="abrirDocumentos(${f.id})" title="Gerar o Termo de Responsabilidade desta feira" style="color:var(--amber);background:var(--amber-l);border-color:var(--amber-l)"><i class="ti ti-file-text" style="font-size:12px"></i></button>`}
       <button class="btn btn-sm btn-icon" onclick="duplicateFair(${f.id})" title="Repetir esta feira/evento noutro ano (o ano vem sugerido, mas podes escolher qualquer um)" style="color:var(--teal);background:var(--teal-l);border-color:var(--teal-l)"><i class="ti ti-copy" style="font-size:12px"></i></button>
@@ -2373,6 +2428,164 @@ function ehOutro(f){return tipoFeira(f)==='outro';}
 /* Negócio "Outro": UM nome para o botão/etiquetas/títulos + categorias PRÓPRIAS (receita e despesa).
    Guarda-se localmente (por conta) e na cloud em user_metadata do próprio login (sem tabelas novas),
    para aparecer igual no telemóvel e no PC — vale a alteração mais recente. */
+/* ---- FEIRAS EM VÁRIOS PERÍODOS (ex.: só 5 fins de semana, dias soltos) ----
+   Cada feira continua a ter "inicio" e "fim" (o primeiro e o último dia) — tudo o que já
+   existia funciona igual. Os períodos extra ficam à parte, por feira, no aparelho e em
+   user_metadata do login (sem tabelas novas). Se algo não bater certo, a app ignora os
+   períodos e trata a feira como um só período, como sempre. */
+var feiraPer=(typeof feiraPer!=='undefined'&&feiraPer)||{ts:0,m:{}};
+var _feiraPerPuxadoEm=0;
+function lerFeiraPer(){
+  try{const c=JSON.parse(localStorage.getItem(lsKey('rv_feira_per'))||'null');
+    if(c&&typeof c==='object'&&c.m&&typeof c.m==='object')feiraPer={ts:+c.ts||0,m:c.m};}catch(e){}
+}
+function salvarFeiraPerLocal(){try{localStorage.setItem(lsKey('rv_feira_per'),JSON.stringify(feiraPer));}catch(e){}}
+async function enviarFeiraPerCloud(){
+  try{await supaClient.auth.updateUser({data:{gn_periodos:feiraPer}});}catch(e){console.error('Períodos: envio à cloud falhou',e);}
+}
+function guardarFeiraPer(){feiraPer.ts=Date.now();salvarFeiraPerLocal();enviarFeiraPerCloud();}
+async function puxarFeiraPer(forcar){
+  if(!forcar&&Date.now()-_feiraPerPuxadoEm<120000)return;
+  _feiraPerPuxadoEm=Date.now();
+  try{
+    const{data}=await supaClient.auth.getUser();
+    const c=data&&data.user&&data.user.user_metadata&&data.user.user_metadata.gn_periodos;
+    if(c&&c.m&&typeof c.m==='object'&&(+c.ts||0)>feiraPer.ts){
+      feiraPer={ts:+c.ts||0,m:c.m};salvarFeiraPerLocal();
+      try{renderCalendar();renderFairList();}catch(e){}
+    }else if(feiraPer.ts>0&&(!c||feiraPer.ts>(+c.ts||0))){enviarFeiraPerCloud();}
+  }catch(e){}
+}
+/* Lista de períodos [[inicio,fim],...] ordenada. Sem períodos válidos (ou que não batam
+   certo com o 1.º e o último dia da feira) devolve só [[inicio,fim]] — como sempre foi. */
+function periodosFeira(f){
+  const p=feiraPer.m&&feiraPer.m[f.id];
+  if(Array.isArray(p)&&p.length>1&&p.every(r=>Array.isArray(r)&&r[0]&&r[1]&&r[0]<=r[1])){
+    const s=p.slice().sort((a,b)=>a[0].localeCompare(b[0]));
+    if(s[0][0]===f.inicio&&s.reduce((m,r)=>r[1]>m?r[1]:m,'')===f.fim)return s;
+  }
+  return [[f.inicio,f.fim]];
+}
+function feiraTemDia(f,ds){return periodosFeira(f).some(r=>ds>=r[0]&&ds<=r[1]);}
+function isoDia(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function somarDias(ds,n){const d=new Date(ds+'T12:00:00');d.setDate(d.getDate()+n);return isoDia(d);}
+function diasFeira(f){
+  const ps=periodosFeira(f);
+  if(ps.length===1)return Math.round((new Date(f.fim)-new Date(f.inicio))/864e5)+1;
+  const set=new Set();
+  ps.forEach(r=>{let d=r[0],n=0;while(d<=r[1]&&n<3700){set.add(d);d=somarDias(d,1);n++;}});
+  return set.size;
+}
+const _DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
+function diaCurto(ds){const d=new Date(ds+'T12:00:00');return _DSEM[d.getDay()]+' '+ds.slice(8)+'/'+ds.slice(5,7);}
+function textoPeriodosFeira(f){
+  const ps=periodosFeira(f);
+  return ps.length>1?ps.map(r=>r[0]===r[1]?diaCurto(r[0]):diaCurto(r[0])+' → '+diaCurto(r[1])).join(' · '):'';
+}
+function datasFeiraTxt(f){
+  const ps=periodosFeira(f);
+  return f.inicio+' → '+f.fim+(ps.length>1?' · '+ps.length+' períodos':'');
+}
+/* mudou o id de uma feira (ex.: de provisório para o definitivo da cloud) — os períodos seguem */
+function remapPeriodosFeira(pares){
+  try{
+    const m=feiraPer.m||{},novo={};let mexeu=false;
+    Object.keys(m).forEach(k=>{novo[k]=m[k];});
+    pares.forEach(([velho,nv])=>{if(velho!==nv&&m[velho]!==undefined){delete novo[velho];mexeu=true;}});
+    pares.forEach(([velho,nv])=>{if(velho!==nv&&m[velho]!==undefined){novo[nv]=m[velho];}});
+    if(mexeu){feiraPer.m=novo;guardarFeiraPer();}
+  }catch(e){}
+}
+function apagarPeriodosFeira(id){
+  try{if(feiraPer.m&&feiraPer.m[id]!==undefined){delete feiraPer.m[id];guardarFeiraPer();}}catch(e){}
+}
+/* ---- interface dos períodos no formulário da feira (mini-calendário) ---- */
+var ffSel=new Set(),ffCalY=0,ffCalM=0;
+function agruparDias(set){   // dias soltos -> períodos de dias seguidos [[ini,fim],...]
+  const l=[...set].sort(),out=[];
+  l.forEach(d=>{const u=out[out.length-1];if(u&&somarDias(u[1],1)===d)u[1]=d;else out.push([d,d]);});
+  return out;
+}
+function diasDosPeriodos(ps){const set=new Set();ps.forEach(r=>{let d=r[0],n=0;while(d<=r[1]&&n<3700){set.add(d);d=somarDias(d,1);n++;}});return set;}
+function periodosUIAberto(){const b=document.getElementById('ff-per-box');return !!b&&b.style.display!=='none';}
+function bloquearDatasTopo(sim){['ff-inicio','ff-fim'].forEach(id=>{const e=document.getElementById(id);if(e)e.disabled=!!sim;});}
+function sincronizarTopoComSel(){
+  if(!ffSel.size)return;
+  const l=[...ffSel].sort();
+  document.getElementById('ff-inicio').value=l[0];document.getElementById('ff-fim').value=l[l.length-1];
+}
+function togglePeriodosUI(){
+  if(periodosUIAberto()){   // fechar = voltar a uma feira de um só período
+    document.getElementById('ff-per-box').style.display='none';bloquearDatasTopo(false);ffSel=new Set();return;
+  }
+  const ini=document.getElementById('ff-inicio').value,fim=document.getElementById('ff-fim').value;
+  ffSel=new Set();
+  if(ini&&fim&&fim>=ini)ffSel=diasDosPeriodos([[ini,fim]]);
+  abrirCaixaPeriodos(ini);
+}
+function abrirCaixaPeriodos(refDia){
+  const d=refDia?new Date(refDia+'T12:00:00'):new Date();
+  ffCalY=d.getFullYear();ffCalM=d.getMonth();
+  document.getElementById('ff-per-box').style.display='block';
+  bloquearDatasTopo(true);sincronizarTopoComSel();desenharMiniCal();
+}
+function limparPeriodosUI(){
+  ffSel=new Set();
+  const b=document.getElementById('ff-per-box');if(b)b.style.display='none';
+  bloquearDatasTopo(false);
+  const r=document.getElementById('ff-per-resumo');if(r)r.innerHTML='';
+}
+/* abre o formulário já com os períodos desta feira (editar/repetir); só abre a caixa se forem vários */
+function abrirPeriodosUI(periodos){
+  limparPeriodosUI();
+  if(!periodos||periodos.length<2)return;
+  ffSel=diasDosPeriodos(periodos);
+  abrirCaixaPeriodos(periodos[0][0]);
+}
+function miniCalMes(n){ffCalM+=n;if(ffCalM<0){ffCalM=11;ffCalY--;}else if(ffCalM>11){ffCalM=0;ffCalY++;}desenharMiniCal();}
+function desenharMiniCal(){
+  const MN=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  const tit=document.getElementById('ff-cal-titulo'),g=document.getElementById('ff-cal-grid');if(!tit||!g)return;
+  tit.textContent=MN[ffCalM]+' '+ffCalY;
+  const first=new Date(ffCalY,ffCalM,1).getDay(),last=new Date(ffCalY,ffCalM+1,0).getDate();
+  const cor=(document.getElementById('ff-cor')||{}).value||'#BA7517';
+  let h=['D','S','T','Q','Q','S','S'].map(x=>`<div style="text-align:center;font-size:10px;color:var(--text2)">${x}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div></div>';
+  for(let d=1;d<=last;d++){
+    const ds=ffCalY+'-'+String(ffCalM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    const on=ffSel.has(ds);
+    h+=`<div onclick="alternarDiaSel('${ds}')" style="text-align:center;padding:7px 0;font-size:12px;border-radius:6px;cursor:pointer;user-select:none;border:.5px solid ${on?cor:'var(--border)'};background:${on?cor:'transparent'};color:${on?'#fff':'var(--text)'};font-weight:${on?700:400}">${d}</div>`;
+  }
+  g.innerHTML=h;resumoPeriodosUI();
+}
+function alternarDiaSel(ds){
+  if(ffSel.has(ds))ffSel.delete(ds);else ffSel.add(ds);
+  sincronizarTopoComSel();desenharMiniCal();
+}
+function limparDiasSel(){ffSel=new Set();document.getElementById('ff-inicio').value='';document.getElementById('ff-fim').value='';desenharMiniCal();}
+function repetirPeriodoSemanal(){
+  const ps=agruparDias(ffSel);
+  if(!ps.length){alert('Escolhe primeiro no calendário os dias do 1.º período (ex.: quinta a domingo).');return;}
+  const n=Math.max(1,Math.min(52,parseInt(document.getElementById('ff-per-n').value)||0));
+  const [a,b]=ps[0];
+  for(let k=1;k<=n;k++)diasDosPeriodos([[somarDias(a,7*k),somarDias(b,7*k)]]).forEach(d=>ffSel.add(d));
+  sincronizarTopoComSel();desenharMiniCal();
+}
+/* períodos do formulário. Com o calendário aberto e dias escolhidos: {todos:[[ini,fim],...]} */
+function lerPeriodosForm(){
+  if(periodosUIAberto()){
+    if(!ffSel.size)return{erro:'Escolhe pelo menos um dia no calendário (ou carrega outra vez no botão para voltar às datas simples).'};
+    return{todos:agruparDias(ffSel)};
+  }
+  return{todos:null};
+}
+function resumoPeriodosUI(){
+  const el=document.getElementById('ff-per-resumo');if(!el)return;
+  if(!ffSel.size){el.innerHTML='Ainda não escolheste nenhum dia.';return;}
+  const ps=agruparDias(ffSel);
+  el.innerHTML='<b>'+ps.length+' período'+(ps.length>1?'s':'')+' · '+ffSel.size+' dia'+(ffSel.size>1?'s':'')+'</b><br>'+ps.map(x=>x[0]===x[1]?diaCurto(x[0]):diaCurto(x[0])+' → '+diaCurto(x[1])).join('<br>');
+}
+
 let outroCfg={nome:'',catsRec:[],catsDesp:[],ts:0};
 let _outroPuxadoEm=0;
 function lerOutroCfg(){
@@ -2486,13 +2699,14 @@ function delOutroCat(g,i){
 function toggleOutroCampos(){
   const outro=document.getElementById('ff-tipo').value==='outro';
   document.getElementById('ff-outro-wrap').style.display=outro?'block':'none';
+  const pw=document.getElementById('ff-per-wrap');if(pw)pw.style.display=outro?'none':'block';if(outro)limparPeriodosUI();const cw=document.getElementById('ff-ct-wrap');if(cw)cw.style.display=outro?'none':'block';
   document.getElementById('ff-nome-label').textContent=outro?'Nome do local / alojamento ('+outroNome()+')':'Nome / Local da feira';
   document.getElementById('ff-nome').placeholder=outro?'Ex: Casa do Centro — Alojamento Local':'Ex: Barcelos — Feira das Cruzes';
 }
-function openFairModal(tipo){editFairId=null;const tp=tipo||'feira';document.getElementById('ff-tipo').value=tp;document.getElementById('fairModalTitle').textContent=tp==='evento'?'Novo evento':tp==='outro'?'Novo — '+outroNome():'Nova feira';['ff-nome','ff-inicio','ff-fim'].forEach(id=>document.getElementById(id).value='');document.getElementById('ff-tipo-nome').value=outroCfg.nome||(outroNome()==='Outro'?'':outroNome());document.getElementById('ff-cor').value=nextFairColor();document.getElementById('ff-ano').value=String(new Date().getFullYear());toggleOutroCampos();document.getElementById('fairModal').style.display='flex';}
+function openFairModal(tipo){editFairId=null;const tp=tipo||'feira';document.getElementById('ff-tipo').value=tp;document.getElementById('fairModalTitle').textContent=tp==='evento'?'Novo evento':tp==='outro'?'Novo — '+outroNome():'Nova feira';['ff-nome','ff-inicio','ff-fim'].forEach(id=>document.getElementById(id).value='');document.getElementById('ff-tipo-nome').value=outroCfg.nome||(outroNome()==='Outro'?'':outroNome());document.getElementById('ff-cor').value=nextFairColor();document.getElementById('ff-ano').value=String(new Date().getFullYear());limparPeriodosUI();preencherContactoForm('');toggleOutroCampos();document.getElementById('fairModal').style.display='flex';}
 function openEventoModal(){openFairModal('evento');}
 function closeFairModal(){document.getElementById('fairModal').style.display='none';}
-function editFair(id){const f=fairs.find(x=>x.id===id);if(!f)return;editFairId=id;document.getElementById('ff-tipo').value=tipoFeira(f);document.getElementById('ff-tipo-nome').value=outroCfg.nome||tipoOutroNome(f);document.getElementById('fairModalTitle').textContent=(tipoFeira(f)==='evento'?'Editar evento':ehOutro(f)?'Editar — '+outroNome():'Editar feira');document.getElementById('ff-nome').value=f.nome;document.getElementById('ff-inicio').value=f.inicio;document.getElementById('ff-fim').value=f.fim;document.getElementById('ff-ano').value=f.ano;document.getElementById('ff-cor').value=f.cor;toggleOutroCampos();document.getElementById('fairModal').style.display='flex';}
+function editFair(id){const f=fairs.find(x=>x.id===id);if(!f)return;editFairId=id;document.getElementById('ff-tipo').value=tipoFeira(f);document.getElementById('ff-tipo-nome').value=outroCfg.nome||tipoOutroNome(f);document.getElementById('fairModalTitle').textContent=(tipoFeira(f)==='evento'?'Editar evento':ehOutro(f)?'Editar — '+outroNome():'Editar feira');document.getElementById('ff-nome').value=f.nome;const _ps=periodosFeira(f);document.getElementById('ff-inicio').value=f.inicio;document.getElementById('ff-fim').value=f.fim;document.getElementById('ff-ano').value=f.ano;document.getElementById('ff-cor').value=f.cor;abrirPeriodosUI(_ps.length>1?_ps:null);preencherContactoForm((f.nome||'').trim());toggleOutroCampos();document.getElementById('fairModal').style.display='flex';}
 /* Troca só o ano numa data YYYY-MM-DD (mantém mês e dia) */
 function bumpYear(dateStr, novoAno){ if(!dateStr||dateStr.length<10)return ''; return novoAno+dateStr.slice(4); }
 /* Repetir uma feira/evento no ano seguinte: mesmo nome/tipo/cor, ano+1, datas sugeridas (ajustáveis).
@@ -2507,15 +2721,39 @@ function duplicateFair(id){
   document.getElementById('ff-nome').value=f.nome;
   document.getElementById('ff-cor').value=f.cor;
   document.getElementById('ff-ano').value=anoSeg;
+  const _pd=periodosFeira(f);
   document.getElementById('ff-inicio').value=bumpYear(f.inicio,anoSeg);
   document.getElementById('ff-fim').value=bumpYear(f.fim,anoSeg);
+  abrirPeriodosUI(_pd.length>1?_pd.map(r=>[bumpYear(r[0],anoSeg),bumpYear(r[1],anoSeg)]):null);
+  preencherContactoForm((f.nome||'').trim());
   toggleOutroCampos();
   document.getElementById('fairModal').style.display='flex';
 }
-function deleteFair(id){if(!confirm('Remover esta feira do calendário?'))return;fairs=fairs.filter(f=>f.id!==id);saveToLocal();supaDelete('feiras',id).then(r=>{
+function deleteFair(id){if(!confirm('Remover esta feira do calendário?'))return;fairs=fairs.filter(f=>f.id!==id);apagarPeriodosFeira(id);saveToLocal();supaDelete('feiras',id).then(r=>{
   if(r){showSyncStatus('Feira removida!');backupExcelParaDrive();}
   else showSyncStatus('Removida localmente, mas falhou na cloud — pode reaparecer ao sincronizar',false);
 });renderCalendar();renderFairList();renderDashboard();}
+function preencherContactoForm(nome){
+  const c=(nome&&docContactosFeira()[nome])||{};
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v||'';};
+  set('ff-ct-ent',c.entidade);set('ff-ct-email',c.email);set('ff-ct-tel',c.tel);
+}
+function guardarContactoDoForm(nome,tipo){
+  if(!nome||String(tipo).split(':')[0]==='outro')return;
+  const g=id=>((document.getElementById(id)||{}).value||'').trim();
+  const ent=g('ff-ct-ent'),em=g('ff-ct-email'),tel=g('ff-ct-tel');
+  const m=docContactosFeira(),ex=m[nome];
+  if(!ent&&!em&&!tel&&!ex)return;
+  if(ex&&(ex.entidade||'')===ent&&(ex.email||'')===em&&(ex.tel||'')===tel)return;
+  m[nome]={...(ex||{}),entidade:ent,email:em,tel:tel,ts:Date.now()};
+  saveDocContactosFeira(m);
+  enviarDefinicoesTermoDrive();
+}
+function definirPeriodosFeira(id,periodos){
+  const tinha=feiraPer.m&&feiraPer.m[id]!==undefined;
+  if(periodos&&periodos.length>1){feiraPer.m[id]=periodos;guardarFeiraPer();}
+  else if(tinha){delete feiraPer.m[id];guardarFeiraPer();}
+}
 function saveFair(){
   const nome=document.getElementById('ff-nome').value.trim(),ano=document.getElementById('ff-ano').value,cor=document.getElementById('ff-cor').value;
   let inicio=document.getElementById('ff-inicio').value,fim=document.getElementById('ff-fim').value;
@@ -2531,10 +2769,23 @@ function saveFair(){
     document.getElementById('ff-inicio').value=inicio;document.getElementById('ff-fim').value=fim;
   }
   if(!nome||!inicio||!fim){alert('Preenche o nome e as datas.');return;}
+  // vários períodos (opcional): o início/fim da feira passam a ser o 1.º e o último dia
+  let periodosGuardar=null;
+  if(tipo.split(':')[0]!=='outro'){
+    const lp=lerPeriodosForm();
+    if(lp.erro){alert(lp.erro);return;}
+    if(lp.todos){
+      inicio=lp.todos[0][0];
+      fim=lp.todos[lp.todos.length-1][1];
+      if(lp.todos.length>1)periodosGuardar=lp.todos;
+    }
+  }
   if(editFairId){
     const i=fairs.findIndex(x=>x.id===editFairId);
     const nomeAntigo=fairs[i].nome;
     fairs[i]={...fairs[i],nome,inicio,fim,ano,cor,tipo};
+    definirPeriodosFeira(editFairId,periodosGuardar);
+    guardarContactoDoForm(nome,tipo);
     // Rede de segurança para lançamentos antigos (de antes desta versão) que ainda ligam à
     // feira só pelo nome em texto, sem feiraId: ao renomear, aproveita para lhes atribuir
     // já a ligação fixa (feiraId), além de atualizar o texto — assim ficam à prova de uma
@@ -2560,10 +2811,12 @@ function saveFair(){
   } else {
     const nova={nome,inicio,fim,ano,cor,tipo};
     const novaF={...nova,id:nextFairId--,_local:true};fairs.push(novaF);
+    definirPeriodosFeira(novaF.id,periodosGuardar);
+    guardarContactoDoForm(nome,tipo);
     saveToLocal();supaInsert('feiras',nova).then(r=>{
       if(r&&r[0]){
         // Atualiza pela referência guardada em novaF, não pelo último índice do array.
-        novaF.id=r[0].id;delete novaF._local;
+        remapPeriodosFeira([[novaF.id,r[0].id]]);novaF.id=r[0].id;delete novaF._local;
         saveToLocal();showSyncStatus('Guardado!');backupExcelParaDrive();
       }else{
         showSyncStatus('Guardado só localmente — falha ao sincronizar com a cloud',false);
@@ -2770,7 +3023,7 @@ function renderReport(type){
       const txF=filtered.filter(t=>getConta(t)===f.nome);
       const r=txF.filter(t=>t.tipo==='Receita').reduce((a,b)=>a+b.valor,0);
       const d=txF.filter(t=>t.tipo==='Despesa').reduce((a,b)=>a+b.valor,0);
-      const dias=Math.max(1,Math.round((new Date(f.fim)-new Date(f.inicio))/(1000*60*60*24))+1);
+      const dias=Math.max(1,diasFeira(f));
       return{...f,r,d,res:r-d,dias,rDia:r/dias};
     }).sort((a,b)=>b.r-a.r);
     const maxR=Math.max(...rows.map(r=>r.r),1);
@@ -3174,6 +3427,7 @@ function saveToLocal(){
 }
 
 function loadFromLocal(){
+  try{lerFeiraPer();}catch(e){}
   try{
     const raw=localStorage.getItem(lsKey(LS_KEY));
     if(!raw)return false;
@@ -3310,7 +3564,7 @@ function cofreGuardar(motivo,opts){
     if(!opts.forcar&&lista[0]&&lista[0].sig===sig)return lista[0];
     const snap=JSON.parse(JSON.stringify({ts:Date.now(),dia:hoje,motivo,diario:!!opts.unicoPorDia,sig,
       nTx:txList.length,nF:fairs.length,nE:emps.length,nV:viats.length,
-      dados:{txList,fairs,emps,viats,catsDesp,catsRec,contas,outroCfg:(typeof outroCfg!=='undefined'?outroCfg:null)}}));
+      dados:{txList,fairs,emps,viats,catsDesp,catsRec,contas,outroCfg:(typeof outroCfg!=='undefined'?outroCfg:null),feiraPer:(typeof feiraPer!=='undefined'?feiraPer:null)}}));
     lista.unshift(snap);
     const prot=lista.filter(c=>!c.diario).slice(0,5), dia=lista.filter(c=>c.diario).slice(0,5);
     cofreEscrever([...prot,...dia].sort((a,b)=>b.ts-a.ts));
@@ -3418,6 +3672,7 @@ async function substituirNaCloud(flags,antes){
     if(flags.f){
       try{
         const r=await substituirTabelaSegura('feiras',fairs);
+        remapPeriodosFeira(r.inseridos.map((nova,i)=>[fairs[i].id,nova.id]));
         r.inseridos.forEach((nova,i)=>{ fairs[i].id=nova.id; delete fairs[i]._local; });
         resultado.nF=r.inseridos.length;
         if(r.avisoDuplicados)resultado.aviso='algumas feiras antigas não foram removidas da cloud';
@@ -3554,9 +3809,22 @@ let currentUser=null;
    Atualiza estes dois valores sempre que publicares uma versão nova do index.html:
    sobe o número e acrescenta um novo objeto no TOPO de APP_CHANGELOG (fica visível
    no cartão "Versão" em Configurações). */
-const APP_VERSION='3.85';
-const APP_UPDATE_DATE='2026-10-06'; // formato AAAA-MM-DD
+const APP_VERSION='3.87';
+const APP_UPDATE_DATE='2026-12-26'; // formato AAAA-MM-DD
 const APP_CHANGELOG=[
+  {v:'3.87',data:'2026-12-26',resumo:'Email automático para câmaras e associações, contactos em cada feira e calendário para escolher os dias.',notas:[
+    'Novo: cada feira ou evento passa a ter o contacto da entidade (câmara ou associação), o email e o telemóvel — preenches uma só vez, ao criar a feira (ou em "Termo / Contactos"), e a entidade entra sozinha no email, a seguir ao "Exmos," (se a feira não tiver entidade, essa linha desaparece). Na lista de feiras aparece a entidade e o telemóvel, que podes tocar para ligar.',
+    'Novo: o email para as câmaras e associações sai já escrito. O botão ✉ (e o "+ Termo") abre o email com o destinatário, o assunto e o texto preenchidos sozinhos — o nome da feira, o teu nome, NIF, telemóvel e email vêm de cada feira e dos teus dados. O texto-modelo edita-se uma vez, em "Texto do email" na página "Termo / Contactos", com etiquetas como {FEIRA}, {ENTIDADE}, {DATAS} e {NOME}.',
+    'Novo campo "O meu telemóvel" em "Os meus dados" (aparece no fim do email). Preenche-o uma vez.',
+    'Inclui também a novidade da versão anterior: em cada feira ou evento podes escolher os dias num mini-calendário (ex.: quinta a domingo em 5 fins de semana seguidos, ou dias soltos). Só esses dias contam como dias da feira.',
+    'Novo aviso quando a app se atualiza: ao abrir pela primeira vez uma versão nova, aparece uma janela a explicar o que mudou. O cartão "Versão" em Configurações também mostra, logo à vista, qual foi a atualização.',
+    'Na Ajuda (botão do auricular) há duas perguntas novas a explicar os dias no calendário e o email automático.'
+  ]},
+  {v:'3.86',data:'2026-12-01',resumo:'Escolher os dias de uma feira num mini-calendário (ex.: só fins de semana).',notas:[
+    'Novo: numa feira ou evento já podes escolher os dias num mini-calendário (botão "Escolher dias no calendário" no formulário da feira). Serve para fins de semana (ex.: quinta a domingo em 5 fins de semana seguidos), dias soltos ou qualquer combinação — carregas nos dias para os marcar e outra vez para os tirar.',
+    'Há também o atalho "Repetir de 7 em 7 dias" para marcar de uma vez os mesmos dias nas semanas seguintes.',
+    'Só os dias escolhidos aparecem pintados no calendário e contam como dias da feira (lista de feiras, mapa anual e receita por dia). As feiras de um só período ficam exatamente como estavam, e o que já tinhas guardado não muda.'
+  ]},
   {v:'3.85',data:'2026-10-06',notas:[
     'No PC, os 6 botões do fundo do menu (cloud, Google Drive, sincronizar, exportar, importar e sair) ficam agora todos numa só linha, para o menu caber no ecrã sem precisar de deslizar.'
   ]},
@@ -4026,7 +4294,7 @@ async function enviarLocaisParaCloud(mostrarMsg){
       }catch(e){console.error('Envio lançamento falhou',oldId,e);}
     }
     for(const f of fairs.filter(f=>f._local)){
-      try{ const r=await supaInsert('feiras',f); if(r&&r[0]){f.id=r[0].id;delete f._local;nF++;} }
+      try{ const r=await supaInsert('feiras',f); if(r&&r[0]){remapPeriodosFeira([[f.id,r[0].id]]);f.id=r[0].id;delete f._local;nF++;} }
       catch(e){console.error('Envio feira falhou',f.id,e);}
     }
     for(const em of emps.filter(em=>em._local)){
@@ -4201,7 +4469,7 @@ async function loadAllFromCloud(){
 
     // Repõe nas listas qualquer categoria em uso pelos lançamentos que ainda lá não esteja
     // (ex.: primeira sincronização num aparelho novo, onde as listas personalizadas não existiam).
-    lerOutroCfg();aplicarNomeOutro();puxarOutroCfg();
+    lerOutroCfg();aplicarNomeOutro();puxarOutroCfg();lerFeiraPer();puxarFeiraPer();
     garantirCategoriasDosLancamentos();
 
     // O backup do Excel na Drive só se refazia quando havia uma ação local (criar/editar/
@@ -4314,7 +4582,7 @@ function renderConfiguracoes(){
       <div style="display:flex;align-items:center;gap:8px">
         <i class="ti ti-grip-vertical" style="color:var(--text3);font-size:14px"></i>
         <span style="width:8px;height:8px;border-radius:50%;background:${f.cor};flex-shrink:0"></span>
-        <div><div style="font-size:12px;font-weight:500;color:var(--text)">${f.nome}</div><div style="font-size:10px;color:var(--text2)">${f.inicio} → ${f.fim} · ${f.ano}</div></div>
+        <div><div style="font-size:12px;font-weight:500;color:var(--text)">${f.nome}</div><div style="font-size:10px;color:var(--text2)">${datasFeiraTxt(f)} · ${f.ano}</div></div>
       </div>
       <div style="display:flex;gap:4px">
         ${cfgSetas('feiras',i,fairs.length)}
@@ -4407,7 +4675,7 @@ function confirmarApagarTudo(){
     renderDashboard();renderConfiguracoes();
   });
 }
-function deleteFairCfg(id){if(!confirm('Remover esta feira?'))return;fairs=fairs.filter(f=>f.id!==id);saveToLocal();supaDelete('feiras',id).then(r=>{
+function deleteFairCfg(id){if(!confirm('Remover esta feira?'))return;fairs=fairs.filter(f=>f.id!==id);apagarPeriodosFeira(id);saveToLocal();supaDelete('feiras',id).then(r=>{
   if(r){showSyncStatus('Feira removida!');backupExcelParaDrive();}
   else showSyncStatus('Removida localmente, mas falhou na cloud — pode reaparecer ao sincronizar',false);
 });renderConfiguracoes();renderDashboard();}
@@ -4690,7 +4958,7 @@ const TERMO_TPL_DEF='TERMO DE RESPONSABILIDADE\n\nNome: {NOME}\nNa qualidade de:
 function getDeclarante(){try{return JSON.parse(localStorage.getItem(lsKey('rv_declarante'))||'{}')||{};}catch(e){return{};}}
 function getTermoTpl(){try{return localStorage.getItem(lsKey('rv_termo_tpl'))||TERMO_TPL_DEF;}catch(e){return TERMO_TPL_DEF;}}
 function guardarDeclarante(){
-  const d={nome:document.getElementById('dec-nome').value.trim(),qualidade:document.getElementById('dec-qualidade').value.trim(),morada:document.getElementById('dec-morada').value.trim(),nif:document.getElementById('dec-nif').value.trim(),equipamento:document.getElementById('dec-equipamento').value.trim(),email:(document.getElementById('dec-email')?.value||'').trim(),ts:Date.now()};
+  const d={nome:document.getElementById('dec-nome').value.trim(),qualidade:document.getElementById('dec-qualidade').value.trim(),morada:document.getElementById('dec-morada').value.trim(),nif:document.getElementById('dec-nif').value.trim(),equipamento:document.getElementById('dec-equipamento').value.trim(),email:(document.getElementById('dec-email')?.value||'').trim(),tel:(document.getElementById('dec-tel')?.value||'').trim(),ts:Date.now()};
   try{localStorage.setItem(lsKey('rv_declarante'),JSON.stringify(d));localStorage.setItem(lsKey('rv_termo_tpl'),document.getElementById('doc-termo-tpl').value);localStorage.setItem(lsKey('rv_termo_tpl_ts'),String(Date.now()));}catch(e){}
   showSyncStatus('Dados do termo guardados!',true);
   enviarDefinicoesTermoDrive();
@@ -4796,7 +5064,7 @@ function removerAssinatura(){
    preenchidos no telemóvel não apareciam no PC. Na fusão, vence o mais recente. ---- */
 function defsTermoLocais(){
   let tplTs=0;try{tplTs=parseInt(localStorage.getItem(lsKey('rv_termo_tpl_ts'))||'0');}catch(e){}
-  return{contactos:docContactosFeira(),declarante:getDeclarante(),termoTpl:{txt:getTermoTpl(),ts:tplTs}};
+  return{contactos:docContactosFeira(),declarante:getDeclarante(),termoTpl:{txt:getTermoTpl(),ts:tplTs},emailTpl:getEmailTpl()};
 }
 function mesclarDefsTermo(loc,nuv){
   const m={...(nuv.contactos||{})};
@@ -4806,12 +5074,16 @@ function mesclarDefsTermo(loc,nuv){
   // não deixar um aparelho com versão antiga (sem o campo email) apagar o email profissional
   const decPerdedor=(dec===loc.declarante)?nuv.declarante:loc.declarante;
   if(dec&&!dec.email&&decPerdedor&&decPerdedor.email)dec.email=decPerdedor.email;
+  if(dec&&!dec.tel&&decPerdedor&&decPerdedor.tel)dec.tel=decPerdedor.tel;
   const tpl=(((loc.termoTpl||{}).ts||0)>=(((nuv.termoTpl||{}).ts)||0))?loc.termoTpl:nuv.termoTpl;
-  return{contactos:m,declarante:dec||{},termoTpl:tpl||{txt:TERMO_TPL_DEF,ts:0}};
+  const el=loc.emailTpl,en=nuv.emailTpl;
+  const etpl=(el&&el.corpo&&(!en||!en.corpo||(el.ts||0)>=(en.ts||0)))?el:((en&&en.corpo)?en:el);
+  return{contactos:m,declarante:dec||{},termoTpl:tpl||{txt:TERMO_TPL_DEF,ts:0},emailTpl:etpl||null};
 }
 function aplicarDefsTermo(defs){
   saveDocContactosFeira(defs.contactos||{});
   try{
+    if(defs.emailTpl&&defs.emailTpl.corpo&&(defs.emailTpl.ts||0)>0)localStorage.setItem(lsKey('rv_email_tpl'),JSON.stringify(defs.emailTpl));
     if(defs.declarante&&defs.declarante.nome!==undefined)localStorage.setItem(lsKey('rv_declarante'),JSON.stringify(defs.declarante));
     if(defs.termoTpl&&defs.termoTpl.txt){localStorage.setItem(lsKey('rv_termo_tpl'),defs.termoTpl.txt);localStorage.setItem(lsKey('rv_termo_tpl_ts'),String(defs.termoTpl.ts||0));}
   }catch(e){}
@@ -4819,7 +5091,8 @@ function aplicarDefsTermo(defs){
   if(document.getElementById('page-documentos')&&document.getElementById('page-documentos').classList.contains('active')){
     const d=defs.declarante||{};
     const põe=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v||'';};
-    põe('dec-nome',d.nome);põe('dec-qualidade',d.qualidade);põe('dec-morada',d.morada);põe('dec-nif',d.nif);põe('dec-equipamento',d.equipamento);põe('dec-email',d.email);
+    põe('dec-nome',d.nome);põe('dec-qualidade',d.qualidade);põe('dec-morada',d.morada);põe('dec-nif',d.nif);põe('dec-equipamento',d.equipamento);põe('dec-email',d.email);põe('dec-tel',d.tel);
+    if(defs.emailTpl&&defs.emailTpl.corpo){põe('em-assunto',defs.emailTpl.assunto);põe('em-corpo',defs.emailTpl.corpo);atualizarPreviewEmail();}
     if(defs.termoTpl&&defs.termoTpl.txt)põe('doc-termo-tpl',defs.termoTpl.txt);
     renderContactos();
   }
@@ -4909,7 +5182,9 @@ function initDocumentos(){
   document.getElementById('dec-nif').value=d.nif||'';
   document.getElementById('dec-equipamento').value=d.equipamento||'';
   const decEmail=document.getElementById('dec-email');if(decEmail)decEmail.value=d.email||'';
+  const decTel=document.getElementById('dec-tel');if(decTel)decTel.value=d.tel||'';
   document.getElementById('doc-termo-tpl').value=getTermoTpl();
+  preencherUIEmailTpl();
   refreshAssinaturaUI();
   // Sem assinatura neste aparelho mas Drive já ligada? Recupera sozinha (guardada noutro aparelho).
   if(!getAssinatura()&&gdriveValid())gdriveFindAssinaturaEAplicar(false);
@@ -4941,8 +5216,10 @@ function renderContactos(){
     return`<div class="contacto-feira-linha" data-enc="${enc}" style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);margin-bottom:6px;flex-wrap:wrap">
       <i class="ti ti-building-carousel" style="color:var(--text3)"></i>
       <div style="flex:1 1 150px;min-width:120px;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(nome)}">${escHtml(nome)}</div>
+      <input type="text" class="cf-ent" placeholder="câmara / associação" value="${escHtml(c.entidade||'')}" onchange="guardarContactoFeira('${enc}','entidade',this.value)" style="flex:1 1 170px;min-width:140px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       <input type="email" class="cf-email" placeholder="email da entidade" value="${escHtml(c.email||'')}" onchange="guardarContactoFeira('${enc}','email',this.value)" style="flex:1 1 170px;min-width:140px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       <input type="tel" class="cf-tel" placeholder="telemóvel" value="${escHtml(c.tel||'')}" onchange="guardarContactoFeira('${enc}','tel',this.value)" style="flex:0 1 110px;min-width:90px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
+      ${c.tel?`<a class="btn btn-sm btn-icon" href="tel:${escHtml(String(c.tel).replace(/[^\d+]/g,''))}" title="Ligar para ${escHtml(c.tel)}" style="color:var(--green,#1D9E75);text-decoration:none"><i class="ti ti-phone" style="font-size:12px"></i></a>`:''}
       <button class="btn btn-sm" title="Guardar os emails e o telemóvel desta feira" onclick="guardarContactoLinha('${enc}',this)" style="color:var(--accent);background:var(--accent-l);border-color:var(--accent-l)"><i class="ti ti-device-floppy" style="font-size:12px"></i> Guardar</button>
       <button class="btn btn-sm" title="Descarregar o termo em PDF e abrir o email já endereçado — só falta anexar" onclick="emailContactoComTermo('${enc}')" style="color:var(--amber);background:var(--amber-l);border-color:var(--amber-l)"><i class="ti ti-paperclip" style="font-size:12px"></i> + Termo</button>
       <button class="btn btn-sm btn-icon" title="Escrever email (sem anexo)" onclick="emailContactoFeira('${enc}')" style="color:var(--teal);background:var(--teal-l);border-color:var(--teal-l)"><i class="ti ti-mail-forward" style="font-size:12px"></i></button>
@@ -4968,6 +5245,7 @@ function guardarContactoLinha(nomeEnc,btn){
   m[nome]=m[nome]||{};
   m[nome].email=(linha.querySelector('.cf-email').value||'').trim();
   m[nome].tel=(linha.querySelector('.cf-tel').value||'').trim();
+  const ce=linha.querySelector('.cf-ent');if(ce)m[nome].entidade=(ce.value||'').trim();
   m[nome].ts=Date.now();
   saveDocContactosFeira(m);
   showSyncStatus('Contacto de "'+nome+'" guardado! ✓',true);
@@ -4984,10 +5262,87 @@ function emailVisivelContacto(nomeEnc){
   if(vis&&vis!==(c.email||''))guardarContactoFeira(nomeEnc,'email',vis);
   return vis||(c.email||'').trim();
 }
+/* ---- EMAIL AUTOMÁTICO para câmaras e associações ----
+   Um texto-modelo (assunto + corpo) com etiquetas {FEIRA}, {ENTIDADE}, {DATAS}, {NOME}... que
+   a app preenche sozinha com os dados da feira e os teus. Guarda-se no aparelho e sincroniza
+   com a Drive junto com os contactos. */
+const EMAIL_TPL_DEF={
+  assunto:'Pedido de Ocupação de Espaço Público – {FEIRA}',
+  corpo:'Exmos,\n{ENTIDADE}\n\nEspero que se encontrem bem.\n\nEu, {NOME}, com o NIF {NIF}, na qualidade de novo proprietário do Reboque de Realidade Virtual 9D, venho por este meio remeter o respetivo requerimento para pedido de ocupação de espaço público, no âmbito do evento {FEIRA}.\n\nO presente pedido refere-se ao espaço que tem vindo a ser atribuído nos últimos anos para o referido evento, manifestando desde já total disponibilidade para prestar qualquer esclarecimento adicional ou fornecer a documentação que entendam necessária.\n\nAgradeço, desde já, a atenção dispensada e apresento os meus melhores cumprimentos.\n\nCom os melhores cumprimentos,\n{NOME}\n{TELEMOVEL}\n{EMAIL}'
+};
+const EMAIL_TAGS=['FEIRA','ANO','DATAS','INICIO','FIM','ENTIDADE','NOME','NIF','QUALIDADE','MORADA','EQUIPAMENTO','TELEMOVEL','EMAIL'];
+var emFoco='em-corpo';
+function getEmailTpl(){
+  try{const t=JSON.parse(localStorage.getItem(lsKey('rv_email_tpl'))||'null');
+    if(t&&typeof t.corpo==='string'&&t.corpo&&typeof t.assunto==='string')return{assunto:t.assunto,corpo:t.corpo,ts:+t.ts||0};}catch(e){}
+  return{assunto:EMAIL_TPL_DEF.assunto,corpo:EMAIL_TPL_DEF.corpo,ts:0};
+}
+function guardarEmailTpl(){
+  const a=document.getElementById('em-assunto'),c=document.getElementById('em-corpo');if(!a||!c)return;
+  if(!c.value.trim()){alert('O texto do email não pode ficar vazio. Usa "Repor texto original" se quiseres voltar ao modelo.');return;}
+  try{localStorage.setItem(lsKey('rv_email_tpl'),JSON.stringify({assunto:a.value,corpo:c.value,ts:Date.now()}));}catch(e){}
+  showSyncStatus('Texto do email guardado!',true);
+  enviarDefinicoesTermoDrive();
+}
+function reporEmailTpl(){
+  document.getElementById('em-assunto').value=EMAIL_TPL_DEF.assunto;
+  document.getElementById('em-corpo').value=EMAIL_TPL_DEF.corpo;
+  atualizarPreviewEmail();
+  showSyncStatus('Texto original reposto (carrega em Guardar para fixar)',true);
+}
+function inserirTagEmail(tag){
+  const el=document.getElementById(emFoco)||document.getElementById('em-corpo');if(!el)return;
+  const t='{'+tag+'}',i=el.selectionStart==null?el.value.length:el.selectionStart,j=el.selectionEnd==null?i:el.selectionEnd;
+  el.value=el.value.slice(0,i)+t+el.value.slice(j);
+  el.focus();el.selectionStart=el.selectionEnd=i+t.length;
+  atualizarPreviewEmail();
+}
+function feiraRecentePorNome(nome){
+  return fairs.filter(x=>x.nome&&x.nome.trim()===nome)
+    .sort((a,b)=>String(b.ano||'').localeCompare(String(a.ano||''))||String(b.inicio||'').localeCompare(String(a.inicio||'')))[0];
+}
+/* "de 07/01/2027 a 10/01/2027" ou, em vários períodos, "nos períodos: de ... a ...; de ... a ..." */
+function datasParaEmail(f){
+  if(!f)return'';
+  const ps=periodosFeira(f);
+  const um=r=>r[0]===r[1]?'no dia '+dataPT(r[0]):'de '+dataPT(r[0])+' a '+dataPT(r[1]);
+  return ps.length>1?'nos seguintes períodos: '+ps.map(um).join('; '):um(ps[0]);
+}
+function preencherTagsEmail(txt,nome,f){
+  const d=getDeclarante(),c=docContactosFeira()[nome]||{};
+  const v={FEIRA:nome,ANO:f?String(f.ano||''):'',DATAS:datasParaEmail(f),INICIO:f?dataPT(f.inicio):'',FIM:f?dataPT(f.fim):'',
+    ENTIDADE:c.entidade||'',NOME:d.nome||'',NIF:d.nif||'',QUALIDADE:d.qualidade||'',MORADA:d.morada||'',EQUIPAMENTO:d.equipamento||'',
+    TELEMOVEL:d.tel||'',EMAIL:d.email||''};
+  return String(txt||'').replace(/\{([A-Z]+)\}/g,(m,k)=>(k in v)?v[k]:m).replace(/\n{3,}/g,'\n\n').replace(/\s+$/,'');
+}
+function montarEmailFeira(nome){
+  const f=feiraRecentePorNome(nome),t=getEmailTpl();
+  return{assunto:preencherTagsEmail(t.assunto,nome,f),corpo:preencherTagsEmail(t.corpo,nome,f)};
+}
+function preencherUIEmailTpl(){
+  const a=document.getElementById('em-assunto'),c=document.getElementById('em-corpo');if(!a||!c)return;
+  const t=getEmailTpl();a.value=t.assunto;c.value=t.corpo;
+  const tg=document.getElementById('em-tags');
+  if(tg&&!tg.innerHTML)tg.innerHTML=EMAIL_TAGS.map(x=>`<button type="button" class="btn btn-sm" onmousedown="event.preventDefault()" onclick="inserirTagEmail('${x}')" style="font-size:10px;padding:2px 7px">{${x}}</button>`).join('');
+  const sel=document.getElementById('em-prev-feira');
+  if(sel){
+    const ant=sel.value;
+    const vistos=new Set(),nomes=fairs.filter(f=>f.nome&&!ehOutro(f)).map(f=>f.nome.trim()).filter(n=>{if(vistos.has(n))return false;vistos.add(n);return true;}).sort((x,y)=>x.localeCompare(y));
+    sel.innerHTML=nomes.length?nomes.map(n=>`<option value="${escHtml(n)}"${n===ant?' selected':''}>${escHtml(n)}</option>`).join(''):'<option value="">(ainda não há feiras)</option>';
+  }
+  atualizarPreviewEmail();
+}
+function atualizarPreviewEmail(){
+  const box=document.getElementById('em-preview');if(!box)return;
+  const a=document.getElementById('em-assunto'),c=document.getElementById('em-corpo'),sel=document.getElementById('em-prev-feira');
+  const nome=sel&&sel.value?sel.value:'(nome da feira)';
+  const f=sel&&sel.value?feiraRecentePorNome(nome):null;
+  box.textContent='Assunto: '+preencherTagsEmail(a.value,nome,f)+'\n\n'+preencherTagsEmail(c.value,nome,f);
+}
 /* Liga o mailto: destinatário = câmara/festeiro; CC = o teu email profissional (definido
    em "Os meus dados"), para essa caixa ficar sempre com cópia da troca de informação.
    (O remetente é sempre a conta configurada na app de email do aparelho — nenhum site o pode escolher.) */
-function abrirEmailPara(email,assunto){
+function abrirEmailPara(email,assunto,corpo){
   // o teu email profissional: primeiro o que está VISÍVEL no campo (mesmo sem Guardar), senão o guardado
   const d=getDeclarante();
   let meu='';
@@ -5003,20 +5358,21 @@ function abrirEmailPara(email,assunto){
   if(/@(gmail|googlemail)\.com$/i.test(meu)){
     // passa pelo seletor de contas da Google a EXIGIR esta conta — assim nunca cai na conta "por defeito" do browser
     const compose='https://mail.google.com/mail/?view=cm&fm=1&to='+encodeURIComponent(email)
-      +'&su='+encodeURIComponent(assunto)+'&authuser='+encodeURIComponent(meu);
+      +'&su='+encodeURIComponent(assunto)+(corpo?'&body='+encodeURIComponent(corpo):'')+'&authuser='+encodeURIComponent(meu);
     const u='https://accounts.google.com/AccountChooser?Email='+encodeURIComponent(meu)
       +'&continue='+encodeURIComponent(compose);
     const w=window.open(u,'_blank');
     if(w)return; // aberto no Gmail com o remetente certo
   }
   // Sem Gmail (ou janela bloqueada): app de email do aparelho — o remetente é o que lá estiver configurado
-  location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(assunto);
+  location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(assunto)+(corpo?'&body='+encodeURIComponent(String(corpo).replace(/\r?\n/g,'\r\n')):'');
 }
 function emailContactoFeira(nomeEnc){
   const nome=decodeURIComponent(nomeEnc);
   const email=emailVisivelContacto(nomeEnc);
   if(!email){alert('Preenche primeiro o email desta feira (fica logo guardado).');return;}
-  abrirEmailPara(email,'Documentação — '+nome);
+  const em=montarEmailFeira(nome);
+  abrirEmailPara(email,em.assunto||('Documentação — '+nome),em.corpo);
 }
 
 function gerarTermo(){
@@ -5151,7 +5507,8 @@ function emailContactoComTermo(nomeEnc){
     .sort((a,b)=>String(b.ano||'').localeCompare(String(a.ano||''))||String(b.inicio||'').localeCompare(String(a.inicio||'')))[0];
   const r=gerarTermoPDF(fLinha);if(!r)return;
   // abre o email PRIMEIRO (ainda dentro do clique — senão o browser bloqueia a janela do Gmail)
-  abrirEmailPara(email,'Documentação — '+nome);
+  const em=montarEmailFeira(nome);
+  abrirEmailPara(email,em.assunto||('Documentação — '+nome),em.corpo);
   r.doc.save(r.nomeFicheiro);
   showSyncStatus('PDF do termo descarregado ("'+r.nomeFicheiro+'") — anexa-o no email aberto',true);
 }
@@ -5709,7 +6066,30 @@ function formatarDataPT(iso){
 function renderVersionCard(){
   const vEl=document.getElementById('appVersionLabel'); if(vEl)vEl.textContent='v'+APP_VERSION;
   const dEl=document.getElementById('appVersionDate'); if(dEl)dEl.textContent='Atualizado a '+formatarDataPT(APP_UPDATE_DATE);
+  const rEl=document.getElementById('appVersionResumo'); if(rEl&&APP_CHANGELOG[0]&&APP_CHANGELOG[0].resumo)rEl.innerHTML='<b>Novidade:</b> '+APP_CHANGELOG[0].resumo;
 }
+/* Janela única, na primeira vez que a app abre numa versão nova neste aparelho,
+   a dizer qual foi a atualização. */
+function mostrarAvisoVersao(){
+  try{
+    const k=lsKey('rv_ver_vista');
+    if(localStorage.getItem(k)===APP_VERSION)return;
+    localStorage.setItem(k,APP_VERSION);
+    const c=APP_CHANGELOG[0];if(!c)return;
+    if(document.getElementById('avisoVersaoOv'))return;
+    const ov=document.createElement('div');
+    ov.className='overlay';ov.id='avisoVersaoOv';ov.style.display='flex';
+    ov.innerHTML=`<div class="modal" style="width:440px;max-height:85vh;overflow-y:auto">
+      <div class="modal-header"><h2>A app foi atualizada — v${c.v}</h2><button class="close-btn" onclick="fecharAvisoVersao()"><i class="ti ti-x"></i></button></div>
+      <div style="font-size:11px;color:var(--text2);margin-bottom:8px">${formatarDataPT(c.data)}</div>
+      ${c.resumo?`<div style="font-size:13px;font-weight:700;color:var(--text);margin-bottom:8px;line-height:1.4">${c.resumo}</div>`:''}
+      <ul style="margin:0 0 4px 16px;font-size:12px;color:var(--text2);line-height:1.6">${c.notas.map(n=>`<li style="margin-bottom:4px">${n}</li>`).join('')}</ul>
+      <div class="modal-footer"><button class="btn btn-primary" onclick="fecharAvisoVersao()"><i class="ti ti-check"></i> Entendi</button></div>
+    </div>`;
+    document.body.appendChild(ov);
+  }catch(e){}
+}
+function fecharAvisoVersao(){const o=document.getElementById('avisoVersaoOv');if(o)o.remove();}
 function toggleChangelog(){
   const box=document.getElementById('changelogBox'),icon=document.getElementById('changelogToggleIcon');
   if(!box)return;
@@ -5729,7 +6109,9 @@ const AJUDA_FAQ=[
   {p:'Como lanço uma receita ou despesa?',r:'Vai a "Lançamentos" e clica em "+ Novo lançamento". Escolhe o Tipo (Receita já vem selecionada por defeito), a data, o valor, a categoria e o local/conta. Depois de guardares, aparece logo na lista e nos totais do Dashboard.'},
   {p:'Como corrijo ou apago um lançamento?',r:'Na lista de "Lançamentos", cada linha tem um lápis azul (editar) e um caixote vermelho (apagar) do lado direito. Basta clicar no que precisas.'},
   {p:'Como crio uma feira ou evento novo?',r:'Vai a "Feiras/Eventos" e adiciona uma feira (religiosa/recorrente) ou um evento (organizado). Depois, ao lançares receitas/despesas, associa-as a essa feira para veres os resultados dela em separado, no Relatório e no Comparar.'},
-  {p:'Já tenho a mesma feira de anos anteriores — tenho de escrever o nome outra vez?',r:'Não precisas de escrever nada outra vez. Em "Feiras/Eventos", clica no ícone de cópia ao lado da feira já existente — ele repete o mesmo nome, cor e tipo, sugere logo o ano seguinte com as datas ajustadas, mas podes mudar o "Ano" e as datas para o que precisares (não tem de ser o ano seguinte). Assim nunca corres o risco de escrever o nome de forma diferente e a app tratar como sendo feiras/eventos diferentes no Comparar.'},
+  {p:'Como marco os dias de uma feira que não são seguidos (ex.: só fins de semana)?',r:'Em "Feiras/Eventos", ao criar ou editar uma feira ou evento, carrega no botão "Escolher dias no calendário". Aparece um mini-calendário: carregas nos dias em que a feira se realiza (carregas outra vez para tirar um dia) e mudas de mês com as setas. Podes escolher quaisquer dias — por exemplo quinta a domingo em 5 fins de semana seguidos, ou dias soltos. Atalho: marca os dias da primeira semana (ex.: quinta a domingo), escreve quantas vezes queres repetir e carrega em "Repetir" — a app copia os mesmos dias de 7 em 7 dias. Por baixo vês o resumo (ex.: "5 períodos · 20 dias"). Só os dias escolhidos ficam pintados no calendário e contam como dias da feira. Para voltar a uma feira normal, de um só período, carrega outra vez no mesmo botão.'},
+  {p:'Como guardo o contacto da câmara ou associação e envio o pedido por email?',r:'No formulário da feira (e também no botão "Termo / Contactos" do Dashboard) preenches a Entidade (câmara ou associação), o email e o telemóvel — ficam guardados e sincronizam entre aparelhos pela Google Drive. Em "Termo / Contactos", cada feira tem o botão ✉ (abre o email já endereçado, com o assunto e o texto preenchidos sozinhos) e o botão "+ Termo" (faz o mesmo e descarrega o termo em PDF para anexares). O texto do email é um modelo teu: edita-o uma vez em "Texto do email" nessa mesma página — as etiquetas {FEIRA}, {ENTIDADE}, {DATAS}, {NOME}, {NIF}, {TELEMOVEL}… são trocadas pelos dados de cada feira e pelos teus. Para o teu telemóvel aparecer no fim, preenche "O meu telemóvel" em "Os meus dados". O telemóvel da entidade aparece também na lista de feiras e podes tocar nele para ligar.'},
+{p:'Já tenho a mesma feira de anos anteriores — tenho de escrever o nome outra vez?',r:'Não precisas de escrever nada outra vez. Em "Feiras/Eventos", clica no ícone de cópia ao lado da feira já existente — ele repete o mesmo nome, cor e tipo, sugere logo o ano seguinte com as datas ajustadas, mas podes mudar o "Ano" e as datas para o que precisares (não tem de ser o ano seguinte). Assim nunca corres o risco de escrever o nome de forma diferente e a app tratar como sendo feiras/eventos diferentes no Comparar.'},
   {p:'Como acompanho os pagamentos aos empregados?',r:'Em "Empregados" adicionas cada membro da equipa e registas os pagamentos por mês e local. Também podes associar um empregado a um lançamento, no formulário de Novo Lançamento.'},
   {p:'Como controlo o combustível e a quilometragem das viaturas?',r:'Em "Viaturas & Combustível" registas cada viatura e os respetivos abastecimentos. Ao lançares uma despesa de combustível, podes indicar logo a viatura abastecida.'},
   {p:'Como vejo relatórios e comparo anos ou feiras?',r:'Usa "Filtros" para procurar lançamentos por qualquer critério, "Relatório" para ver totais por mês, local, categoria, feira ou ano, e "Comparar" para pôr lado a lado dois anos, feiras ou edições diferentes.'},
@@ -5880,6 +6262,7 @@ async function enterApp(session){
   renderMinhaValidade();
   initAjudaBtn();
   initApp();
+  setTimeout(mostrarAvisoVersao,1500);
 }
 /* Quando se abre um link de "recuperar password", o Supabase já cria uma
    sessão válida nos bastidores — sem este cuidado, a verificação normal via
