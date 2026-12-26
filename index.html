@@ -1321,7 +1321,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
     <div class="form-group"><label class="form-label">Entidade</label><input type="text" id="ff-ct-ent" placeholder="Ex: Câmara Municipal de Famalicão"></div>
     <div class="form-row">
       <div class="form-group"><label class="form-label">Email</label><input type="email" multiple id="ff-ct-email" placeholder="para onde enviar o pedido"></div>
-      <div class="form-group"><label class="form-label">Telemóvel</label><input type="tel" id="ff-ct-tel"></div>
+      <div class="form-group"><label class="form-label">Telemóvel</label><input type="tel" id="ff-ct-tel" placeholder="podes pôr 2, separados por ;"></div>
     </div>
     <div class="form-group"><label class="form-label">Terradeiro (nome do contacto)</label><input type="text" id="ff-ct-terra" placeholder="Ex: Sr. António"></div>
   </div>
@@ -2391,7 +2391,7 @@ function linhaContactoFeira(f){
   if(ehOutro(f))return'';
   const c=docContactosFeira()[(f.nome||'').trim()]||{};
   if(!c.entidade&&!c.tel&&!c.email&&!c.terradeiro)return'';
-  const tel=c.tel?`<a href="tel:${escHtml(String(c.tel).replace(/[^\d+]/g,''))}" style="color:var(--teal);text-decoration:none" onclick="event.stopPropagation()"><i class="ti ti-phone"></i> ${escHtml(c.tel)}</a>`:'';
+  const tel=listaTelefones(c.tel).map(t=>`<a href="tel:${escHtml(t.replace(/[^\d+]/g,''))}" style="color:var(--teal);text-decoration:none" onclick="event.stopPropagation()"><i class="ti ti-phone"></i> ${escHtml(t)}</a>`).join(' · ');
   return`<div style="font-size:10px;color:var(--text2);margin-top:2px">${[c.entidade?escHtml(c.entidade):'',c.terradeiro?'Terradeiro: '+escHtml(c.terradeiro):'',tel].filter(Boolean).join(' · ')}</div>`;
 }
 function renderFairList(){
@@ -3810,9 +3810,12 @@ let currentUser=null;
    Atualiza estes dois valores sempre que publicares uma versão nova do index.html:
    sobe o número e acrescenta um novo objeto no TOPO de APP_CHANGELOG (fica visível
    no cartão "Versão" em Configurações). */
-const APP_VERSION='3.89';
+const APP_VERSION='3.90';
 const APP_UPDATE_DATE='2026-12-26'; // formato AAAA-MM-DD
 const APP_CHANGELOG=[
+  {v:'3.90',data:'2026-12-26',resumo:'Podes pôr mais do que um telemóvel (ex.: fixo e telemóvel) no mesmo campo da feira — cada número tem o seu botão de ligar.',notas:[
+    'No campo do telemóvel de cada feira podes escrever dois (ou mais) números separados por ponto e vírgula, por exemplo: 252 123 456; 965 494 046. Cada número ganha o seu botão verde de ligar (com o fim do número para os distinguires) e, na lista de feiras, aparecem todos para tocar e ligar.'
+  ]},
   {v:'3.89',data:'2026-12-26',resumo:'Contactos das feiras mais arrumados: nome da feira completo, novo campo do terradeiro e botão de guardar só com o ícone.',notas:[
     'Em "Termo / Contactos", o nome de cada feira aparece agora por inteiro (passa para a linha de baixo em vez de ficar cortado).',
     'Novo campo "terradeiro" (nome da pessoa de contacto da feira), logo a seguir ao telemóvel. Também está no formulário da feira e aparece na lista de feiras. Podes usar {TERRADEIRO} no texto do email.',
@@ -5229,9 +5232,9 @@ function renderContactos(){
       <div style="flex:1 1 250px;min-width:170px;font-size:13px;font-weight:700;line-height:1.25;white-space:normal;word-break:break-word" title="${escHtml(nome)}">${escHtml(nome)}</div>
       <input type="text" class="cf-ent" placeholder="câmara / associação" value="${escHtml(c.entidade||'')}" onchange="guardarContactoFeira('${enc}','entidade',this.value)" style="flex:1 1 170px;min-width:140px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       <input type="email" multiple class="cf-email" placeholder="email da entidade (podes pôr vários, separados por ;)" value="${escHtml(c.email||'')}" onchange="guardarContactoFeira('${enc}','email',this.value)" style="flex:1 1 170px;min-width:140px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
-      <input type="tel" class="cf-tel" placeholder="telemóvel" value="${escHtml(c.tel||'')}" onchange="guardarContactoFeira('${enc}','tel',this.value)" style="flex:0 1 115px;min-width:95px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
+      <input type="tel" class="cf-tel" placeholder="telemóvel" title="Podes pôr mais do que um número, separados por ;  (ex.: 252 123 456; 965 494 046)" value="${escHtml(c.tel||'')}" onchange="guardarContactoFeira('${enc}','tel',this.value)" style="flex:1 1 150px;min-width:120px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       <input type="text" class="cf-terra" placeholder="terradeiro (nome)" title="Nome do contacto da feira (o terradeiro)" value="${escHtml(c.terradeiro||'')}" onchange="guardarContactoFeira('${enc}','terradeiro',this.value)" style="flex:0 1 140px;min-width:110px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
-      ${c.tel?`<a class="btn btn-sm btn-icon" href="tel:${escHtml(String(c.tel).replace(/[^\d+]/g,''))}" title="Ligar para ${escHtml(c.tel)}" style="color:var(--green,#1D9E75);text-decoration:none"><i class="ti ti-phone" style="font-size:12px"></i></a>`:''}
+      ${botoesLigar(c.tel)}
       <button class="btn btn-sm btn-icon" title="Guardar os dados desta feira" onclick="guardarContactoLinha('${enc}',this)" style="color:#fff;background:var(--accent);border-color:var(--accent);min-width:34px;min-height:32px"><i class="ti ti-device-floppy" style="font-size:16px"></i></button>
       <button class="btn btn-sm" title="Descarregar o termo em PDF e abrir o email já endereçado — só falta anexar" onclick="emailContactoComTermo('${enc}')" style="color:var(--amber);background:var(--amber-l);border-color:var(--amber-l)"><i class="ti ti-paperclip" style="font-size:12px"></i> + Termo</button>
       <button class="btn btn-sm btn-icon" title="Escrever email (sem anexo)" onclick="emailContactoFeira('${enc}')" style="color:var(--teal);background:var(--teal-l);border-color:var(--teal-l)"><i class="ti ti-mail-forward" style="font-size:12px"></i></button>
@@ -5355,6 +5358,14 @@ function atualizarPreviewEmail(){
 /* Liga o mailto: destinatário = câmara/festeiro; CC = o teu email profissional (definido
    em "Os meus dados"), para essa caixa ficar sempre com cópia da troca de informação.
    (O remetente é sempre a conta configurada na app de email do aparelho — nenhum site o pode escolher.) */
+/* Vários números na mesma caixa (ex.: "252 123 456; 965 494 046"): separa por ; , / ou "e"/"ou". */
+function listaTelefones(txt){
+  return String(txt||'').split(/\s*(?:[;,\/]|\be\b|\bou\b)\s*/i).map(x=>x.trim()).filter(x=>x.replace(/\D/g,'').length>=6);
+}
+function botoesLigar(txt){
+  const l=listaTelefones(txt).slice(0,4);
+  return l.map(t=>`<a class="btn btn-sm btn-icon" href="tel:${escHtml(t.replace(/[^\d+]/g,''))}" title="Ligar para ${escHtml(t)}" style="color:var(--green,#1D9E75);text-decoration:none;gap:3px;width:auto;padding:0 7px"><i class="ti ti-phone" style="font-size:12px"></i>${l.length>1?`<span style="font-size:10px">…${escHtml(t.replace(/\D/g,'').slice(-3))}</span>`:''}</a>`).join('');
+}
 /* Aceita um ou vários emails na mesma caixa, separados por ; , ou espaço — devolve a lista limpa. */
 function normalizarDestinatarios(txt){
   return String(txt||'').split(/[;,\s]+/).map(x=>x.trim()).filter(x=>x&&x.indexOf('@')>0);
