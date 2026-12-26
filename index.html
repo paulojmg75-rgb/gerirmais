@@ -3810,9 +3810,12 @@ let currentUser=null;
    Atualiza estes dois valores sempre que publicares uma versão nova do index.html:
    sobe o número e acrescenta um novo objeto no TOPO de APP_CHANGELOG (fica visível
    no cartão "Versão" em Configurações). */
-const APP_VERSION='3.92';
+const APP_VERSION='3.93';
 const APP_UPDATE_DATE='2026-12-26'; // formato AAAA-MM-DD
 const APP_CHANGELOG=[
+  {v:'3.93',data:'2026-12-26',resumo:'Nos contactos das feiras, o nome e os botões ficam na linha de cima e os campos (câmara, email, terradeiro, telemóvel) todos na linha de baixo.',notas:[
+    'Em "Termo / Contactos", cada feira tem agora duas linhas: em cima o nome da feira com os botões (guardar, + Termo e email); em baixo a câmara / associação, o email, o terradeiro e o telemóvel (com os botões de ligar logo a seguir).'
+  ]},
   {v:'3.92',data:'2026-12-26',resumo:'Nos contactos das feiras, o campo da câmara / associação / empresa ficou mais largo.',notas:[
     'Em "Termo / Contactos", o campo da câmara / associação / empresa tem agora mais espaço, para os nomes maiores se lerem melhor.'
   ]},
@@ -5234,18 +5237,23 @@ function renderContactos(){
   area.innerHTML=nomes.map(nome=>{
     const c=m[nome]||{};
     const enc=encodeURIComponent(nome).replace(/'/g,'%27');   // a plica não pode ficar solta dentro do onclick/onchange (ex.: Festas d'Agonia)
-    return`<div class="contacto-feira-linha" data-enc="${enc}" style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);margin-bottom:6px;flex-wrap:wrap">
-      <i class="ti ti-building-carousel" style="color:var(--text3)"></i>
-      <div style="flex:1 1 300px;min-width:240px;font-size:13px;font-weight:700;line-height:1.25;white-space:normal;word-break:break-word" title="${escHtml(nome)}">${escHtml(nome)}</div>
-      <input type="text" class="cf-ent" placeholder="câmara / associação" value="${escHtml(c.entidade||'')}" onchange="guardarContactoFeira('${enc}','entidade',this.value)" style="flex:2 1 250px;min-width:210px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
-      <input type="email" multiple class="cf-email" placeholder="email da entidade (podes pôr vários, separados por ;)" value="${escHtml(c.email||'')}" onchange="guardarContactoFeira('${enc}','email',this.value)" style="flex:1 1 150px;min-width:120px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
-      <input type="text" class="cf-terra" placeholder="terradeiro (nome)" title="Nome do contacto da feira (o terradeiro)" value="${escHtml(c.terradeiro||'')}" onchange="guardarContactoFeira('${enc}','terradeiro',this.value)" style="flex:1 1 130px;min-width:110px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
-      <input type="tel" class="cf-tel" placeholder="telemóvel" title="Podes pôr mais do que um número, separados por ;  (ex.: 252 123 456; 965 494 046)" value="${escHtml(c.tel||'')}" onchange="guardarContactoFeira('${enc}','tel',this.value)" style="flex:1 1 140px;min-width:120px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
-      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:auto">
-      ${botoesLigar(c.tel)}
-      <button class="btn btn-sm btn-icon" title="Guardar os dados desta feira" onclick="guardarContactoLinha('${enc}',this)" style="color:#fff;background:var(--accent);border-color:var(--accent);min-width:34px;min-height:32px"><i class="ti ti-device-floppy" style="font-size:16px"></i></button>
-      <button class="btn btn-sm" title="Descarregar o termo em PDF e abrir o email já endereçado — só falta anexar" onclick="emailContactoComTermo('${enc}')" style="color:var(--amber);background:var(--amber-l);border-color:var(--amber-l)"><i class="ti ti-paperclip" style="font-size:12px"></i> + Termo</button>
-      <button class="btn btn-sm btn-icon" title="Escrever email (sem anexo)" onclick="emailContactoFeira('${enc}')" style="color:var(--teal);background:var(--teal-l);border-color:var(--teal-l)"><i class="ti ti-mail-forward" style="font-size:12px"></i></button>
+    const inp='font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)';
+    return`<div class="contacto-feira-linha" data-enc="${enc}" style="padding:8px 10px;background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);margin-bottom:6px">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <i class="ti ti-building-carousel" style="color:var(--text3)"></i>
+        <div style="flex:1 1 260px;min-width:200px;font-size:13px;font-weight:700;line-height:1.25;white-space:normal;word-break:break-word" title="${escHtml(nome)}">${escHtml(nome)}</div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;margin-left:auto">
+          <button class="btn btn-sm btn-icon" title="Guardar os dados desta feira" onclick="guardarContactoLinha('${enc}',this)" style="color:#fff;background:var(--accent);border-color:var(--accent);min-width:34px;min-height:32px"><i class="ti ti-device-floppy" style="font-size:16px"></i></button>
+          <button class="btn btn-sm" title="Descarregar o termo em PDF e abrir o email já endereçado — só falta anexar" onclick="emailContactoComTermo('${enc}')" style="color:var(--amber);background:var(--amber-l);border-color:var(--amber-l)"><i class="ti ti-paperclip" style="font-size:12px"></i> + Termo</button>
+          <button class="btn btn-sm btn-icon" title="Escrever email (sem anexo)" onclick="emailContactoFeira('${enc}')" style="color:var(--teal);background:var(--teal-l);border-color:var(--teal-l)"><i class="ti ti-mail-forward" style="font-size:12px"></i></button>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:7px">
+        <input type="text" class="cf-ent" placeholder="câmara / associação" value="${escHtml(c.entidade||'')}" onchange="guardarContactoFeira('${enc}','entidade',this.value)" style="flex:2 1 220px;min-width:180px;${inp}">
+        <input type="email" multiple class="cf-email" placeholder="email da entidade (podes pôr vários, separados por ;)" value="${escHtml(c.email||'')}" onchange="guardarContactoFeira('${enc}','email',this.value)" style="flex:2 1 220px;min-width:180px;${inp}">
+        <input type="text" class="cf-terra" placeholder="terradeiro (nome)" title="Nome do contacto da feira (o terradeiro)" value="${escHtml(c.terradeiro||'')}" onchange="guardarContactoFeira('${enc}','terradeiro',this.value)" style="flex:1 1 150px;min-width:120px;${inp}">
+        <input type="tel" class="cf-tel" placeholder="telemóvel" title="Podes pôr mais do que um número, separados por ;  (ex.: 252 123 456; 965 494 046)" value="${escHtml(c.tel||'')}" onchange="guardarContactoFeira('${enc}','tel',this.value)" style="flex:1 1 150px;min-width:120px;${inp}">
+        ${botoesLigar(c.tel)?`<div style="display:flex;align-items:center;gap:6px;flex-shrink:0">${botoesLigar(c.tel)}</div>`:''}
       </div>
     </div>`;
   }).join('');
