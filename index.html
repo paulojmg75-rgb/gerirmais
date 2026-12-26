@@ -1030,7 +1030,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
       <span class="card-title" style="margin-bottom:0"><i class="ti ti-mail"></i> Contactos das feiras/eventos</span>
       <button class="btn btn-sm" onclick="recuperarContactosDrive()" title="Buscar/juntar os contactos guardados noutros aparelhos (via Google Drive)"><i class="ti ti-brand-google-drive"></i> Sincronizar contactos</button>
     </div>
-    <div style="font-size:10px;color:var(--text3);margin-bottom:10px">A lista vem das feiras/eventos que já criaste (cada feira aparece uma vez, seja de que ano for). Preenche a entidade (câmara/associação), o email e o telemóvel de cada uma — ficam guardados sozinhos. O ✉ abre o teu email já com o destinatário, o assunto e o texto preenchidos; o telemóvel é só para consulta.</div>
+    <div style="font-size:10px;color:var(--text3);margin-bottom:10px">A lista vem das feiras/eventos que já criaste (cada feira aparece uma vez, seja de que ano for). Preenche a entidade (câmara/associação), o email, o telemóvel e o nome do terradeiro de cada uma — ficam guardados sozinhos. O ✉ abre o teu email já com o destinatário, o assunto e o texto preenchidos; o telemóvel é só para consulta.</div>
     <div id="doc-contactos-lista"><div class="empty">Ainda não há feiras/eventos criados</div></div>
   </div>
 </div>
@@ -1323,6 +1323,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
       <div class="form-group"><label class="form-label">Email</label><input type="email" multiple id="ff-ct-email" placeholder="para onde enviar o pedido"></div>
       <div class="form-group"><label class="form-label">Telemóvel</label><input type="tel" id="ff-ct-tel"></div>
     </div>
+    <div class="form-group"><label class="form-label">Terradeiro (nome do contacto)</label><input type="text" id="ff-ct-terra" placeholder="Ex: Sr. António"></div>
   </div>
   <div class="modal-footer"><button class="btn" onclick="closeFairModal()">Cancelar</button><button class="btn btn-primary" onclick="saveFair()"><i class="ti ti-check"></i> Guardar</button></div>
 </div></div>
@@ -2389,9 +2390,9 @@ function printAnnualCalendar(){
 function linhaContactoFeira(f){
   if(ehOutro(f))return'';
   const c=docContactosFeira()[(f.nome||'').trim()]||{};
-  if(!c.entidade&&!c.tel&&!c.email)return'';
+  if(!c.entidade&&!c.tel&&!c.email&&!c.terradeiro)return'';
   const tel=c.tel?`<a href="tel:${escHtml(String(c.tel).replace(/[^\d+]/g,''))}" style="color:var(--teal);text-decoration:none" onclick="event.stopPropagation()"><i class="ti ti-phone"></i> ${escHtml(c.tel)}</a>`:'';
-  return`<div style="font-size:10px;color:var(--text2);margin-top:2px">${[c.entidade?escHtml(c.entidade):'',tel].filter(Boolean).join(' · ')}</div>`;
+  return`<div style="font-size:10px;color:var(--text2);margin-top:2px">${[c.entidade?escHtml(c.entidade):'',c.terradeiro?'Terradeiro: '+escHtml(c.terradeiro):'',tel].filter(Boolean).join(' · ')}</div>`;
 }
 function renderFairList(){
   const sel=document.getElementById('yearFilter');
@@ -2736,16 +2737,16 @@ function deleteFair(id){if(!confirm('Remover esta feira do calendário?'))return
 function preencherContactoForm(nome){
   const c=(nome&&docContactosFeira()[nome])||{};
   const set=(id,v)=>{const e=document.getElementById(id);if(e)e.value=v||'';};
-  set('ff-ct-ent',c.entidade);set('ff-ct-email',c.email);set('ff-ct-tel',c.tel);
+  set('ff-ct-ent',c.entidade);set('ff-ct-email',c.email);set('ff-ct-tel',c.tel);set('ff-ct-terra',c.terradeiro);
 }
 function guardarContactoDoForm(nome,tipo){
   if(!nome||String(tipo).split(':')[0]==='outro')return;
   const g=id=>((document.getElementById(id)||{}).value||'').trim();
-  const ent=g('ff-ct-ent'),em=g('ff-ct-email'),tel=g('ff-ct-tel');
+  const ent=g('ff-ct-ent'),em=g('ff-ct-email'),tel=g('ff-ct-tel'),terra=g('ff-ct-terra');
   const m=docContactosFeira(),ex=m[nome];
-  if(!ent&&!em&&!tel&&!ex)return;
-  if(ex&&(ex.entidade||'')===ent&&(ex.email||'')===em&&(ex.tel||'')===tel)return;
-  m[nome]={...(ex||{}),entidade:ent,email:em,tel:tel,ts:Date.now()};
+  if(!ent&&!em&&!tel&&!terra&&!ex)return;
+  if(ex&&(ex.entidade||'')===ent&&(ex.email||'')===em&&(ex.tel||'')===tel&&(ex.terradeiro||'')===terra)return;
+  m[nome]={...(ex||{}),entidade:ent,email:em,tel:tel,terradeiro:terra,ts:Date.now()};
   saveDocContactosFeira(m);
   enviarDefinicoesTermoDrive();
 }
@@ -3809,9 +3810,15 @@ let currentUser=null;
    Atualiza estes dois valores sempre que publicares uma versão nova do index.html:
    sobe o número e acrescenta um novo objeto no TOPO de APP_CHANGELOG (fica visível
    no cartão "Versão" em Configurações). */
-const APP_VERSION='3.88';
+const APP_VERSION='3.89';
 const APP_UPDATE_DATE='2026-12-26'; // formato AAAA-MM-DD
 const APP_CHANGELOG=[
+  {v:'3.89',data:'2026-12-26',resumo:'Contactos das feiras mais arrumados: nome da feira completo, novo campo do terradeiro e botão de guardar só com o ícone.',notas:[
+    'Em "Termo / Contactos", o nome de cada feira aparece agora por inteiro (passa para a linha de baixo em vez de ficar cortado).',
+    'Novo campo "terradeiro" (nome da pessoa de contacto da feira), logo a seguir ao telemóvel. Também está no formulário da feira e aparece na lista de feiras. Podes usar {TERRADEIRO} no texto do email.',
+    'O botão de guardar passou a ser só o ícone da disquete, a cheio e com mais destaque, para ocupar menos espaço.',
+    'Corrigido: nas feiras com plica no nome (ex.: Festas d\'Agonia) os botões e o email/telemóvel da lista de contactos não funcionavam. Já guardam e enviam normalmente.'
+  ]},
   {v:'3.88',data:'2026-12-26',resumo:'Já podes pôr vários emails na mesma feira (ex.: secretaria e câmara) — o email sai para todos.',notas:[
     'Na caixa do email de cada feira, ou no formulário da feira, podes escrever vários emails separados por ponto e vírgula (ex.: secretaria@x.pt; geral@cm-y.pt). Ao carregar no ✉ ou em "+ Termo", o email abre endereçado a todos eles.',
     'Corrigida uma palavra repetida na explicação da página "Termo / Contactos".'
@@ -5216,15 +5223,16 @@ function renderContactos(){
   const m=docContactosFeira();
   area.innerHTML=nomes.map(nome=>{
     const c=m[nome]||{};
-    const enc=encodeURIComponent(nome);
+    const enc=encodeURIComponent(nome).replace(/'/g,'%27');   // a plica não pode ficar solta dentro do onclick/onchange (ex.: Festas d'Agonia)
     return`<div class="contacto-feira-linha" data-enc="${enc}" style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:var(--bg);border:.5px solid var(--border);border-radius:var(--radius);margin-bottom:6px;flex-wrap:wrap">
       <i class="ti ti-building-carousel" style="color:var(--text3)"></i>
-      <div style="flex:1 1 150px;min-width:120px;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(nome)}">${escHtml(nome)}</div>
+      <div style="flex:1 1 250px;min-width:170px;font-size:13px;font-weight:700;line-height:1.25;white-space:normal;word-break:break-word" title="${escHtml(nome)}">${escHtml(nome)}</div>
       <input type="text" class="cf-ent" placeholder="câmara / associação" value="${escHtml(c.entidade||'')}" onchange="guardarContactoFeira('${enc}','entidade',this.value)" style="flex:1 1 170px;min-width:140px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       <input type="email" multiple class="cf-email" placeholder="email da entidade (podes pôr vários, separados por ;)" value="${escHtml(c.email||'')}" onchange="guardarContactoFeira('${enc}','email',this.value)" style="flex:1 1 170px;min-width:140px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
-      <input type="tel" class="cf-tel" placeholder="telemóvel" value="${escHtml(c.tel||'')}" onchange="guardarContactoFeira('${enc}','tel',this.value)" style="flex:0 1 110px;min-width:90px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
+      <input type="tel" class="cf-tel" placeholder="telemóvel" value="${escHtml(c.tel||'')}" onchange="guardarContactoFeira('${enc}','tel',this.value)" style="flex:0 1 115px;min-width:95px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
+      <input type="text" class="cf-terra" placeholder="terradeiro (nome)" title="Nome do contacto da feira (o terradeiro)" value="${escHtml(c.terradeiro||'')}" onchange="guardarContactoFeira('${enc}','terradeiro',this.value)" style="flex:0 1 140px;min-width:110px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       ${c.tel?`<a class="btn btn-sm btn-icon" href="tel:${escHtml(String(c.tel).replace(/[^\d+]/g,''))}" title="Ligar para ${escHtml(c.tel)}" style="color:var(--green,#1D9E75);text-decoration:none"><i class="ti ti-phone" style="font-size:12px"></i></a>`:''}
-      <button class="btn btn-sm" title="Guardar os emails e o telemóvel desta feira" onclick="guardarContactoLinha('${enc}',this)" style="color:var(--accent);background:var(--accent-l);border-color:var(--accent-l)"><i class="ti ti-device-floppy" style="font-size:12px"></i> Guardar</button>
+      <button class="btn btn-sm btn-icon" title="Guardar os dados desta feira" onclick="guardarContactoLinha('${enc}',this)" style="color:#fff;background:var(--accent);border-color:var(--accent);min-width:34px;min-height:32px"><i class="ti ti-device-floppy" style="font-size:16px"></i></button>
       <button class="btn btn-sm" title="Descarregar o termo em PDF e abrir o email já endereçado — só falta anexar" onclick="emailContactoComTermo('${enc}')" style="color:var(--amber);background:var(--amber-l);border-color:var(--amber-l)"><i class="ti ti-paperclip" style="font-size:12px"></i> + Termo</button>
       <button class="btn btn-sm btn-icon" title="Escrever email (sem anexo)" onclick="emailContactoFeira('${enc}')" style="color:var(--teal);background:var(--teal-l);border-color:var(--teal-l)"><i class="ti ti-mail-forward" style="font-size:12px"></i></button>
     </div>`;
@@ -5250,6 +5258,7 @@ function guardarContactoLinha(nomeEnc,btn){
   m[nome].email=(linha.querySelector('.cf-email').value||'').trim();
   m[nome].tel=(linha.querySelector('.cf-tel').value||'').trim();
   const ce=linha.querySelector('.cf-ent');if(ce)m[nome].entidade=(ce.value||'').trim();
+  const ct=linha.querySelector('.cf-terra');if(ct)m[nome].terradeiro=(ct.value||'').trim();
   m[nome].ts=Date.now();
   saveDocContactosFeira(m);
   showSyncStatus('Contacto de "'+nome+'" guardado! ✓',true);
@@ -5274,7 +5283,7 @@ const EMAIL_TPL_DEF={
   assunto:'Pedido de Ocupação de Espaço Público – {FEIRA}',
   corpo:'Exmos,\n{ENTIDADE}\n\nEspero que se encontrem bem.\n\nEu, {NOME}, com o NIF {NIF}, na qualidade de novo proprietário do Reboque de Realidade Virtual 9D, venho por este meio remeter o respetivo requerimento para pedido de ocupação de espaço público, no âmbito do evento {FEIRA}.\n\nO presente pedido refere-se ao espaço que tem vindo a ser atribuído nos últimos anos para o referido evento, manifestando desde já total disponibilidade para prestar qualquer esclarecimento adicional ou fornecer a documentação que entendam necessária.\n\nAgradeço, desde já, a atenção dispensada e apresento os meus melhores cumprimentos.\n\nCom os melhores cumprimentos,\n{NOME}\n{TELEMOVEL}\n{EMAIL}'
 };
-const EMAIL_TAGS=['FEIRA','ANO','DATAS','INICIO','FIM','ENTIDADE','NOME','NIF','QUALIDADE','MORADA','EQUIPAMENTO','TELEMOVEL','EMAIL'];
+const EMAIL_TAGS=['FEIRA','ANO','DATAS','INICIO','FIM','ENTIDADE','TERRADEIRO','NOME','NIF','QUALIDADE','MORADA','EQUIPAMENTO','TELEMOVEL','EMAIL'];
 var emFoco='em-corpo';
 function getEmailTpl(){
   try{const t=JSON.parse(localStorage.getItem(lsKey('rv_email_tpl'))||'null');
@@ -5315,7 +5324,7 @@ function datasParaEmail(f){
 function preencherTagsEmail(txt,nome,f){
   const d=getDeclarante(),c=docContactosFeira()[nome]||{};
   const v={FEIRA:nome,ANO:f?String(f.ano||''):'',DATAS:datasParaEmail(f),INICIO:f?dataPT(f.inicio):'',FIM:f?dataPT(f.fim):'',
-    ENTIDADE:c.entidade||'',NOME:d.nome||'',NIF:d.nif||'',QUALIDADE:d.qualidade||'',MORADA:d.morada||'',EQUIPAMENTO:d.equipamento||'',
+    ENTIDADE:c.entidade||'',TERRADEIRO:c.terradeiro||'',NOME:d.nome||'',NIF:d.nif||'',QUALIDADE:d.qualidade||'',MORADA:d.morada||'',EQUIPAMENTO:d.equipamento||'',
     TELEMOVEL:d.tel||'',EMAIL:d.email||''};
   return String(txt||'').replace(/\{([A-Z]+)\}/g,(m,k)=>(k in v)?v[k]:m).replace(/\n{3,}/g,'\n\n').replace(/\s+$/,'');
 }
