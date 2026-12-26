@@ -1030,7 +1030,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
       <span class="card-title" style="margin-bottom:0"><i class="ti ti-mail"></i> Contactos das feiras/eventos</span>
       <button class="btn btn-sm" onclick="recuperarContactosDrive()" title="Buscar/juntar os contactos guardados noutros aparelhos (via Google Drive)"><i class="ti ti-brand-google-drive"></i> Sincronizar contactos</button>
     </div>
-    <div style="font-size:10px;color:var(--text3);margin-bottom:10px">A lista vem das feiras/eventos que já criaste (cada feira aparece uma vez, seja de que ano for). Preenche a entidade (câmara/associação), o email e o telemóvel de cada uma — ficam guardados sozinhos. O ✉ abre o teu email já com o destinatário, o assunto e o texto preenchidos preenchidos; o telemóvel é só para consulta.</div>
+    <div style="font-size:10px;color:var(--text3);margin-bottom:10px">A lista vem das feiras/eventos que já criaste (cada feira aparece uma vez, seja de que ano for). Preenche a entidade (câmara/associação), o email e o telemóvel de cada uma — ficam guardados sozinhos. O ✉ abre o teu email já com o destinatário, o assunto e o texto preenchidos; o telemóvel é só para consulta.</div>
     <div id="doc-contactos-lista"><div class="empty">Ainda não há feiras/eventos criados</div></div>
   </div>
 </div>
@@ -1320,7 +1320,7 @@ input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 
     <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px"><i class="ti ti-address-book"></i> Contacto (câmara / associação) — opcional</div>
     <div class="form-group"><label class="form-label">Entidade</label><input type="text" id="ff-ct-ent" placeholder="Ex: Câmara Municipal de Famalicão"></div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">Email</label><input type="email" id="ff-ct-email" placeholder="para onde enviar o pedido"></div>
+      <div class="form-group"><label class="form-label">Email</label><input type="email" multiple id="ff-ct-email" placeholder="para onde enviar o pedido"></div>
       <div class="form-group"><label class="form-label">Telemóvel</label><input type="tel" id="ff-ct-tel"></div>
     </div>
   </div>
@@ -3809,9 +3809,13 @@ let currentUser=null;
    Atualiza estes dois valores sempre que publicares uma versão nova do index.html:
    sobe o número e acrescenta um novo objeto no TOPO de APP_CHANGELOG (fica visível
    no cartão "Versão" em Configurações). */
-const APP_VERSION='3.87';
+const APP_VERSION='3.88';
 const APP_UPDATE_DATE='2026-12-26'; // formato AAAA-MM-DD
 const APP_CHANGELOG=[
+  {v:'3.88',data:'2026-12-26',resumo:'Já podes pôr vários emails na mesma feira (ex.: secretaria e câmara) — o email sai para todos.',notas:[
+    'Na caixa do email de cada feira, ou no formulário da feira, podes escrever vários emails separados por ponto e vírgula (ex.: secretaria@x.pt; geral@cm-y.pt). Ao carregar no ✉ ou em "+ Termo", o email abre endereçado a todos eles.',
+    'Corrigida uma palavra repetida na explicação da página "Termo / Contactos".'
+  ]},
   {v:'3.87',data:'2026-12-26',resumo:'Email automático para câmaras e associações, contactos em cada feira e calendário para escolher os dias.',notas:[
     'Novo: cada feira ou evento passa a ter o contacto da entidade (câmara ou associação), o email e o telemóvel — preenches uma só vez, ao criar a feira (ou em "Termo / Contactos"), e a entidade entra sozinha no email, a seguir ao "Exmos," (se a feira não tiver entidade, essa linha desaparece). Na lista de feiras aparece a entidade e o telemóvel, que podes tocar para ligar.',
     'Novo: o email para as câmaras e associações sai já escrito. O botão ✉ (e o "+ Termo") abre o email com o destinatário, o assunto e o texto preenchidos sozinhos — o nome da feira, o teu nome, NIF, telemóvel e email vêm de cada feira e dos teus dados. O texto-modelo edita-se uma vez, em "Texto do email" na página "Termo / Contactos", com etiquetas como {FEIRA}, {ENTIDADE}, {DATAS} e {NOME}.',
@@ -5217,7 +5221,7 @@ function renderContactos(){
       <i class="ti ti-building-carousel" style="color:var(--text3)"></i>
       <div style="flex:1 1 150px;min-width:120px;font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${escHtml(nome)}">${escHtml(nome)}</div>
       <input type="text" class="cf-ent" placeholder="câmara / associação" value="${escHtml(c.entidade||'')}" onchange="guardarContactoFeira('${enc}','entidade',this.value)" style="flex:1 1 170px;min-width:140px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
-      <input type="email" class="cf-email" placeholder="email da entidade" value="${escHtml(c.email||'')}" onchange="guardarContactoFeira('${enc}','email',this.value)" style="flex:1 1 170px;min-width:140px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
+      <input type="email" multiple class="cf-email" placeholder="email da entidade (podes pôr vários, separados por ;)" value="${escHtml(c.email||'')}" onchange="guardarContactoFeira('${enc}','email',this.value)" style="flex:1 1 170px;min-width:140px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       <input type="tel" class="cf-tel" placeholder="telemóvel" value="${escHtml(c.tel||'')}" onchange="guardarContactoFeira('${enc}','tel',this.value)" style="flex:0 1 110px;min-width:90px;font-size:11px;padding:5px 8px;border-radius:var(--radius);border:.5px solid var(--border2)">
       ${c.tel?`<a class="btn btn-sm btn-icon" href="tel:${escHtml(String(c.tel).replace(/[^\d+]/g,''))}" title="Ligar para ${escHtml(c.tel)}" style="color:var(--green,#1D9E75);text-decoration:none"><i class="ti ti-phone" style="font-size:12px"></i></a>`:''}
       <button class="btn btn-sm" title="Guardar os emails e o telemóvel desta feira" onclick="guardarContactoLinha('${enc}',this)" style="color:var(--accent);background:var(--accent-l);border-color:var(--accent-l)"><i class="ti ti-device-floppy" style="font-size:12px"></i> Guardar</button>
@@ -5342,7 +5346,16 @@ function atualizarPreviewEmail(){
 /* Liga o mailto: destinatário = câmara/festeiro; CC = o teu email profissional (definido
    em "Os meus dados"), para essa caixa ficar sempre com cópia da troca de informação.
    (O remetente é sempre a conta configurada na app de email do aparelho — nenhum site o pode escolher.) */
+/* Aceita um ou vários emails na mesma caixa, separados por ; , ou espaço — devolve a lista limpa. */
+function normalizarDestinatarios(txt){
+  return String(txt||'').split(/[;,\s]+/).map(x=>x.trim()).filter(x=>x&&x.indexOf('@')>0);
+}
+function linkMailto(email,assunto,corpo){
+  const dest=normalizarDestinatarios(email).map(encodeURIComponent).join(',');
+  return 'mailto:'+dest+'?subject='+encodeURIComponent(assunto)+(corpo?'&body='+encodeURIComponent(String(corpo).replace(/\r?\n/g,'\r\n')):'');
+}
 function abrirEmailPara(email,assunto,corpo){
+  email=normalizarDestinatarios(email).join(',')||String(email||'').trim();
   // o teu email profissional: primeiro o que está VISÍVEL no campo (mesmo sem Guardar), senão o guardado
   const d=getDeclarante();
   let meu='';
@@ -5365,7 +5378,7 @@ function abrirEmailPara(email,assunto,corpo){
     if(w)return; // aberto no Gmail com o remetente certo
   }
   // Sem Gmail (ou janela bloqueada): app de email do aparelho — o remetente é o que lá estiver configurado
-  location.href='mailto:'+encodeURIComponent(email)+'?subject='+encodeURIComponent(assunto)+(corpo?'&body='+encodeURIComponent(String(corpo).replace(/\r?\n/g,'\r\n')):'');
+  location.href=linkMailto(email,assunto,corpo);
 }
 function emailContactoFeira(nomeEnc){
   const nome=decodeURIComponent(nomeEnc);
