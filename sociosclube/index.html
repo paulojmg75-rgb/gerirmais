@@ -647,6 +647,17 @@ table.tbl{font-size:15px}
 .fc-l{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 6px;border-radius:8px;font-size:14px;cursor:pointer}.fc-l input{width:44px;height:36px;padding:2px;border:1px solid var(--line-2);border-radius:8px;background:#fff;cursor:pointer}.fc-l.nao{opacity:.45;cursor:default}.fc-l.nao input{cursor:default}.fc-l.on input{box-shadow:0 0 0 2px var(--text)}
 .fc-t .sug{width:auto;height:40px;padding:0 14px;border:0;border-radius:8px;background:#fff;font-weight:600}.fc-t .sug.on{box-shadow:0 0 0 2px var(--ac);color:var(--ac)}
 .fc-pop{position:fixed;z-index:95;pointer-events:none;padding:10px;background:#fff;border-radius:16px;box-shadow:0 16px 44px rgba(22,32,43,.34)}.fc-pop b{display:block;margin-top:8px;text-align:center;font-size:14px}
+.cvira-w{display:flex;flex-direction:column;align-items:center;gap:8px;width:340px;max-width:none}
+.cvira{width:340px;height:214px;perspective:1100px;flex:none}
+.cvira-i{position:relative;width:340px;height:214px;transform-style:preserve-3d;transition:transform .55s;cursor:pointer}
+.cvira-i.on{transform:rotateY(180deg)}
+.cvira-f{position:absolute;left:0;top:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}.cvira-t{transform:rotateY(180deg)}
+.cvira-b{min-height:40px;padding:0 14px;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.cvira-i{transition:none}}
+.cc-v{display:flex;min-height:214px}@media (max-width:420px){.cc-v>div{zoom:.94}.cvira-w{zoom:.94}}@media (max-width:374px){.cc-v>div,.cvira-w{zoom:.84}}
+.cc-l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cc-l input{width:56px;height:40px;padding:2px;border:1px solid var(--line-2);border-radius:8px;background:#fff;cursor:pointer}
+.cc-e{display:none;margin-top:6px}@media (max-width:760px){.cc-e{display:block}}.cc-b,.cc-b span{display:flex;gap:6px}@media (max-width:760px){.cc-b{flex-direction:column;align-items:stretch}.cc-b .btn{flex:1}#costas .tbl td{padding-left:8px;padding-right:8px}}
+.s3-ficha .ct .cvira-w,.s2-cm .cvira-w{zoom:1}
 </style>
 </head>
 <body class="out">
@@ -1011,7 +1022,7 @@ A.bloqueioModal=function(depois){
     }}]});
 };
 /* ---- cópia de segurança do modo local (um só ficheiro) ---- */
-var C_TAB=[['socios','order=id.asc'],['socios_tipos','order=id.asc'],['socios_precos','order=tipo.asc,periodo.asc'],['direcao_membros','order=id.asc'],['config_app','order=chave.asc'],['modalidades','order=slug.asc'],['parceiros','order=id.asc'],['definicoes','order=chave.asc'],['socios_parabens','order=ano.asc,num.asc'],['pagamentos','order=id.asc']];
+var C_TAB=[['socios','order=id.asc'],['socios_tipos','order=id.asc'],['socios_precos','order=tipo.asc,periodo.asc'],['direcao_membros','order=id.asc'],['config_app','order=chave.asc'],['modalidades','order=slug.asc'],['parceiros','order=id.asc'],['definicoes','order=chave.asc'],['socios_parabens','order=ano.asc,num.asc'],['pagamentos','order=id.asc'],['publicidades','order=ordem.asc,id.asc']];
 var C_FICH=['identidade.json','logo.png','app.jpg','login.jpg'];
 /* a mesma cópia, em Excel, para consultar: Sócios, Parcerias e Preços */
 A.excelDe=async function(txt){
@@ -1161,7 +1172,7 @@ A.pasta=(function(){
 })();
 /* repor uma cópia na base de dados da internet: só acrescenta o que falta, nunca altera nem apaga sócios */
 var C_SOC={num:null,nome:null,sexo:null,nif:null,tipo:null,data_nascimento:null,data_inscricao:null,data_pagamento:null,periodo_quota:null,validade_quota:null,estado:'ATIVO',tel:null,morada:null,cp:null,email:null,quota:null,situacao:null,obs:null,isento:false,aceita_email:false,aceita_sms:false,modalidades:[],atividades_extra:[],codigo_verificacao:null};
-var C_COL={socios_tipos:['nome',{nome:null,ordem:0,isento:false,inscricao_publica:false}],socios_precos:['tipo,periodo',{tipo:null,periodo:null,valor:0}],config_app:['chave',{chave:null,valor:null}],modalidades:['slug',{slug:null,nome:null,ativa:true,ordem:0}],definicoes:['chave',{chave:null,valor:null}],socios_parabens:['num,ano',{num:null,ano:null,quando:null,por:null}],direcao_membros:['',{cargo:null,socio_num:null,ordem:0}],parceiros:['',{nome:null,categoria:null,vantagem:null,ativo:true,ordem:0,data_fim:null,renova:false,logo:null}]};
+var C_COL={socios_tipos:['nome',{nome:null,ordem:0,isento:false,inscricao_publica:false}],socios_precos:['tipo,periodo',{tipo:null,periodo:null,valor:0}],config_app:['chave',{chave:null,valor:null}],modalidades:['slug',{slug:null,nome:null,ativa:true,ordem:0}],definicoes:['chave',{chave:null,valor:null}],socios_parabens:['num,ano',{num:null,ano:null,quando:null,por:null}],direcao_membros:['',{cargo:null,socio_num:null,ordem:0}],parceiros:['',{nome:null,categoria:null,vantagem:null,ativo:true,ordem:0,data_fim:null,renova:false,logo:null}],publicidades:['',{nome:null,logo:null,link:null,data_inicio:null,data_fim:null,ativo:true,ordem:0}]};
 function cLinha(mod,x){var o={};for(var k in mod)o[k]=x[k]==null?mod[k]:x[k];return o}
 A.copiaReporNet=async function(txt){
   var j; try{j=JSON.parse(txt)}catch(e){} if(!j||j.app!=='gestao-socios'||!j.dados||!Array.isArray(j.dados['t:socios']))throw new Error('Este ficheiro não é uma cópia desta aplicação.');
@@ -1586,7 +1597,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='2.5.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='2.6.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 (function(){
   var cur=VER[0], shown=false;
   function num(v){return String(v).split('.').map(function(x){return parseInt(x,10)||0})}
@@ -2329,15 +2340,18 @@ async function loadAll(force){
     A.getAll('socios_precos').catch(function(){return []}),
     A.getAll('direcao_membros','order=ordem.asc,id.asc').catch(function(){return []}),
     A.getAll('config_app').catch(function(){return []}),
-    A.getAll('modalidades','select=slug,nome,ativa,ordem&order=ordem.asc,nome.asc').catch(function(){return null})
+    A.getAll('modalidades','select=slug,nome,ativa,ordem&order=ordem.asc,nome.asc').catch(function(){return null}),
+    A.local||!A.tem('costas')?[]:A.getAll('publicidades','order=ordem.asc,id.asc').catch(function(){return []}),
+    A.local||!A.tem('costas')?[]:A.api('/rest/v1/definicoes?chave=eq.cartao_costas&select=valor').catch(function(){return []})
   ]);
+  S.pubs=r[6]||[]; S.costas=Object.assign({ativo:false,topo:'',rodape:'',linha:'',max:6},r[7]&&r[7][0]&&r[7][0].valor);
   S.socios=r[0]; S.tipos=r[1];
   if(Array.isArray(r[5]))S.modalidades=r[5].filter(function(m){return m.ativa!==false});
   S.precos={}; r[2].forEach(function(p){(S.precos[p.tipo]=S.precos[p.tipo]||{})[p.periodo]=parseFloat(p.valor)||0});
   S.direcao=r[3]; S.cfg={}; r[4].forEach(function(c){S.cfg[c.chave]=c.valor});
   S.direcaoIsenta=S.cfg.direcao_isenta!=='false';
   var cm=S.cfg.cartao_modelo; CARD_MODEL=/^(cor|ondas|classico)$/.test(cm)||fundoC(cm)?cm:CARD_LOCAL;
-  S.loaded=true; S.at=Date.now();
+  S.loaded=true; S.at=Date.now(); acertaFundo();
 }
 function modShort(n){ n=String(n||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,''); n=n.split(/\s+[–—-]\s+/)[0]; n=n.replace(/\s*\(.*$/,''); return n.trim() }
 function modAtivas(){ return (S.modalidades||[]).filter(function(m){return m.ativa!==false}) }
@@ -2678,6 +2692,14 @@ function viewInicio(body){
     esq.appendChild(h('h3',{class:'ter',text:'Parcerias a acabar ('+l.length+')'}));
     l.forEach(function(p){var d=parcDias(p);esq.appendChild(h('div',{class:'in-l'},h('div',null,h('b',{style:{fontWeight:'600'},text:p.nome}),h('small',{text:(d<0?'terminou a ':'termina a ')+A.date(p.data_fim)})),h('button',{class:'btn line',type:'button',text:'Ver parcerias',onclick:function(){A.go('socios/parcerias')}})))});
   }).catch(function(){});
+  /* publicidades das costas a acabar */
+  if(comCostas()){
+    var pa=S.pubs.filter(function(p){var d=parcDias(p);return p.ativo!==false&&d!==null&&d<=30&&d>=-30});
+    if(pa.length){
+      if(vz)vz.remove(); esq.appendChild(h('h3',{class:'ter',text:'Publicidade do cartão a acabar ('+pa.length+')'}));
+      pa.forEach(function(p){var d=parcDias(p);esq.appendChild(h('div',{class:'in-l'},h('div',null,h('b',{style:{fontWeight:'600'},text:p.nome}),h('small',{text:(d<0?'terminou a ':'termina a ')+A.date(p.data_fim)})),h('button',{class:'btn line',type:'button',text:'Ver publicidades',onclick:function(){A.go('socios/cartao');setTimeout(function(){var e=document.getElementById('costas');if(e)e.scrollIntoView({behavior:'smooth'})},700)}})))});
+    }
+  }
   /* resumo */
   var P=[['Em dia',D.length,'#17603F','EM DIA'],['A terminar',TE.length,'#F2B632','A TERMINAR'],['Vencidos',V.length,'#A32020','VENCIDO'],['Isentos',I.length,'#A9B4BE','ISENTO']], tot=at.length;
   var c1=h('section',{class:'card'},h('h2',{text:tot===1?'1 sócio ativo':tot+' sócios ativos'}),tot?h('div',{class:'in-b','aria-hidden':'true'},P.filter(function(p){return p[1]}).map(function(p){return h('i',{style:{flex:String(p[1]),background:p[2]}})})):null,
@@ -2761,7 +2783,7 @@ function viewLista(body){
     fic.classList.toggle('aberta',!!S.aberta);
     var ina=inativo(s), pode=podeMexer(), c=estCod(s);
     fic.appendChild(h('div',{class:'fx'},h('h2',{text:s.nome}),h('button',{class:'btn line',type:'button',text:'Fechar',onclick:fecha})));
-    var card=cardEl(s,'qrficha'); card.style.boxShadow='0 0 0 1px rgba(22,32,43,.12)'; fic.appendChild(h('div',{class:'ct'},card));
+    var card=cardEl(s,'qrficha'); card.style.boxShadow='0 0 0 1px rgba(22,32,43,.12)'; fic.appendChild(h('div',{class:'ct'},cartaoVivo(card)));
     poeQR(card.querySelector('#qrficha'),qrUrl(s));
     fic.appendChild(h('div',{class:'s3-est '+c},estEl(s),h('small',{text:c==='ise'?'Não paga quota':c==='ina'?'':!s.validade_quota?'Sem pagamento registado':(c==='ven'?'desde ':'até ')+A.date(s.validade_quota)})));
     if(!ina&&c!=='ise'&&pode)fic.appendChild(h('button',{class:'btn',type:'button',style:{minHeight:'48px',flex:'none'},text:'Registar pagamento',onclick:function(){pagamento(s)}}));
@@ -2961,7 +2983,7 @@ function escolheFundo(quem,mudou){
   var fila=Promise.resolve();
   function aplica(id){
     var antes=CARD_MODEL; if(id===antes)return; CARD_MODEL=id; diz.textContent='A guardar…'; marca(); mudou();
-    fila=fila.then(async function(){try{await saveCfg('cartao_modelo',id);var f=fundoC(id);A.log('config:fundo do cartão',f?f[1]:id);diz.textContent='Guardado para todo o clube.'}catch(e){CARD_MODEL=antes;diz.textContent='';marca();mudou();A.toast(e.message,'bad')}});
+    fila=fila.then(async function(){try{await saveCfg('cartao_modelo',id);acertaFundo();var f=fundoC(id);A.log('config:fundo do cartão',f?f[1]:id);diz.textContent='Guardado para todo o clube.'}catch(e){CARD_MODEL=antes;diz.textContent='';marca();mudou();A.toast(e.message,'bad')}});
   }
   /* trocar a cor mantém o modelo que está escolhido */
   function cor(t,l){tom=t;cs=l;grelha();if(!t)return;var f=fundoC(CARD_MODEL),m=fundoMix.apply(null,[f?f[6]:'liso',t].concat(l));if(m)aplica(m[0])}
@@ -3010,6 +3032,162 @@ function telaQR(txt,L,cores){
 }
 function ladoQR(){return CARD_MODEL==='ondas'||CARD_MODEL==='classico'?62:74}
 function poeQR(b,txt){if(!b)return;var L=(b.offsetWidth||0)-12;if(L<40)L=ladoQR();telaQR(txt,496).then(function(c){c.style.cssText='display:block;width:'+L+'px;height:'+L+'px';b.innerHTML='';b.appendChild(c)}).catch(function(){})}
+/* ---------- costas do cartão (usado na aplicação e na página pública) ---------- */
+/* d: {topo, rodape, bg, img, tx, linha, logo, pubs:[{nome,logo,link}]}. Tudo em 340 x 214 */
+var CC=(function(){
+  var LG=/^data:image\/(png|webp);base64,[A-Za-z0-9+\/=]+$/, LK=/^https?:\/\/[^\s"<>]+$/i, IM=/^data:image\/(svg\+xml|png|jpeg|webp)[;,][^"\\]*$/;
+  function E(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
+  function mede(t,p,px){var c=mede.c||(mede.c=document.createElement('canvas').getContext('2d'));c.font=p+' 100px Arial';return c.measureText(t).width/100*px}
+  function cabe(t,p,px,mx){var w=mede(t,p,px);return w>mx?px*mx/w:px}
+  /* caixas brancas: 1 a 3 numa fila, 4 em 2+2, 5 em 3+2, 6 em 3+3 */
+  function caixas(n){
+    var F=[[],[1],[2],[3],[2,2],[3,2],[3,3]][n]||[], L={1:200,2:140,3:90,4:140,5:90,6:90}[n], A={1:118,2:104,3:88}[n]||70, g=9, r=[], y=107-(F.length*A+(F.length-1)*g)/2;
+    F.forEach(function(q,l){var x=170-(q*L+(q-1)*g)/2;for(var i=0;i<q;i++)r.push([x+i*(L+g),y+l*(A+g),L,A])}); return r;
+  }
+  function geo(d){
+    var t=String(d.topo||'').trim(), b=d.pubs.length?String(d.rodape||'').trim():'', pt=cabe(t,'700',13,262), pb=cabe(b,'400',11.5,262), wt=t?mede(t,'700',pt):0, wb=b?mede(b,'400',pb):0;
+    var p=(t?'M'+(41+wt).toFixed(1)+' 20':'M27 20')+'H313A13 13 0 0 1 326 33V181A13 13 0 0 1 313 194'+(b?'H313M'+(299-wb).toFixed(1)+' 194':'')+'H27A13 13 0 0 1 14 181V33A13 13 0 0 1 27 20'+(t?'':'Z');
+    return {t:t,b:b,pt:pt,pb:pb,p:p};
+  }
+  function el(d,links){
+    var g=geo(d), e=document.createElement('div'), lin=d.linha||d.tx, z=caixas(d.pubs.length);
+    e.style.cssText='width:340px;height:214px;border-radius:16px;position:relative;overflow:hidden;font-family:Arial,sans-serif;background-size:100% 100%;background-color:'+d.bg+';color:'+d.tx; if(IM.test(d.img||''))e.style.backgroundImage='url("'+d.img+'")';
+    e.innerHTML='<svg width="340" height="214" viewBox="0 0 340 214" style="position:absolute;left:0;top:0;display:block" aria-hidden="true"><path d="'+g.p+'" fill="none" stroke="'+E(lin)+'" stroke-width="1.5" stroke-linecap="round"/><g fill="'+E(d.tx)+'" font-family="Arial,sans-serif">'+(g.t?'<text x="34" y="'+(20+g.pt*.35).toFixed(1)+'" font-weight="700" font-size="'+g.pt.toFixed(2)+'">'+E(g.t)+'</text>':'')+(g.b?'<text x="306" y="'+(194+g.pb*.35).toFixed(1)+'" fill="'+E(d.tb||d.tx)+'" text-anchor="end" font-size="'+g.pb.toFixed(2)+'">'+E(g.b)+'</text>':'')+'</g></svg>'+
+      d.pubs.map(function(p,i){var c=z[i],lk=links&&LK.test(p.link||''),t=lk?'a':'div',dentro=LG.test(p.logo||'')?'<img src="'+p.logo+'" alt="'+E(p.nome)+'" style="max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;display:block">':'<span style="font-size:'+Math.min(d.pubs.length<3?19:13,cabe(String(p.nome).split(/\s+/).sort(function(a,b){return b.length-a.length})[0]||'','700',19,c[2]-14)).toFixed(1)+'px;font-weight:700;line-height:1.15;color:#16202B;overflow:hidden;max-height:100%">'+E(p.nome)+'</span>';
+        return '<'+t+(lk?' href="'+E(p.link)+'" target="_blank" rel="noopener noreferrer sponsored" title="Abrir a página de '+E(p.nome)+'"':'')+' data-pub style="position:absolute;left:'+c[0]+'px;top:'+c[1]+'px;width:'+c[2]+'px;height:'+c[3]+'px;background:#fff;border:1px solid rgba(22,32,43,.16);border-radius:8px;padding:6px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none">'+dentro+'</'+t+'>'}).join('')+
+      (!d.pubs.length&&d.logo?'<img src="'+E(d.logo)+'" alt="" style="position:absolute;left:125px;top:62px;width:90px;height:90px;object-fit:contain;background:#fff;border-radius:14px;padding:7px;box-sizing:border-box">':'');
+    return e;
+  }
+  /* frente e costas: vira ao carregar no cartão ou no botão; os logótipos abrem a sua página sem virar */
+  function vira(frente,costas,comecaCostas){
+    var c=document.createElement('div'),i=document.createElement('div'),b=document.createElement('button'),l=[frente,costas].map(function(x,k){var f=document.createElement('div');f.className='cvira-f'+(k?' cvira-t':'');f.appendChild(x);i.appendChild(f);return f}),on=!!comecaCostas;
+    c.className='cvira';i.className='cvira-i';b.type='button';b.className='cvira-b';c.appendChild(i);
+    function p(){i.classList.toggle('on',on);l[0].inert=on;l[1].inert=!on;l[0].setAttribute('aria-hidden',String(on));l[1].setAttribute('aria-hidden',String(!on));b.textContent=on?'Ver a frente':'Ver as costas'}
+    function v(){on=!on;p()} i.onclick=function(e){if(!e.target.closest('a'))v()}; b.onclick=v; p();
+    var w=document.createElement('div');w.className='cvira-w';w.appendChild(c);w.appendChild(b);w.lado=function(){return on?'costas':'frente'};return w;
+  }
+  return {el:el,vira:vira,caixas:caixas,geo:geo,LK:LK};
+})();
+/* ---------- costas do cartão: definições e publicidades ---------- */
+function comCostas(){return !A.local&&A.tem('costas')&&!!(S.costas&&S.costas.ativo)}
+function hojeEm(p){var h0=A.today();return p.ativo!==false&&(!p.data_inicio||p.data_inicio<=h0)&&(!p.data_fim||p.data_fim>=h0)}
+function pubsNoCartao(){return (S.pubs||[]).filter(hojeEm).slice(0,(S.costas&&S.costas.max)||6)}
+function pubEstado(p){
+  var h0=A.today(); if(p.ativo===false)return ['Desligada','mute']; if(p.data_fim&&p.data_fim<h0)return ['Terminou','bad']; if(p.data_inicio&&p.data_inicio>h0)return ['Começa a '+A.date(p.data_inicio),'info'];
+  if(pubsNoCartao().indexOf(p)<0)return ['Em espera','mute']; var d=parcDias(p); return d!==null&&d<=30?['No cartão, a terminar','warn']:['No cartão','ok'];
+}
+/* o fundo da frente, pronto a usar nas costas e na página pública */
+function fundoAtual(){
+  var f=fundoC(CARD_MODEL); if(f)return {bg:f[2],img:fundoSvg(f),tx:corTexto(f)};
+  if(CARD_MODEL==='ondas')return {bg:'#ffffff',img:CARD_BG,tx:'#0A3D6E',tb:'#ffffff',lay:'ondas'};
+  if(CARD_MODEL==='classico')return {bg:'#2E6199',img:'data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="642" viewBox="0 0 340 214" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B4570"/><stop offset=".55" stop-color="#2E6199"/><stop offset="1" stop-color="#4A85BE"/></linearGradient></defs><rect width="340" height="214" fill="url(#g)"/></svg>').replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29'),tx:'#ffffff'};
+  return {bg:A.cor,img:'',tx:'#ffffff'};
+}
+function costasDados(){var c=S.costas||{},f=fundoAtual();return {topo:c.topo||A.cfg.NOME,rodape:c.rodape||'Publicidade',linha:c.linha||'',bg:f.bg,img:f.img,tx:f.tx,tb:f.tb,logo:A.logo,pubs:pubsNoCartao()}}
+function costasEl(links){return CC.el(costasDados(),links)}
+/* o cartão no ecrã: com costas, vira */
+function cartaoVivo(card){if(!comCostas())return card;var k=costasEl(true);k.style.boxShadow=card.style.boxShadow;return CC.vira(card,k)}
+/* a página pública usa uma cópia do fundo: atualiza-se quando o clube muda o fundo ou a cor */
+var fCostas=Promise.resolve();
+function guardaCostas(novo){
+  fCostas=fCostas.catch(function(){}).then(async function(){var v=Object.assign({},S.costas,novo||{},{f:fundoAtual()});await A.upsert('definicoes',{chave:'cartao_costas',valor:v},'chave');S.costas=v}); return fCostas;
+}
+function acertaFundo(){if(comCostas()&&A.isFull()&&podeMexer()&&JSON.stringify(S.costas.f)!==JSON.stringify(fundoAtual()))guardaCostas().catch(function(){})}
+function linkPub(t){
+  t=String(t||'').trim(); if(!t)return null; if(/^@[\w.]+$/.test(t))t='https://www.instagram.com/'+t.slice(1); if(!/^https?:\/\//i.test(t))t='https://'+t;
+  try{var u=new URL(t);if(u.hostname.indexOf('.')<1||!CC.LK.test(u.href))throw 0;return u.href}catch(e){throw new Error('O site ou rede social não está certo. Exemplo: www.empresa.pt')}
+}
+function formPub(p0,depois){
+  p0=p0||{}; var novo=!p0.id;
+  var nome=h('input',{class:'input',value:p0.nome||'',maxlength:80,placeholder:'Ex: Padaria Sol'}), link=h('input',{class:'input',value:p0.link||'',maxlength:380,inputmode:'url',autocapitalize:'none',spellcheck:false,placeholder:'www.empresa.pt, página do Facebook ou @instagram'});
+  var ini=h('input',{class:'input',type:'date',value:p0.data_inicio||''}), fim=h('input',{class:'input',type:'date',value:p0.data_fim||''}), at=h('input',{type:'checkbox'}); at.checked=p0.ativo!==false;
+  var logo=p0.logo||'', orig=null, fi=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp,image/svg+xml',hidden:true}), pv=h('div',{class:'lg-pv'}), tr=h('input',{type:'checkbox'}), ltr=h('label',{class:'chk',style:{marginTop:0}},tr,h('span',{text:'Tirar o fundo e as margens'}));
+  var bl=h('button',{class:'btn line sm',type:'button',onclick:function(){fi.click()}}), bt=h('button',{class:'btn line sm',type:'button',text:'Tirar',onclick:function(){logo='';orig=null;pinta()}});
+  var pinta=function(){pv.innerHTML='';pv.appendChild(logo?h('img',{src:logo,alt:'Logótipo'}):h('span',{text:'Sem logótipo'}));bl.textContent=logo?'Trocar…':'Escolher imagem…';bt.hidden=ltr.hidden=!logo};
+  var faz=async function(){tr.disabled=true;try{logo=await logoParc(orig,tr.checked,480,300000)}catch(e){A.toast(e.message,'bad')}tr.disabled=false;pinta()};
+  fi.onchange=async function(){var f=fi.files[0];fi.value='';if(!f)return;try{orig=await imgParc(URL.createObjectURL(f));tr.checked=true;await faz()}catch(e){A.toast(e.message,'bad')}};
+  tr.onchange=async function(){if(!orig)orig=await imgParc(logo);faz()};
+  if(logo)imgParc(logo).then(function(i){tr.checked=temTransp(i)}).catch(function(){}); pinta();
+  var pc=h('div',{hidden:true});
+  if(novo)A.getAll('parceiros','order=nome.asc').then(function(l){
+    l=l.filter(function(p){return parcEstado(p)[1]!=='bad'&&p.ativo!==false}); if(!l.length)return;
+    var se=h('select',{class:'select',onchange:function(){var p=l[se.value];if(!p)return;nome.value=p.nome.slice(0,80);logo=p.logo||'';orig=null;fim.value=p.renova?'':p.data_fim||'';pinta()}},h('option',{value:'',text:'Escolher um parceiro…'}));
+    l.forEach(function(p,i){se.appendChild(h('option',{value:i,text:p.nome}))}); pc.appendChild(A.field('Ir buscar às Parcerias (opcional)',se)); pc.hidden=false;
+  }).catch(function(){});
+  A.modal({title:novo?'Nova publicidade':'Editar publicidade',body:h('div',null,pc,A.field('Nome *',nome),h('div',{class:'field'},h('label',{text:'Logótipo'}),h('div',{class:'lg'},pv,h('div',{class:'lg-b'},bl,bt,ltr,fi)),h('p',{class:'small muted',style:{marginTop:'6px'},text:'Sem logótipo, aparece o nome.'})),
+    A.field('Site ou rede social (opcional)',link),h('div',{class:'form-grid',style:{marginTop:'14px'}},A.field('Começa em (opcional)',ini),A.field('Fim do apoio (opcional)',fim)),h('p',{class:'small muted',style:{marginTop:'8px'},text:'Depois do fim do apoio sai sozinha do cartão virtual e entra a seguinte da lista. Sem data, fica até a tirar.'}),h('label',{class:'chk'},at,h('span',{text:'Publicidade ligada'}))),
+    actions:[{text:'Cancelar',cls:'sec'},novo?null:{text:'Eliminar',cls:'danger',close:false,onClick:async function(api){
+        if(!await A.confirm('Eliminar a publicidade «'+p0.nome+'»?',{danger:true,ok:'Eliminar'}))return false;
+        await A.remove('publicidades','id=eq.'+p0.id);S.pubs=S.pubs.filter(function(x){return x!==p0});A.log('publicidade-',p0.nome);api.close();depois();return false;
+      }},{text:'Guardar',onClick:async function(){
+        if(!nome.value.trim()){A.toast('O nome é obrigatório.','bad');return false}
+        if(ini.value&&fim.value&&fim.value<ini.value){A.toast('O fim do apoio é antes do início.','bad');return false}
+        var lk; try{lk=linkPub(link.value)}catch(e){A.toast(e.message,'bad');return false}
+        var row={nome:nome.value.trim(),logo:logo||null,link:lk,data_inicio:ini.value||null,data_fim:fim.value||null,ativo:at.checked};
+        if(novo){row.ordem=S.pubs.reduce(function(m,x){return Math.max(m,x.ordem)},0)+1;var r=await A.insert('publicidades',row);S.pubs.push(r[0])}
+        else{var u=await A.update('publicidades','id=eq.'+p0.id,row);Object.assign(p0,u&&u[0]||row)}
+        A.log(novo?'publicidade+':'publicidade~',row.nome);A.toast('Guardado.','ok');depois();
+      }}].filter(Boolean)});
+}
+function painelCostas(mudou){
+  if(A.local||!A.tem('costas'))return null;
+  var pode=A.isFull()&&podeMexer(), c=S.costas, cx=h('div',{class:'card',id:'costas',style:{marginBottom:'14px'}}), diz=h('span',{class:'small muted','aria-live':'polite'}), ver=h('div',{class:'cc-v'}), lista=h('div');
+  var guarda=async function(o,msg){diz.textContent='A guardar…';try{await guardaCostas(o);A.log('config:costas do cartão',msg);diz.textContent='Guardado para todo o clube.'}catch(e){diz.textContent='';A.toast(e.message,'bad')}tudo();mudou()};
+  var lig=h('input',{type:'checkbox',disabled:!pode}); lig.onchange=function(){guarda({ativo:lig.checked},lig.checked?'ligadas':'desligadas')};
+  var topo=h('input',{class:'input',maxlength:60,placeholder:A.cfg.NOME,value:c.topo||'',disabled:!pode}), rod=h('input',{class:'input',maxlength:40,placeholder:'Publicidade',value:c.rodape||'',disabled:!pode}), mx=h('select',{class:'select',disabled:!pode}), lin=h('input',{type:'color',disabled:!pode}), auto=h('button',{class:'btn line sm',type:'button',text:'Automática'});
+  [1,2,3,4,5,6].forEach(function(n){mx.appendChild(h('option',{value:n,text:String(n)}))}); mx.value=String(c.max||6);
+  var vivo=function(){S.costas=Object.assign({},S.costas,{topo:topo.value.trim(),rodape:rod.value.trim()});pintaVer()};
+  topo.oninput=rod.oninput=vivo; topo.onchange=function(){guarda({topo:topo.value.trim()},'texto de cima')}; rod.onchange=function(){guarda({rodape:rod.value.trim()},'texto de baixo')};
+  mx.onchange=function(){guarda({max:+mx.value},mx.value+' publicidades')}; lin.oninput=function(){S.costas=Object.assign({},S.costas,{linha:lin.value});pintaVer()}; lin.onchange=function(){guarda({linha:lin.value},'cor da moldura')}; auto.onclick=function(){guarda({linha:''},'cor da moldura')};
+  var corpo=h('div',null,h('div',{class:'fc-2'},h('div',{class:'fc-a'},ver,h('p',{class:'small muted',text:'Usa o fundo e as cores da frente.'})),h('div',{class:'fc-m'},h('div',{class:'form-grid'},A.field('Texto de cima',topo),A.field('Texto de baixo',rod),A.field('Quantas publicidades cabem',mx),h('div',{class:'field'},h('label',{text:'Cor da moldura'}),h('div',{class:'cc-l'},lin,auto))),
+    h('p',{class:'small muted',style:{marginTop:'8px'},text:'Se deixar os textos vazios, aparece o nome do clube em cima e «Publicidade» em baixo.'}))),
+    h('div',{class:'toolbar',style:{margin:'18px 0 10px'}},h('h3',{style:{margin:0,flex:'1 1 auto'},text:'Publicidades'}),pode?h('button',{class:'btn',type:'button',text:'Nova publicidade',onclick:function(){formPub(null,refaz)}}):null),lista);
+  function pintaVer(){ver.innerHTML='';var e=costasEl(true);e.style.boxShadow='0 0 0 1px rgba(22,32,43,.16)';ver.appendChild(e)}
+  function refaz(){tudo();mudou()}
+  async function troca(i,j){
+    var l=S.pubs,a=l[i];l[i]=l[j];l[j]=a; var m=l.map(function(p,k){return [p,k+1]}).filter(function(x){return x[0].ordem!==x[1]}); tudo();
+    try{for(var k=0;k<m.length;k++){await A.update('publicidades','id=eq.'+m[k][0].id,{ordem:m[k][1]});m[k][0].ordem=m[k][1]} A.log('publicidade: ordem',a.nome)}catch(e){A.toast(e.message,'bad')} refaz();
+  }
+  function tudo(){
+    c=S.costas; lig.checked=!!c.ativo; corpo.hidden=!c.ativo; lin.value=c.linha||(/^#[0-9a-f]{6}$/i.test(fundoAtual().tx)?fundoAtual().tx:'#ffffff'); auto.hidden=!pode||!c.linha; pintaVer(); lista.innerHTML='';
+    lista.appendChild(A.table([
+      {t:'Publicidade',v:function(p){var e=pubEstado(p);return h('div',null,h('span',{class:'lg-n'},p.logo?h('img',{src:p.logo,alt:''}):null,h('b',{text:p.nome})),h('div',{class:'cc-e'},A.chip(e[0],e[1])))}},
+      {t:'Site ou rede social',cls:'hm',v:function(p){return p.link?h('a',{href:p.link,target:'_blank',rel:'noopener noreferrer',text:p.link.replace(/^https?:\/\/(www\.)?/,'').replace(/\/$/,'').slice(0,34)}):'—'}},
+      {t:'Fim do apoio',cls:'hm',v:function(p){return p.data_fim?A.date(p.data_fim):'Sem data'}},
+      {t:'Estado',cls:'hm',v:function(p){var e=pubEstado(p);return A.chip(e[0],e[1])}},
+      pode?{t:'',v:function(p){var i=S.pubs.indexOf(p),s=function(t,l,j){var b=h('button',{class:'btn sec sm',type:'button',text:t,title:l,'aria-label':l+': '+p.nome,onclick:function(){troca(i,j)}});b.disabled=j<0||j>=S.pubs.length;return b};
+        return h('div',{class:'cc-b'},h('span',null,s('↑','Subir',i-1),s('↓','Descer',i+1)),h('button',{class:'btn sec sm',type:'button',text:'Editar',onclick:function(){formPub(p,refaz)}}))}}:null].filter(Boolean),S.pubs,{empty:'Ainda não há publicidades. Sem nenhuma, as costas mostram o logótipo do clube.'}));
+  }
+  cx.appendChild(h('h3',{text:'Costas do cartão'}));
+  cx.appendChild(h('p',{class:'muted small',style:{marginBottom:'10px'},text:'Opcional. Mostra o nome do clube e até 6 publicidades, no cartão virtual e no impresso. No virtual, cada logótipo abre o site ou a rede social.'}));
+  cx.appendChild(h('div',{style:{display:'flex',gap:'14px',flexWrap:'wrap',alignItems:'center',marginBottom:'12px'}},h('label',{class:'chk',style:{marginTop:0}},lig,h('span',{text:'Usar costas no cartão'})),diz));
+  cx.appendChild(corpo); tudo(); cx.atualiza=pintaVer; return cx;
+}
+/* que lado imprimir ou guardar */
+function pedeLado(titulo,ambos){
+  if(!comCostas())return Promise.resolve('frente');
+  var curtos=pubsNoCartao().filter(function(p){var d=parcDias(p);return ambos&&d!==null&&d<=90});
+  return new Promise(function(res){
+    var o=(ambos?[['ambos','Frente e costas']]:[]).concat([['frente','Só a frente'],['costas','Só as costas']]);
+    var m=A.modal({title:titulo,body:h('div',{style:{display:'flex',flexDirection:'column',gap:'8px'}},o.map(function(x){return h('button',{class:'btn line',type:'button',text:x[1],onclick:function(){m.close(x[0])}})}),
+      curtos.length?h('p',{class:'small',style:{marginTop:'8px'},text:'Atenção: '+curtos.map(function(p){return p.nome+' (até '+A.date(p.data_fim)+')'}).join(', ')+'. No cartão impresso a publicidade não muda.'}):null),onClose:function(v){res(typeof v==='string'?v:null)}});
+  });
+}
+async function pngCostas(s,partilhar){
+  try{
+    var d=costasDados(),g=CC.geo(d),z=CC.caixas(d.pubs.length),K=3,c=document.createElement('canvas');c.width=340*K;c.height=214*K;var x=c.getContext('2d');x.scale(K,K);
+    var le=function(u){return new Promise(function(ok){if(!u)return ok(null);var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=u})}, rr=function(a,b,w,q,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+q,r);x.arcTo(a+w,b+q,a,b+q,r);x.arcTo(a,b+q,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}, poe=function(i,b,p){var w=i.naturalWidth||1,q=i.naturalHeight||1,k=Math.min((b[2]-2*p)/w,(b[3]-2*p)/q);x.drawImage(i,b[0]+(b[2]-w*k)/2,b[1]+(b[3]-q*k)/2,w*k,q*k)};
+    rr(0,0,340,214,16);x.save();x.clip();x.fillStyle=d.bg;x.fillRect(0,0,340,214);var f=await le(d.img);if(f)x.drawImage(f,0,0,340,214);x.restore();
+    x.strokeStyle=d.linha||d.tx;x.lineWidth=1.5;x.lineCap='round';x.stroke(new Path2D(g.p));x.fillStyle=d.tx;x.font='700 '+g.pt+'px Arial';if(g.t)x.fillText(g.t,34,20+g.pt*.35);x.font=g.pb+'px Arial';x.textAlign='right';x.fillStyle=d.tb||d.tx;if(g.b)x.fillText(g.b,306,194+g.pb*.35);x.textAlign='center';x.imageSmoothingQuality='high';
+    for(var i=0;i<z.length;i++){var b=z[i],p=d.pubs[i],im=await le(p.logo);x.fillStyle='#fff';rr(b[0]+.5,b[1]+.5,b[2]-1,b[3]-1,7.5);x.fill();x.strokeStyle='rgba(22,32,43,.16)';x.lineWidth=1;x.stroke();if(im)poe(im,b,7);else{x.fillStyle='#16202B';var t=d.pubs.length<3?19:13,l=[],a='';x.font='700 '+t+'px Arial';String(p.nome).split(/\s+/).forEach(function(w){var n=a?a+' '+w:w;if(x.measureText(n).width>b[2]-14&&a){l.push(a);a=w}else a=n});l.push(a);l=l.slice(0,3);l.forEach(function(w,k){x.fillText(w,b[0]+b[2]/2,b[1]+b[3]/2+t*.35+(k-(l.length-1)/2)*t*1.15,b[2]-14)})}}
+    if(!d.pubs.length){var lg=await le(A.logo);x.fillStyle='#fff';rr(125,62,90,90,14);x.fill();if(lg)poe(lg,[125,62,90,90],7)}
+    x.textAlign='left';
+    var bl=await new Promise(function(ok){c.toBlob(ok)}),n='Cartao_Costas.png';
+    if(partilhar){try{var fl=new File([bl],n,{type:'image/png'});if(navigator.share&&navigator.canShare&&navigator.canShare({files:[fl]})){navigator.share({files:[fl],title:'Costas do cartão, '+A.cfg.NOME}).catch(function(e){if(!e||e.name!=='AbortError')A.toast('Não foi possível partilhar a imagem.','bad')});return}}catch(e){} A.toast('Este aparelho não abre a partilha; a imagem foi guardada para a poder enviar.','ok')}
+    var y=document.createElement('a');y.href=URL.createObjectURL(bl);y.download=n;document.body.appendChild(y);y.click();setTimeout(function(){URL.revokeObjectURL(y.href);y.remove()},500); A.log((partilhar?'partilhar':'guardar')+' costas do cartão',s?s.nome:'');
+  }catch(e){A.toast(e.message,'bad')}
+}
+A.costasTeste=function(m,d){var a=CARD_MODEL;CARD_MODEL=m;try{return CC.el(Object.assign(costasDados(),d||{}),true)}finally{CARD_MODEL=a}};
 function nomePx(s){return String(s.nome||'').length>34?15.5:19}
 function cardElCor(s,qrId){
   var ln=A.cfg.NOME_LONGO!==A.cfg.NOME?A.cfg.NOME_LONGO:'', tipo=(s.tipo||'Sócio'), fd=fundoC(CARD_MODEL);
@@ -3323,7 +3501,8 @@ function viewCartao(body,id){
     if(keep&&lst.some(function(x){return String(x.id)===String(keep)}))sel.value=keep;
     else if(lst.length===1&&q.value.trim()){sel.value=lst[0].id;ctx.route[1]=sel.value;show()}},150)});
   body.appendChild(h('div',{class:'card',style:{marginBottom:'14px'}},h('h3',{text:'Selecione o sócio para gerar o cartão'}),h('div',{class:'toolbar',style:{marginBottom:0}},q,sel)));
-  body.appendChild(escolheFundo(function(){return byId(sel.value)||S.socios[0]},function(){show()}));
+  var pcs=painelCostas(function(){show()});
+  body.appendChild(escolheFundo(function(){return byId(sel.value)||S.socios[0]},function(){if(pcs)pcs.atualiza();show()})); if(pcs)body.appendChild(pcs);
   var area=h('div',{style:{display:'flex',gap:'22px',flexWrap:'wrap',alignItems:'flex-start'}});body.appendChild(area);
   sel.onchange=function(){ctx.route[1]=sel.value;show()};
   function show(){
@@ -3361,7 +3540,7 @@ function viewCartao(body,id){
       info.appendChild(h('p',{class:'small muted',style:{marginTop:'6px'},text:'Use quando o número do sócio mudar ou o cartão se perder: o cartão antigo deixa de valer e quem o ler vê um aviso para contactar a associação.'}));
     }
     info.appendChild(h('p',{class:'small muted',style:{marginTop:'10px'},text:'Impressão em tamanho real (85,6 × 54 mm): cabe nas saquetas NIF de 62 × 91 mm. Imprima a 100%, sem ajustar à página.'}));
-    area.appendChild(card); area.appendChild(info);
+    area.appendChild(cartaoVivo(card)); area.appendChild(info);
     poeQR(card.querySelector('#qrbox'),qrUrl(s));
   }
   show();
@@ -3371,7 +3550,7 @@ function cartaoModal(s){
   var card=cardEl(s,'qrmodal');
   var sit=sitOf(s), val=s.validade_quota?A.date(s.validade_quota):'—';
   var mm={ISENTO:['info','Isento de quota'],'EM DIA':['ok','Quota em dia — válida até '+val],'A TERMINAR':['warn','A terminar em '+val],VENCIDO:['bad','Quota vencida (validade: '+val+')']}[sit];
-  var wrap=h('div',{class:'s2-cm'},h('div',{class:'cv'},card));
+  var wrap=h('div',{class:'s2-cm'},h('div',{class:'cv'},cartaoVivo(card)));
   if(mm&&!inativo(s))wrap.appendChild(h('div',{class:'chip '+mm[0],style:{display:'block',padding:'6px 12px',borderRadius:'10px',fontSize:'12.5px',textAlign:'center'},text:mm[1]}));
   wrap.appendChild(h('div',{class:'bt'},
     h('button',{class:'btn',type:'button',text:'Imprimir Cartão',onclick:function(){printCard(s)}}),
@@ -3383,13 +3562,16 @@ function cartaoModal(s){
   poeQR(card.querySelector('#qrmodal'),qrUrl(s));
 }
 async function printCard(s){
-  var w=window.open('','_blank','width=520,height=620'); if(!w){A.toast('O navegador bloqueou a janela de impressão.','bad');return}
+  var lado=await pedeLado('Imprimir cartão',true); if(!lado)return;
+  var w=window.open('','_blank',lado==='ambos'?'width=820,height=620':'width=520,height=620'); if(!w){A.toast('O navegador bloqueou a janela de impressão.','bad');return}
   var tmp=cardEl(s,'qr1'); tmp.style.boxShadow='none';
-  if(A.tem('qr'))try{var L=ladoQR(),qi=document.createElement('img');qi.alt='';qi.style.cssText='width:'+L+'px;height:'+L+'px;display:block';qi.src=(await telaQR(qrUrl(s),992)).toDataURL('image/png');tmp.querySelector('#qr1').appendChild(qi)}catch(e){w.close();A.toast('Não foi possível criar o código QR do cartão.','bad');return}
-  w.document.write('<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Cartão de sócio</title><style>*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;font-family:Arial,sans-serif;background:#f5f5f5}@page{size:A4;margin:8mm}.cut{position:relative;width:85.6mm;height:54mm;margin:7mm}.cut .k{width:340px;height:214px;transform:scale(.9515);transform-origin:0 0}.cut i{position:absolute;background:#000}.nota{max-width:150mm;font-size:13px;color:#333;text-align:center;line-height:1.45}@media print{.np{display:none}body{background:#fff}}</style></head><body><div class="np"><button onclick="window.print()" style="padding:9px 20px">Imprimir</button></div><div class="np nota"><b>Tamanho real: 85,6 × 54 mm</b> — cabe nas saquetas NIF de 62 × 91 mm.<br>Imprima a 100% (“Tamanho real”, sem “ajustar à página”) e corte pelas marcas nos cantos.</div><div class="cut"><div class="k">'+tmp.outerHTML+'</div><i style="left:-3.5mm;top:-.1mm;width:2.5mm;height:.2mm"></i><i style="left:-.1mm;top:-3.5mm;width:.2mm;height:2.5mm"></i><i style="left:-3.5mm;bottom:-.1mm;width:2.5mm;height:.2mm"></i><i style="left:-.1mm;bottom:-3.5mm;width:.2mm;height:2.5mm"></i><i style="right:-3.5mm;top:-.1mm;width:2.5mm;height:.2mm"></i><i style="right:-.1mm;top:-3.5mm;width:.2mm;height:2.5mm"></i><i style="right:-3.5mm;bottom:-.1mm;width:2.5mm;height:.2mm"></i><i style="right:-.1mm;bottom:-3.5mm;width:.2mm;height:2.5mm"></i></div></body></html>');
+  if(A.tem('qr')&&lado!=='costas')try{var L=ladoQR(),qi=document.createElement('img');qi.alt='';qi.style.cssText='width:'+L+'px;height:'+L+'px;display:block';qi.src=(await telaQR(qrUrl(s),992)).toDataURL('image/png');tmp.querySelector('#qr1').appendChild(qi)}catch(e){w.close();A.toast('Não foi possível criar o código QR do cartão.','bad');return}
+  var dois=lado==='ambos', K1='<div class="k">'+(lado==='costas'?costasEl(false):tmp).outerHTML+'</div>'+(dois?'<div class="k" style="left:85.6mm">'+costasEl(false).outerHTML+'</div><i class="d" style="left:85.5mm;top:-5mm;height:4mm"></i><i class="d" style="left:85.5mm;bottom:-5mm;height:4mm"></i>':'');
+  w.document.write('<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Cartão de sócio</title><style>*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;font-family:Arial,sans-serif;background:#f5f5f5}@page{size:A4;margin:8mm}.cut{position:relative;width:'+(dois?'171.2':'85.6')+'mm;height:54mm;margin:7mm}.cut i.d{width:0;background:none;border-left:.3mm dashed #000}.cut .k{position:absolute;left:0;top:0;width:340px;height:214px;transform:scale(.9515);transform-origin:0 0}.cut i{position:absolute;background:#000}.nota{max-width:150mm;font-size:13px;color:#333;text-align:center;line-height:1.45}@media print{.np{display:none}body{background:#fff}}</style></head><body><div class="np"><button onclick="window.print()" style="padding:9px 20px">Imprimir</button></div><div class="np nota"><b>Tamanho real: 85,6 × 54 mm</b> — cabe nas saquetas NIF de 62 × 91 mm.<br>Imprima a 100% (“Tamanho real”, sem “ajustar à página”) e corte pelas marcas nos cantos.'+(dois?' Depois dobre ao meio, pelas marcas tracejadas: as costas ficam por trás da frente.':'')+'</div><div class="cut">'+K1+'<i style="left:-3.5mm;top:-.1mm;width:2.5mm;height:.2mm"></i><i style="left:-.1mm;top:-3.5mm;width:.2mm;height:2.5mm"></i><i style="left:-3.5mm;bottom:-.1mm;width:2.5mm;height:.2mm"></i><i style="left:-.1mm;bottom:-3.5mm;width:.2mm;height:2.5mm"></i><i style="right:-3.5mm;top:-.1mm;width:2.5mm;height:.2mm"></i><i style="right:-.1mm;top:-3.5mm;width:.2mm;height:2.5mm"></i><i style="right:-3.5mm;bottom:-.1mm;width:2.5mm;height:.2mm"></i><i style="right:-.1mm;bottom:-3.5mm;width:.2mm;height:2.5mm"></i></div></body></html>');
   w.document.close(); A.log('imprimir cartão',s.nome);
 }
 async function pngCard(s,partilhar){
+  var lado=await pedeLado(partilhar?'Partilhar imagem':'Guardar imagem'); if(!lado)return; if(lado==='costas')return pngCostas(s,partilhar);
   try{
     await loadQR(); var logo=await getLogo();
     var K=3,W=340*K,H=214*K,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.scale(K,K);
@@ -3876,6 +4058,14 @@ var T=[
   ['Posso usar uma cor que não está nas bolas?','Sim. «Outra cor de fundo» deixa escolher qualquer cor. A cor fica como a escolher e o texto passa a branco ou a escuro, conforme se leia melhor. «Cor de destaque» e «3.ª cor» mudam os pormenores, como faixas, estrelas e bandeirinhas. «4.ª cor» e «5.ª cor» mudam o desenho que está por trás do texto, como ondas, folhas ou riscas. Se a cor do desenho tapar os nomes, a aplicação aproxima-a do fundo só o necessário para se lerem. Quando um modelo não usa uma dessas cores, ela aparece apagada. Enquanto escolhe, o cartão vai mostrando o resultado; fica guardado ao fechar a paleta.'],
   ['O que aparece no centro do QR?','O logótipo do clube, a preto e branco. Muda sozinho quando troca o logótipo em Aspeto. O QR continua a ler-se bem, porque tem margem para isso.'],
   ['Mudei o fundo. Tenho de voltar a dar os cartões?','Não. Os cartões já impressos continuam a funcionar. O fundo novo aparece nos que imprimir ou partilhar a partir de agora.'],
+  ['Como ponho costas no cartão?','Em Cartões, na parte «Costas do cartão», ligue «Usar costas no cartão». É opcional. As costas usam o fundo da frente. Só existe nos planos pagos.'],
+  ['Posso mudar os textos das costas?','Sim. «Texto de cima» e «Texto de baixo» são livres. Se os deixar vazios, aparece o nome do clube em cima e «Publicidade» em baixo. Também pode mudar a cor da moldura; «Automática» volta à cor do texto.'],
+  ['Como junto uma publicidade?','Em «Costas do cartão», carregue em «Nova publicidade». Ponha o nome, o logótipo, o site ou a rede social e, se quiser, as datas. Se a empresa já está nas Parcerias, pode ir buscá-la à lista.'],
+  ['O que quer dizer o estado de cada publicidade?','No cartão: está à vista.\nEm espera: já não cabe; entra quando sair outra.\nComeça a…: ainda não chegou o dia.\nTerminou: passou o fim do apoio.\nDesligada: foi tirada à mão.'],
+  ['Como troco a ordem ou substituo uma publicidade?','As setas mudam a ordem: aparecem as primeiras da lista, até ao número que escolheu. Quando um apoio acaba, a seguinte entra sozinha no cartão virtual. Para trocar à mão, desligue uma em Editar ou suba outra.'],
+  ['Como é que o sócio vê o cartão virtual?','Ao ler o QR do cartão, ou com o link que lhe enviar em «Copiar link». Carrega no cartão para ver as costas e volta a carregar para ver a frente. Carregar num logótipo abre a página da empresa num separador novo.'],
+  ['Como imprimo a frente e as costas?','Carregue em Imprimir e escolha «Frente e costas». Saem lado a lado: recorte por fora, dobre ao meio pelas marcas tracejadas e ponha na saqueta. Também pode imprimir só um dos lados.'],
+  ['A publicidade muda nos cartões já impressos?','Não, só no cartão virtual. Antes de imprimir, a aplicação avisa se algum apoio acabar nos próximos 90 dias.'],
   ['O cartão sai com o tamanho errado.','Na janela de impressão escolha 100% ou «Tamanho real», sem ajustar à página. O cartão mede 85,6 × 54 mm.'],
   ['O fundo do cartão sai em branco na impressora.','Na janela de impressão, abra «Mais definições» e ligue «Gráficos de fundo».'],
   ['O botão Imprimir não abre nada.','O navegador bloqueou a janela. Carregue no aviso que aparece na barra de endereço e autorize as janelas deste site.'],
@@ -3951,7 +4141,7 @@ var T=[
   ['Porque é que a aplicação me pôs fora?','A sessão termina após 30 minutos sem atividade, para proteger os dados. Um minuto antes aparece um aviso com «Continuar».'],
   ['O que são as duas opções no ecrã de entrada?','Computador partilhado: ao sair, apaga o que ficou guardado nesse navegador.\nManter sessão: não pede a palavra-passe de cada vez. Use-a só no seu computador.'],
   ['O que acontece quando o ano grátis acaba?','O Início avisa 30 dias antes. Depois pode consultar tudo, mas não alterar. Nada é apagado, e volta a funcionar quando o plano for renovado.'],
-  ['Porque não vejo o QR, a publicidade ou a ficha de inscrição?','Dependem do plano do clube. Veja o seu plano no seu nome → Definições → A minha conta.'],
+  ['Porque não vejo o QR, as costas do cartão, a publicidade ou a ficha de inscrição?','Dependem do plano do clube. Veja o seu plano no seu nome → Definições → A minha conta.'],
   ['Diz que o acesso está suspenso.','Os dados continuam guardados. Fale com quem vos vendeu a aplicação.']]],
  ['aparelho','Instalar, atualizar e problemas',[
   ['Posso ter um ícone no telemóvel ou no computador?','Sim. Carregue no seu nome (no telemóvel, em «Mais») → Definições → Instalar no aparelho e siga os passos.'],
