@@ -79,7 +79,7 @@ function idPublica(clube,aplicar){
   fetch(B+'identidade.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.nome){NOME=d.nome;aplicar(d)}}).catch(function(){});
   var i=new Image();i.onload=function(){document.getElementById('logo').src=i.src};i.src=B+'logo.png';
 }
-function porNome(d){NOME=d.nome;document.getElementById('nomeAssoc').textContent=d.nome;document.title='Cartão de sócio — '+d.nome}
+function porNome(d){if(/^#[0-9a-f]{6}$/i.test(d.cor||''))document.body.style.background=d.cor;NOME=d.nome;document.getElementById('nomeAssoc').textContent=d.nome;document.title='Cartão de sócio — '+d.nome}
 var q=new URLSearchParams(location.search), cod=(q.get('c')||'').trim();
 if(!cod){erro('Falta o código do cartão. Leia o código QR do cartão de sócio.');return}
 fetch(SUPA+'/rest/v1/rpc/sc_verificar_cartao',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},
