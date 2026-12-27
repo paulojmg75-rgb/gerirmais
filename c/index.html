@@ -93,7 +93,7 @@ var CC=(function(){
   function vira(frente,costas,comecaCostas){
     var c=document.createElement('div'),i=document.createElement('div'),b=document.createElement('button'),l=[frente,costas].map(function(x,k){var f=document.createElement('div');f.className='cvira-f'+(k?' cvira-t':'');f.appendChild(x);i.appendChild(f);return f}),on=!!comecaCostas;
     c.className='cvira';i.className='cvira-i';b.type='button';b.className='cvira-b';c.appendChild(i);
-    function p(){i.classList.toggle('on',on);l[0].inert=on;l[1].inert=!on;l[0].setAttribute('aria-hidden',String(on));l[1].setAttribute('aria-hidden',String(!on));b.textContent=on?'Ver a frente':'Ver as costas'}
+    function p(){i.classList.toggle('on',on);l[0].inert=on;l[1].inert=!on;l[0].setAttribute('aria-hidden',String(on));l[1].setAttribute('aria-hidden',String(!on));b.textContent=on?'Ver a frente':'Ver o verso'}
     function v(){on=!on;p()} i.onclick=function(e){if(!e.target.closest('a'))v()}; b.onclick=v; p();
     var w=document.createElement('div');w.className='cvira-w';w.appendChild(c);w.appendChild(b);w.lado=function(){return on?'costas':'frente'};return w;
   }
@@ -105,8 +105,8 @@ function cartaoVirtual(d){
   fetch(SUPA+'/rest/v1/rpc/sc_costas',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({p_codigo:cod})}).then(function(r){return r.ok?r.json():null}).then(function(c){
     if(!c)return; var B=SUPA+'/storage/v1/object/public/sc-clubes/'+d.clube_id+'/';
     return Promise.all([fetch(B+'identidade.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():{}}).catch(function(){return {}}),new Promise(function(ok){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){ok(i)};i.onerror=function(){var g=new Image();g.onload=g.onerror=function(){ok(g)};g.src=document.getElementById('logo').src};i.src=B+'logo.png'})]).then(function(x){
-      var id=x[0]||{},lg=x[1],f=c.f||{},HX=/^#[0-9a-f]{3,6}$/i,bg=HX.test(f.bg||'')?f.bg:'#1B4570',tx=HX.test(f.tx||'')?f.tx:'#ffffff',nome=String(id.nome||d.clube||''),alto=f.lay==='ondas';
-      var k=CC.el({topo:c.topo||nome,rodape:c.rodape||'Publicidade',linha:HX.test(c.linha||'')?c.linha:'',bg:bg,img:f.img||'',tx:tx,tb:HX.test(f.tb||'')?f.tb:'',logo:lg.src,pubs:c.pubs||[]},true);
+      var id=x[0]||{},lg=x[1],f=c.f||{},v=f.v||f,HX=/^#[0-9a-f]{3,6}$/i,vt=HX.test(v.tx||'')?v.tx:'#ffffff',bg=HX.test(f.bg||'')?f.bg:'#1B4570',tx=HX.test(f.tx||'')?f.tx:'#ffffff',nome=String(id.nome||d.clube||''),alto=f.lay==='ondas';
+      var k=CC.el({topo:c.topo||nome,rodape:c.rodape||'Publicidade',linha:HX.test(c.linha||'')?c.linha:'',bg:HX.test(v.bg||'')?v.bg:'#1B4570',img:v.img||'',tx:vt,tb:HX.test(v.tb||'')?v.tb:'',logo:lg.src,pubs:c.pubs||[]},true);
       var e=CC.el({topo:'',rodape:'',linha:'transparent',bg:bg,img:f.img||'',tx:tx,logo:'',pubs:[]},false); e.querySelector('svg').remove(); e.style.textAlign='left';
       var px=function(t,p,m){var z=document.createElement('canvas').getContext('2d');z.font='700 '+p+'px Arial';return Math.min(p,p*m/Math.max(1,z.measureText(t).width))};
       var ln=id.nome_longo&&id.nome_longo!==nome?String(id.nome_longo):'';
@@ -119,7 +119,7 @@ function cartaoVirtual(d){
         var q=document.createElement('canvas');q.width=q.height=L;var g=q.getContext('2d');g.drawImage(t.querySelector('canvas'),0,0,L,L);var a=L*.235,m=(L-a)/2,w=lg.naturalWidth||1,z=lg.naturalHeight||1,s=a*.84/Math.max(w,z);g.fillStyle='#fff';g.fillRect(m,m,a,a);g.filter='grayscale(1)';g.drawImage(lg,(L-w*s)/2,(L-z*s)/2,w*s,z*s);
         q.style.cssText='display:block;width:74px;height:74px';e.querySelector('[data-qr]').appendChild(q);
       }catch(y){e.querySelector('[data-qr]').remove()}
-      var v=document.getElementById('vc'),mede=function(){v.style.setProperty('--z',Math.min(1.2,(document.body.clientWidth-32)/340).toFixed(3))}; v.className='vc';v.innerHTML='';v.appendChild(CC.vira(e,k));mede();addEventListener('resize',mede);
+      var vc=document.getElementById('vc'),mede=function(){vc.style.setProperty('--z',Math.min(1.2,(document.body.clientWidth-32)/340).toFixed(3))}; vc.className='vc';vc.innerHTML='';vc.appendChild(CC.vira(e,k));mede();addEventListener('resize',mede);
     });
   }).catch(function(){});
 }
