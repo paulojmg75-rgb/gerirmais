@@ -1582,7 +1582,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='2.3.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='2.4.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 (function(){
   var cur=VER[0], shown=false;
   function num(v){return String(v).split('.').map(function(x){return parseInt(x,10)||0})}
@@ -2805,7 +2805,7 @@ var FD=(function(){
   fitas:function(t){return rep(7,function(i){return L('M-10 '+(70+i*9)+'C90 '+(20+i*15)+' 180 '+(150-i*9)+' 350 '+(56+i*11),t,2,.22)})},
   quadrados:function(t,a,b){var q=[[284,8,34],[250,42,26],[306,50,24],[222,16,16],[282,84,18],[236,80,12],[312,88,12],[206,74,10],[190,86,8],[258,98,8]];return q.map(function(k,i){return '<rect x="'+k[0]+'" y="'+k[1]+'" width="'+k[2]+'" height="'+k[2]+'" rx="3" fill="'+(b&&(i===6||i===7)?b:i===4||i===5?a:t)+'"'+(i===4||i===5||(b&&(i===6||i===7))?'':' opacity=".13"')+'/>'}).join('')},
   bandeira:function(t,a,b){return P('M0 78h340v14H0Z',a)+(b?P('M0 92h340v14H0Z',b):P('M0 92h340v14H0Z',t,.3))+P('M0 208h340v6H0Z',a)},
-  folhas:function(t){return rep(11,function(i){var x=186+(i%4)*46+(((i/4)|0)%2)*22,y=22+((i/4)|0)*52;return '<g transform="translate('+x+' '+y+') rotate('+(i*37)+')" opacity=".17"><path d="M0-23C15-9 15 9 0 23C-15 9-15-9 0-23Z" fill="'+t+'"/></g>'})},
+  folhas:function(t){return rep(11,function(i){var x=186+(i%4)*46+(((i/4)|0)%2)*22,y=22+((i/4)|0)*52;return '<g transform="translate('+x+' '+y+') rotate('+(i*37)+')"><path d="M0-23C15-9 15 9 0 23C-15 9-15-9 0-23Z" fill="'+t+'" opacity=".17"/></g>'})},
   escamas:function(t){return rep(70,function(i){var c=i%10,l=(i/10)|0;return C(c*38+(l%2)*19,l*34,19,'fill="none" stroke="'+t+'" stroke-width="2" opacity=".115"')})},
   calcada:function(t){return rep(6,function(i){var y=i*42-14;return P('M-10 '+y+'C32 '+(y-26)+' 64 '+(y+30)+' 106 '+y+'S180 '+(y+30)+' 222 '+y+'S300 '+(y+30)+' 350 '+y+'V'+(y+17)+'C300 '+(y+47)+' 264 '+(y-9)+' 222 '+(y+17)+'S148 '+(y-9)+' 106 '+(y+17)+'S32 '+(y-9)+' -10 '+(y+17)+'Z',t,.1)})},
   ziguezague:function(t,a,b){return rep(9,function(i){return L('M-10 '+(i*28)+rep(9,function(){return 'l20-18l20 18'}),t,5,.1)})+P('M0 208h340v6H0Z',a)+(b?P('M0 202h340v6H0Z',b):'')},
@@ -2874,8 +2874,28 @@ var FD_C={};
 var HEX=/^#[0-9a-f]{6}$/;
 function escureceC(b,alvo){for(var k=0;k<60&&1.05/(lumC(b)+.05)<alvo;k++)b='#'+[1,3,5].map(function(i){return ('0'+Math.round(parseInt(b.substr(i,2),16)*.94).toString(16)).slice(-2)}).join('');return b}
 /* c: código de um tom ou uma cor livre; e: cor de destaque livre (opcional). As cores livres escurecem o necessário para o texto se ler */
-function fundoMix(d,c,e,g){
-  if(!Object.prototype.hasOwnProperty.call(FD_NOME,d))return; e=HEX.test(e||'')?e:''; g=HEX.test(g||'')?g:'';
+function hexRgb(h){return [1,3,5].map(function(i){return parseInt(h.substr(i,2),16)})}
+function mistura(a,b,k){var x=hexRgb(a),y=hexRgb(b);return '#'+x.map(function(v,i){return ('0'+Math.round(v+(y[i]-v)*k).toString(16)).slice(-2)}).join('')}
+function contraste(a,b){var x=lumC(a),y=lumC(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+/* a cor do desenho passa por trás dos nomes: se tapar o texto, aproxima-se do fundo só o necessário */
+function corLegivel(c,fundo,texto){for(var k=0;k<=1;k+=.04){var m=mistura(c,fundo,k);if(contraste(m,texto)>=4.5)return m}return fundo}
+/* os elementos do desenho dividem-se em dois grupos (4.ª e 5.ª cor): pela intensidade ou, se for igual, alternados */
+function grupos(d,b){
+  var l=[],x=FD[d]('#000001','#000002',b?'#000003':''); (x.match(/<[^>]*#000001[^>]*>/g)||[]).forEach(function(t){var m=/opacity="([\d.]+)"/.exec(t);l.push(m?+m[1]:1)});
+  var u=l.filter(function(v,i){return v>0&&l.indexOf(v)===i}).sort(function(p,q){return p-q}), lim=u.length>1?u[Math.ceil(u.length/2)]:0, g=l.map(function(v,i){return lim?(v>=lim?1:0):i%2});
+  return {g:g,m:[0,1].map(function(k){return Math.max.apply(null,[0].concat(l.filter(function(v,i){return g[i]===k})))})};
+}
+function corpoFundo(f){
+  var x=FD[f[6]]('#000001',f[4],f[7]); if(!f[8]&&!f[9])return x.split('#000001').join(f[3]);
+  var G=grupos(f[6],f[7]),i=0;
+  return x.replace(/<[^>]*#000001[^>]*>/g,function(t){
+    var k=G.g[i++],c=f[8+k]; if(!c)return t.split('#000001').join(f[3]);
+    t=t.split('#000001').join(c); return t.replace(/opacity="([\d.]+)"/,function(_,v){return 'opacity="'+(G.m[k]?+(v/G.m[k]).toFixed(3):v)+'"'});
+  });
+}
+function coresDesenho(f){var G=grupos(f[6],f[7]);return [0,1].map(function(k){return G.m[k]?f[8+k]||mistura(f[2],f[3],G.m[k]):''})}
+function fundoMix(d,c,e,g,q,z){
+  if(!Object.prototype.hasOwnProperty.call(FD_NOME,d))return; e=HEX.test(e||'')?e:''; g=HEX.test(g||'')?g:''; q=HEX.test(q||'')?q:''; z=HEX.test(z||'')?z:'';
   var t=FD_TOM.filter(function(x){return x[0]===c})[0], b,desenho='#FFFFFF',dest='#FFFFFF',claro=0,n;
   if(t&&c!=='clube'){b=t[2];desenho=t[3];dest=t[4];claro=t[5];n=t[1].toLowerCase()}
   else if(t||HEX.test(c||'')){
@@ -2884,21 +2904,23 @@ function fundoMix(d,c,e,g){
     if(l>=.21){claro='#0B1016';desenho=l>.6?escureceC(b,6):'#FFFFFF';dest=l>.6?desenho:'#FFFFFF'}else desenho=l<.075?'#FFFFFF':'#000000';
     n=t?'cor do clube':'cor à escolha';
   }else return;
-  if(e)dest=e; var id='d:'+d+':'+c+(e||g?':'+e:'')+(g?':'+g:'');
+  if(e)dest=e; var id=('d:'+[d,c,e,g,q,z].join(':')).replace(/:+$/,''), tx=claro?(typeof claro==='string'?claro:'#16202B'):'#ffffff';
   if(FD_C[id]&&FD_C[id][2]===b)return FD_C[id]; if(Object.keys(FD_C).length>400)FD_C={};
-  return FD_C[id]=[id,FD_NOME[d]+', '+n,b,desenho,dest,claro,d,g];
+  return FD_C[id]=[id,FD_NOME[d]+', '+n,b,desenho,dest,claro,d,g,q&&corLegivel(q,b,tx),z&&corLegivel(z,b,tx)];
 }
 /* que cores usa cada modelo: destaque e terceira cor */
-function usaCores(d){var x=FD[d]('#000001','#000002','#000003');return {a:x.indexOf('#000002')>=0,b:x.indexOf('#000003')>=0}}
+function usaCores(d,b){var x=FD[d]('#000001','#000002','#000003'),G=grupos(d,b);return {a:x.indexOf('#000002')>=0,b:x.indexOf('#000003')>=0,q:G.m[0]>0,z:G.m[1]>0}}
+/* d:modelo:fundo:destaque:3.ª:4.ª:5.ª */
+function partes(id){var p=String(id||'').split(':');if(p[0]!=='d'||p.length<3||p.length>7||!/^[a-z]+$/.test(p[1])||!/^([a-z]+|#[0-9a-f]{6})$/.test(p[2]))return null;for(var i=3;i<p.length;i++)if(p[i]&&!HEX.test(p[i]))return null;while(p.length<7)p.push('');return p.slice(1)}
 function corTexto(f){return !f||!f[5]?'#fff':typeof f[5]==='string'?f[5]:'#16202B'}
 function lumC(c){var v=[1,3,5].map(function(i){var x=parseInt(c.substr(i,2),16)/255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*v[0]+.7152*v[1]+.0722*v[2]}
-function fundoC(id){var m=/^d:([a-z]+):([a-z]+|#[0-9a-f]{6})(?::(#[0-9a-f]{6})?(?::(#[0-9a-f]{6}))?)?$/.exec(id||'');return m?fundoMix(m[1],m[2],m[3],m[4]):FUNDOS_C.filter(function(f){return f[0]===id})[0]}
-function fundoSvg(f){return f._s||(f._s='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="642" viewBox="0 0 340 214" preserveAspectRatio="none"><rect width="340" height="214" fill="'+f[2]+'"/>'+FD[f[6]](f[3],f[4],f[7])+'</svg>').replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29'))}
-A.fundoVer=function(d,c,e,g){var f=fundoMix(d,c,e,g),u=usaCores(d);return [fundoSvg(f),corTexto(f),f[2],u.a,u.b]};A.fundosNomes=function(){return Object.keys(FD_NOME)};
+function fundoC(id){var p=partes(id);return p?fundoMix.apply(null,p):FUNDOS_C.filter(function(f){return f[0]===id})[0]}
+function fundoSvg(f){return f._s||(f._s='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="642" viewBox="0 0 340 214" preserveAspectRatio="none"><rect width="340" height="214" fill="'+f[2]+'"/>'+corpoFundo(f)+'</svg>').replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29'))}
+A.fundoVer=function(d,c,e,g,q,z){var f=fundoMix(d,c,e,g,q,z),u=usaCores(d,g);return [fundoSvg(f),corTexto(f),f[2],u.a,u.b,u.q,u.z,f[8],f[9]]};A.fundosNomes=function(){return Object.keys(FD_NOME)};
 A.fundosCartao=function(){var l=FUNDOS_C.slice();Object.keys(FD_NOME).forEach(function(d){FD_TOM.forEach(function(t){l.push(fundoMix(d,t[0]))})});return l.map(function(f){return [f[0],f[1],fundoSvg(f),f[5]]})};
 /* escolha do fundo: um modelo (miniaturas) e as cores; ao passar o rato mostra o exemplo inteiro */
 function escolheFundo(quem,mudou){
-  var pode=A.isFull()&&podeMexer(), caixa=h('div',{class:'fc',role:'group','aria-label':'Modelo do cartão'}), tons=h('div',{class:'fc-t',role:'group','aria-label':'Cor'}), nome=h('span',{class:'muted'}), diz=h('p',{class:'small muted','aria-live':'polite'}), atual=h('div'), pop=null, tom='', des='', ter='';
+  var pode=A.isFull()&&podeMexer(), caixa=h('div',{class:'fc',role:'group','aria-label':'Modelo do cartão'}), tons=h('div',{class:'fc-t',role:'group','aria-label':'Cor'}), nome=h('span',{class:'muted'}), diz=h('p',{class:'small muted','aria-live':'polite'}), atual=h('div'), pop=null, tom='', cs=['','','',''];
   function tira(){if(pop){pop.remove();pop=null}}
   function mostra(b,id,n){
     tira(); var s=quem()||{num:123,nome:'Maria Exemplo',tipo:'Efetivo'}, antes=CARD_MODEL, el; CARD_MODEL=id; try{el=cardEl(s,'qrex')}finally{CARD_MODEL=antes}
@@ -2910,10 +2932,12 @@ function escolheFundo(quem,mudou){
     var liga=function(cx,k,v){[].forEach.call(cx.querySelectorAll('button['+k+']'),function(b){var on=b.getAttribute(k)===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})};
     liga(caixa,'data-f',CARD_MODEL); liga(tons,'data-t',tom);
     var f=fundoC(CARD_MODEL); nome.textContent=f?f[1]:{cor:'Cor do clube',ondas:'Ondas azuis',classico:'Clássico'}[CARD_MODEL]||'';
-    cf.value=HEX.test(tom)?tom:f?f[2].toLowerCase():A.cor.toLowerCase(); cd.value=f?f[4].toLowerCase():'#ffffff'; ct.value=f?(f[7]||(f[3]==='#000000'?'#ffffff':f[3])).toLowerCase():'#ffffff';
     pintaAtual(CARD_MODEL);
-    lf.classList.toggle('on',HEX.test(tom)); ld.classList.toggle('on',!!des); lt.classList.toggle('on',!!ter);
-    var u=f?usaCores(f[6]):{a:false,b:false}; [[ld,cd,u.a],[lt,ct,u.b]].forEach(function(x){x[1].disabled=!pode||!x[2];x[0].classList.toggle('nao',!x[2]);x[0].title=x[2]?'':'Este modelo não usa esta cor'});
+    var dz=f?coresDesenho(f):['',''], u=f?usaCores(f[6],f[7]):{};
+    ci[0].value=HEX.test(tom)?tom:f?f[2].toLowerCase():A.cor.toLowerCase();
+    ci[1].value=f?f[4].toLowerCase():'#ffffff'; ci[2].value=f?(f[7]||(f[3]==='#000000'?'#ffffff':f[3])).toLowerCase():'#ffffff';
+    ci[3].value=cs[2]||dz[0]||'#ffffff'; ci[4].value=cs[3]||dz[1]||'#ffffff';
+    [true,u.a,u.b,u.q,u.z].forEach(function(x,k){ci[k].disabled=!pode||!x;cl[k].classList.toggle('nao',!x);cl[k].title=x?'':'Este modelo não usa esta cor';cl[k].classList.toggle('on',k?!!cs[k-1]:HEX.test(tom))});
   }
   function pintaAtual(id,rapido){
     var real=CARD_MODEL,qv=rapido&&atual.querySelector('#qratual canvas');CARD_MODEL=id;atual.innerHTML='';var sx=quem()||{num:123,nome:'Maria Exemplo',tipo:'Efetivo'},ex=cardEl(sx,'qratual');ex.style.boxShadow='0 0 0 1px rgba(22,32,43,.16)';atual.appendChild(ex);CARD_MODEL=real;if(qv)ex.querySelector('#qratual').appendChild(qv);else poeQR(ex.querySelector('#qratual'),sx.id?qrUrl(sx):LINK_VERIF+'EXEMPLO');
@@ -2924,15 +2948,15 @@ function escolheFundo(quem,mudou){
     fila=fila.then(async function(){try{await saveCfg('cartao_modelo',id);var f=fundoC(id);A.log('config:fundo do cartão',f?f[1]:id);diz.textContent='Guardado para todo o clube.'}catch(e){CARD_MODEL=antes;diz.textContent='';marca();mudou();A.toast(e.message,'bad')}});
   }
   /* trocar a cor mantém o modelo que está escolhido */
-  function cor(t,d,g){tom=t;des=d;ter=g;grelha();if(!t)return;var f=fundoC(CARD_MODEL),m=fundoMix(f?f[6]:'liso',t,d,g);if(m)aplica(m[0])}
+  function cor(t,l){tom=t;cs=l;grelha();if(!t)return;var f=fundoC(CARD_MODEL),m=fundoMix.apply(null,[f?f[6]:'liso',t].concat(l));if(m)aplica(m[0])}
+  /* cores em uso, para partir delas ao mudar só uma (uma sugestão traz as suas) */
+  function emUso(){var f=fundoC(CARD_MODEL);return tom||!f?[tom||'clube'].concat(cs):[f[2].toLowerCase(),f[4].toLowerCase(),(f[7]||'').toLowerCase(),'','']}
+  function com(k,v){var l=emUso();l[k]=v;return l}
   /* enquanto se arrasta na paleta, o cartão mostra a cor; só se guarda ao fechar a paleta */
-  function previa(t,d,g){var f=fundoC(CARD_MODEL),m=fundoMix(f?f[6]:'liso',t,d,g);if(m)pintaAtual(m[0],true)}
-  function base(){var f=fundoC(CARD_MODEL);return tom||(f?f[2].toLowerCase():'clube')}
-  function dst(){var f=fundoC(CARD_MODEL);return des||(tom||!f?'':f[4].toLowerCase())}
-  function trc(){var f=fundoC(CARD_MODEL);return ter||(tom||!f?'':(f[7]||'').toLowerCase())}
+  function previa(k,v){var f=fundoC(CARD_MODEL),m=fundoMix.apply(null,[f?f[6]:'liso'].concat(com(k,v)));if(m)pintaAtual(m[0],true)}
   function grelha(){
     caixa.innerHTML='';
-    (tom?Object.keys(FD_NOME).map(function(d){return fundoMix(d,tom,des,ter)}):[['cor','Cor do clube']].concat(FUNDOS_C,[['ondas','Ondas azuis'],['classico','Clássico']])).forEach(function(f){
+    (tom?Object.keys(FD_NOME).map(function(d){return fundoMix.apply(null,[d,tom].concat(cs))}):[['cor','Cor do clube']].concat(FUNDOS_C,[['ondas','Ondas azuis'],['classico','Clássico']])).forEach(function(f){
       var fundo=f[2]?'url("'+fundoSvg(f)+'")':f[0]==='ondas'?'url("'+CARD_BG+'")':f[0]==='classico'?'linear-gradient(135deg,#1B4570,#2E6199 55%,#4A85BE)':'none';
       var b=h('button',{type:'button','data-f':f[0],title:f[1],'aria-label':f[1],disabled:!pode,style:{backgroundColor:f[0]==='cor'?A.cor:'#fff',backgroundImage:fundo}});
       b.addEventListener('pointerenter',function(e){if(e.pointerType!=='touch'){b.title='';mostra(b,f[0],f[1])}}); b.addEventListener('pointerleave',function(){b.title=f[1];tira()});
@@ -2942,15 +2966,14 @@ function escolheFundo(quem,mudou){
     });
     marca();
   }
-  var bola=function(t,m){return h('button',{type:'button','data-t':t[0],title:t[1],'aria-label':t[1],disabled:!pode,style:{background:m[2]},onclick:function(){cor(t[0],'','')}})};
-  tons.appendChild(h('button',{type:'button',class:'sug','data-t':'',text:'Sugestões',onclick:function(){cor('','','')}}));
+  var bola=function(t,m){return h('button',{type:'button','data-t':t[0],title:t[1],'aria-label':t[1],disabled:!pode,style:{background:m[2]},onclick:function(){cor(t[0],['','','',''])}})};
+  tons.appendChild(h('button',{type:'button',class:'sug','data-t':'',text:'Sugestões',onclick:function(){cor('',['','','',''])}}));
   FD_TOM.forEach(function(t){tons.appendChild(bola(t,fundoMix('liso',t[0])))});
-  var cf=h('input',{type:'color',disabled:!pode,oninput:function(){previa(cf.value.toLowerCase(),dst(),trc())},onchange:function(){cor(cf.value.toLowerCase(),dst(),trc())}});
-  var cd=h('input',{type:'color',disabled:!pode,oninput:function(){previa(base(),cd.value.toLowerCase(),trc())},onchange:function(){var b=base(),g=trc();cor(b,cd.value.toLowerCase(),g)}});
-  var ct=h('input',{type:'color',disabled:!pode,oninput:function(){previa(base(),dst(),ct.value.toLowerCase())},onchange:function(){var b=base(),d=dst();cor(b,d,ct.value.toLowerCase())}});
-  var lf=h('label',{class:'fc-l'},cf,'Outra cor de fundo'), ld=h('label',{class:'fc-l'},cd,'Cor de destaque'), lt=h('label',{class:'fc-l'},ct,'Terceira cor');
-  tons.appendChild(lf); tons.appendChild(ld); tons.appendChild(lt);
-  var at=/^d:[a-z]+:([a-z]+|#[0-9a-f]{6})(?::(#[0-9a-f]{6})?(?::(#[0-9a-f]{6}))?)?$/.exec(CARD_MODEL); if(at){tom=at[1];des=at[2]||'';ter=at[3]||''}
+  var ci=[], cl=[];
+  ['Outra cor de fundo','Cor de destaque','3.ª cor','4.ª cor (desenho)','5.ª cor (desenho)'].forEach(function(n,k){
+    var e=h('input',{type:'color',disabled:!pode,oninput:function(){previa(k,e.value.toLowerCase())},onchange:function(){var l=com(k,e.value.toLowerCase());cor(l[0],l.slice(1))}}); ci.push(e); cl.push(h('label',{class:'fc-l'},e,n)); tons.appendChild(cl[k]);
+  });
+  var at=partes(CARD_MODEL); if(at){tom=at[1];cs=at.slice(2)}
   grelha(); window.addEventListener('hashchange',tira,{once:true});
   return h('div',{class:'card',style:{marginBottom:'14px'}},h('h3',null,'Fundo do cartão: ',nome),h('p',{class:'muted small',style:{marginBottom:'12px'},text:pode?'Escolha um modelo e depois a cor. Passe o rato num modelo para ver o exemplo. Vale para os cartões de todos os sócios.':'Só a Direção pode mudar o fundo.'}),h('div',{class:'fc-2'},h('div',{class:'fc-a'},atual,diz),h('div',{class:'fc-m'},tons,caixa)));
 }
@@ -3804,7 +3827,7 @@ var T=[
   ['Como faço o cartão de um sócio?','Na ficha do sócio, carregue em Cartão. Ou abra Cartões no menu e escolha o sócio.'],
   ['O que faz cada botão do cartão?','Imprimir: abre o cartão pronto a imprimir, com marcas de corte.\nGuardar imagem: descarrega o cartão em PNG.\nPartilhar imagem: envia o cartão pelas aplicações do aparelho.\nCopiar link: copia o endereço que o QR abre.'],
   ['Como mudo o fundo do cartão?','Em Cartões, escolha um modelo e depois a cor. As bolas trocam a cor do modelo escolhido; a primeira é a cor do clube. Passe o rato num modelo para ver o exemplo. «Sugestões» volta aos modelos já coloridos. Vale para os cartões de todos os sócios. Só quem pode alterar dados o muda.'],
-  ['Posso usar uma cor que não está nas bolas?','Sim. «Outra cor de fundo» deixa escolher qualquer cor. A cor fica como a escolher e o texto passa a branco ou a escuro, conforme se leia melhor. «Cor de destaque» e «Terceira cor» mudam os pormenores, como faixas, estrelas e bandeirinhas. Quando um modelo não usa uma dessas cores, ela aparece apagada. Enquanto escolhe, o cartão vai mostrando o resultado; fica guardado ao fechar a paleta.'],
+  ['Posso usar uma cor que não está nas bolas?','Sim. «Outra cor de fundo» deixa escolher qualquer cor. A cor fica como a escolher e o texto passa a branco ou a escuro, conforme se leia melhor. «Cor de destaque» e «3.ª cor» mudam os pormenores, como faixas, estrelas e bandeirinhas. «4.ª cor» e «5.ª cor» mudam o desenho que está por trás do texto, como ondas, folhas ou riscas. Se a cor do desenho tapar os nomes, a aplicação aproxima-a do fundo só o necessário para se lerem. Quando um modelo não usa uma dessas cores, ela aparece apagada. Enquanto escolhe, o cartão vai mostrando o resultado; fica guardado ao fechar a paleta.'],
   ['O que aparece no centro do QR?','O logótipo do clube, a preto e branco. Muda sozinho quando troca o logótipo em Aspeto. O QR continua a ler-se bem, porque tem margem para isso.'],
   ['Mudei o fundo. Tenho de voltar a dar os cartões?','Não. Os cartões já impressos continuam a funcionar. O fundo novo aparece nos que imprimir ou partilhar a partir de agora.'],
   ['O cartão sai com o tamanho errado.','Na janela de impressão escolha 100% ou «Tamanho real», sem ajustar à página. O cartão mede 85,6 × 54 mm.'],
