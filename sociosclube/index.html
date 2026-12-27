@@ -631,6 +631,17 @@ table.tbl{font-size:15px}
 @media (max-width:760px){#login.bgdef .lhead{background:none}}
 #login.bgdef .ver{background:none!important;border:0}
 .modal .body>div>.apr-sec:first-child{margin-top:4px}
+.lg{display:flex;flex-wrap:wrap;gap:14px;align-items:center}.lg-pv{width:150px;height:96px;display:grid;place-items:center;border:1px solid var(--line-2);border-radius:8px;overflow:hidden;font-size:14px;color:var(--text-3);background:repeating-conic-gradient(#E9EDF1 0 25%,#fff 0 50%) 0 0/16px 16px}
+.lg-pv span{background:#fff;width:100%;height:100%;display:grid;place-items:center}.lg-pv img{max-width:134px;max-height:80px}.lg-b{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;flex:1 1 200px}
+.lg-n{display:inline-flex;align-items:center;gap:12px}.lg-n img{width:52px;height:38px;object-fit:contain;flex:none}
+.modal .body .field+.field,.modal .body .field+.chk{margin-top:14px}.modal .form-grid .field+.field{margin-top:0}
+.pp{display:flex;flex-wrap:wrap;gap:18px;align-items:center;margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.pp-t{flex:1 1 280px;min-width:0}.pp-t h3{font-size:17px}.pp-t .input{width:100%;margin:10px 0}.pp-b{display:flex;flex-wrap:wrap;gap:8px}.pp-b .btn{display:inline-flex;align-items:center}
+.pp-qr{flex:none;width:132px}.pp-qr canvas,.pp-qr img{width:132px!important;height:132px!important}
+.fc{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:10px;max-width:1040px}
+.fc button{aspect-ratio:340/214;min-height:44px;border:0;border-radius:7px;background-size:100% 100%;box-shadow:0 0 0 1px rgba(22,32,43,.22)}
+.fc button:hover{box-shadow:0 0 0 2px var(--text-3)}.fc button.on{box-shadow:0 0 0 2px #fff,0 0 0 5px var(--ac)}.fc button:disabled{cursor:default}
+.fc-pop{position:fixed;z-index:95;pointer-events:none;padding:10px;background:#fff;border-radius:16px;box-shadow:0 16px 44px rgba(22,32,43,.34)}.fc-pop b{display:block;margin-top:8px;text-align:center;font-size:14px}
 </style>
 </head>
 <body class="out">
@@ -1122,7 +1133,7 @@ A.pasta=(function(){
 })();
 /* repor uma cópia na base de dados da internet: só acrescenta o que falta, nunca altera nem apaga sócios */
 var C_SOC={num:null,nome:null,sexo:null,nif:null,tipo:null,data_nascimento:null,data_inscricao:null,data_pagamento:null,periodo_quota:null,validade_quota:null,estado:'ATIVO',tel:null,morada:null,cp:null,email:null,quota:null,situacao:null,obs:null,isento:false,aceita_email:false,aceita_sms:false,modalidades:[],atividades_extra:[],codigo_verificacao:null};
-var C_COL={socios_tipos:['nome',{nome:null,ordem:0,isento:false,inscricao_publica:false}],socios_precos:['tipo,periodo',{tipo:null,periodo:null,valor:0}],config_app:['chave',{chave:null,valor:null}],modalidades:['slug',{slug:null,nome:null,ativa:true,ordem:0}],definicoes:['chave',{chave:null,valor:null}],socios_parabens:['num,ano',{num:null,ano:null,quando:null,por:null}],direcao_membros:['',{cargo:null,socio_num:null,ordem:0}],parceiros:['',{nome:null,categoria:null,vantagem:null,ativo:true,ordem:0}]};
+var C_COL={socios_tipos:['nome',{nome:null,ordem:0,isento:false,inscricao_publica:false}],socios_precos:['tipo,periodo',{tipo:null,periodo:null,valor:0}],config_app:['chave',{chave:null,valor:null}],modalidades:['slug',{slug:null,nome:null,ativa:true,ordem:0}],definicoes:['chave',{chave:null,valor:null}],socios_parabens:['num,ano',{num:null,ano:null,quando:null,por:null}],direcao_membros:['',{cargo:null,socio_num:null,ordem:0}],parceiros:['',{nome:null,categoria:null,vantagem:null,ativo:true,ordem:0,data_fim:null,renova:false,logo:null}]};
 function cLinha(mod,x){var o={};for(var k in mod)o[k]=x[k]==null?mod[k]:x[k];return o}
 A.copiaReporNet=async function(txt){
   var j; try{j=JSON.parse(txt)}catch(e){} if(!j||j.app!=='gestao-socios'||!j.dados||!Array.isArray(j.dados['t:socios']))throw new Error('Este ficheiro não é uma cópia desta aplicação.');
@@ -1544,7 +1555,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='2.0.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='2.1.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 (function(){
   var cur=VER[0], shown=false;
   function num(v){return String(v).split('.').map(function(x){return parseInt(x,10)||0})}
@@ -2269,6 +2280,7 @@ async function loadAll(force){
   S.precos={}; r[2].forEach(function(p){(S.precos[p.tipo]=S.precos[p.tipo]||{})[p.periodo]=parseFloat(p.valor)||0});
   S.direcao=r[3]; S.cfg={}; r[4].forEach(function(c){S.cfg[c.chave]=c.valor});
   S.direcaoIsenta=S.cfg.direcao_isenta!=='false';
+  var cm=S.cfg.cartao_modelo; CARD_MODEL=/^(cor|ondas|classico)$/.test(cm)||fundoC(cm)?cm:CARD_LOCAL;
   S.loaded=true; S.at=Date.now();
 }
 function modShort(n){ n=String(n||'').replace(/^[^A-Za-zÀ-ÿ0-9]+/,''); n=n.split(/\s+[–—-]\s+/)[0]; n=n.replace(/\s*\(.*$/,''); return n.trim() }
@@ -2480,7 +2492,7 @@ A.montaNav=function(){
   });
   var pri=t.firstChild;
   TABS.filter(function(x){return !NO_TEL[x[0]]}).forEach(function(x){t.insertBefore(h('button',{class:'btn so-tel',type:'button',onclick:function(){A.go('socios/'+x[0])}},ico(x[0]),x[1]),pri)});
-  t.insertBefore(h('button',{class:'btn so-tel',type:'button',onclick:fichaInscricao},ico('ficha'),'Ficha de inscrição'),pri);
+  t.insertBefore(h('button',{class:'btn so-tel',type:'button',onclick:function(){paginasPublicas('inscricao')}},ico('ficha'),'Páginas públicas'),pri);
   t.insertBefore(h('button',{class:'btn so-tel',type:'button',onclick:function(){A.ajuda()}},ico('ajuda'),'Ajuda'),pri);
   var niv={total:'Acesso total',completo:'Acesso completo'}[A.nivel()]||''; if(A.soLeitura())niv='Só leitura';
   document.getElementById('ctNome').textContent=A.user.nome||A.user.email; document.getElementById('ctNivel').textContent=niv;
@@ -2504,7 +2516,7 @@ function render(){
     sub=new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}); sub=sub.charAt(0).toUpperCase()+sub.slice(1);
   }
   if(tab==='lista')bts.push(h('button',{class:'btn line so-largo',type:'button',text:'Exportar',title:'Guardar a lista num ficheiro CSV (abre no Excel)',onclick:exportCSV}),
-    h('button',{class:'btn line so-largo',type:'button',text:'Ficha de inscrição',onclick:fichaInscricao}));
+    h('button',{class:'btn line so-largo',type:'button',text:'Páginas públicas',title:'Ficha de inscrição e parcerias, para partilhar',onclick:function(){paginasPublicas('inscricao')}}));
   if((tab==='lista'||tab==='inicio')&&podeMexer())bts.push(h('button',{class:'btn',type:'button',onclick:function(){editSocio(null)},text:'Novo sócio'}));
   el.appendChild(h('div',{class:'page-h'},h('div',{class:'tt'},h('img',{class:'logo-tel',src:A.logo,alt:''}),h('div',null,h('h1',{text:tit}),sub?h('p',{text:sub}):null)),h('div',{class:'toolbar'},bts)));
   var body=h('div',{id:'soc-body'}); el.appendChild(body);
@@ -2519,12 +2531,6 @@ function render(){
     else if(tab==='config')viewConfig(body,c.route[1]||'quotas');
     else viewLista(body);
   }).catch(function(e){A.errBox(body,e,function(){S.loaded=false;root.innerHTML='';render()})});
-}
-function fichaInscricao(){
-  choose('Ficha de inscrição',[['copiar','Copiar o link para enviar'],['abrir','Abrir a ficha']]).then(function(r){
-    if(r==='copiar')copy(linkInsc(),'Link copiado. Envie-o a quem quer ser sócio.');
-    else if(r==='abrir')window.open(linkInsc(),'_blank','noopener');
-  });
 }
 
 /* ---------- estado da quota: forma + cor + palavra ---------- */
@@ -2585,6 +2591,7 @@ function viewInicio(body){
     if(!r[0]||!esq.isConnected)return;
     var m={};(Array.isArray(r[1])?r[1]:[]).forEach(function(x){m[String(x.num)]=x});
     var l=A.aniv.lista(r[0],7), so=function(x){return all.filter(function(s){return String(s.num)===x.socio})[0]}, hoje=l.filter(function(x){return x.dias===0&&so(x)}), prox=l.filter(function(x){return x.dias>0});
+    if((hoje.length||prox.length)&&vz)vz.remove();
     if(hoje.length){
       esq.appendChild(h('h3',{text:hoje.length===1?'Aniversário hoje':'Aniversários hoje'}));
       hoje.forEach(function(x){
@@ -2601,6 +2608,12 @@ function viewInicio(body){
       });
     }
     if(prox.length){esq.appendChild(h('h3',{text:'Aniversários nos próximos 7 dias'}));esq.appendChild(h('p',{style:{padding:'12px 20px 16px'},text:prox.map(function(x){return x.nome+' ('+x.dm+', '+x.idade+' anos)'}).join('; ')+'.'}))}
+  }).catch(function(){});
+  /* parcerias a acabar */
+  A.getAll('parceiros','order=nome.asc').then(function(l){
+    l=l.filter(function(p){var d=parcDias(p);return p.ativo!==false&&!p.renova&&d!==null&&d<=30}); if(!l.length||!esq.isConnected)return; if(vz)vz.remove();
+    esq.appendChild(h('h3',{class:'ter',text:'Parcerias a acabar ('+l.length+')'}));
+    l.forEach(function(p){var d=parcDias(p);esq.appendChild(h('div',{class:'in-l'},h('div',null,h('b',{style:{fontWeight:'600'},text:p.nome}),h('small',{text:(d<0?'terminou a ':'termina a ')+A.date(p.data_fim)})),h('button',{class:'btn line',type:'button',text:'Ver parcerias',onclick:function(){A.go('socios/parcerias')}})))});
   }).catch(function(){});
   /* resumo */
   var P=[['Em dia',D.length,'#17603F','EM DIA'],['A terminar',TE.length,'#F2B632','A TERMINAR'],['Vencidos',V.length,'#A32020','VENCIDO'],['Isentos',I.length,'#A9B4BE','ISENTO']], tot=at.length;
@@ -2716,10 +2729,72 @@ function sitTexto(s){
 var draw=function(){};
 
 /* cartão com a cor do clube */
+/* ---------- fundos do cartão: 20 desenhos prontos (nome, cor de base, tom claro, cor de destaque, texto escuro?, desenho) ---------- */
+var FD=(function(){
+  var P=function(d,f,o,x){return '<path d="'+d+'" fill="'+f+'"'+(o!=null?' opacity="'+o+'"':'')+(x||'')+'/>'}, L=function(d,c,w,o){return '<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'"'+(o!=null?' opacity="'+o+'"':'')+'/>'}, C=function(x,y,r,a){return '<circle cx="'+x+'" cy="'+y+'" r="'+r+'" '+a+'/>'};
+  var rep=function(n,f){var s='';for(var i=0;i<n;i++)s+=f(i);return s};
+  return {
+  ondas:function(t,a){return P('M150 0C190 60 250 40 340 92V0Z',t,.1)+P('M205 0C235 40 285 30 340 62V0Z',t,.12)+P('M0 204C90 190 200 220 340 200V214H0Z',a)},
+  faixas:function(t,a){return rep(4,function(i){return P('M'+(196+i*44)+' 0h24L'+(106+i*44)+' 214h-24Z',t,.09)})+P('M0 0h7v214H0Z',a)},
+  favos:function(t,a){return rep(30,function(i){var c=i%6,l=(i/6)|0,x=196+c*31+(l%2)*15.5,y=6+l*27;return L('M'+x+' '+(y-16)+'l14 8v16l-14 8l-14-8v-16Z',t,1.3,.2)})+P('M196 65l14 8v16l-14 8l-14-8v-16ZM258 65l14 8v16l-14 8l-14-8v-16Z',a,.9)},
+  aneis:function(t,a){return rep(9,function(i){return C(340,107,24+i*22,'fill="none" stroke="'+t+'" stroke-width="7" opacity=".09"')})+P('M0 207h340v7H0Z',a)},
+  facetas:function(t){return P('M0 0L120 0L70 90Z',t,.05)+P('M120 0L70 90L190 120Z',t,.1)+P('M120 0L260 0L190 120Z',t,.04)+P('M260 0L340 0L340 70Z',t,.13)+P('M260 0L340 70L190 120Z',t,.08)+P('M0 0L70 90L0 150Z',t,.09)+P('M70 90L190 120L110 214L0 150Z',t,.03)+P('M190 120L340 70L340 214Z',t,.05)+P('M190 120L340 214L110 214Z',t,.1)+P('M0 150L110 214L0 214Z',t,.07)},
+  relevo:function(t){return rep(9,function(i){var k=i*13;return L('M'+(100+k)+' 0C'+(150+k)+' 50 '+(110+k)+' 90 '+(190+k)+' 112S'+(230+k)+' 180 '+(210+k)+' 214',t,1.5,.24)})+rep(6,function(i){return '<ellipse cx="296" cy="84" rx="'+(9+i*11)+'" ry="'+(6+i*8)+'" fill="none" stroke="'+t+'" stroke-width="1.5" opacity=".2" transform="rotate(-18 296 84)"/>'})},
+  pontos:function(t,a){return rep(150,function(i){var c=i%15,l=(i/15)|0;return C(130+c*15,8+l*22,.6+c*.36,'fill="'+t+'" opacity=".17"')})+P('M0 0h340v6H0Z',a)},
+  montanhas:function(t,a){return C(286,84,20,'fill="'+a+'"')+P('M90 214L190 92L232 140L272 104L340 172V214Z',t,.09)+P('M0 214L70 160L130 196L214 132L340 214Z',t,.07)},
+  raios:function(t,a){return rep(12,function(i){var g=i*15*Math.PI/180,h=(i*15+7)*Math.PI/180;return P('M340 214L'+(340-460*Math.cos(g)).toFixed(1)+' '+(214-460*Math.sin(g)).toFixed(1)+'L'+(340-460*Math.cos(h)).toFixed(1)+' '+(214-460*Math.sin(h)).toFixed(1)+'Z',t,.085)})+P('M0 0h340v6H0Z',a)},
+  losangos:function(t,a){return rep(48,function(i){var c=i%8,l=(i/8)|0,x=20+c*43+(l%2)*21.5,y=l*42;return P('M'+x+' '+(y-19)+'l19 19l-19 19l-19-19Z',t,(c+l)%3?.05:.1)})+P('M0 207h340v7H0Z',a)},
+  arcos:function(t,a){return rep(5,function(i){return C(170+i*46,214,92,'fill="none" stroke="'+t+'" stroke-width="13" opacity=".085"')})+P('M0 98h340v3H0Z',a)},
+  campo:function(t){return '<g fill="none" stroke="'+t+'" stroke-width="2.2" opacity=".24"><path d="M10 10H330V204H10ZM170 10V204M10 62H54V152H10M330 62H286V152H330M10 86H28V128H10M330 86H312V128H330"/><circle cx="170" cy="107" r="34"/></g>'+rep(4,function(i){return P('M'+(i*85)+' 0h42.500v214h-42.500Z',t,.05)})},
+  pista:function(t,a){return rep(7,function(i){return '<rect x="'+(150+i*13)+'" y="'+(-60+i*13)+'" width="330" height="'+(334-i*26)+'" rx="'+(167-i*13)+'" fill="none" stroke="'+t+'" stroke-width="2" opacity=".24"/>'})+P('M0 0h7v214H0Z',a)},
+  azulejo:function(t){return rep(40,function(i){var x=(i%8)*43,y=((i/8)|0)*43;return '<g transform="translate('+x+' '+y+')" fill="none" stroke="'+t+'" stroke-width="1.5" opacity=".2"><path d="M21.500 3Q25 18 40 21.500Q25 25 21.500 40Q18 25 3 21.500Q18 18 21.500 3Z"/><path d="M0 11A11 11 0 0011 0M32 0A11 11 0 0043 11M43 32A11 11 0 0032 43M11 43A11 11 0 000 32"/></g>'})},
+  cubos:function(t){return rep(35,function(i){var c=i%7,l=(i/7)|0,x=c*52+(l%2)*26,y=l*45;return P('M'+x+' '+(y-30)+'l26 15l-26 15l-26-15Z',t,.13)+P('M'+(x-26)+' '+(y-15)+'l26 15v30l-26-15Z',t,.04)})},
+  metades:function(t,a){return P('M340 70L0 122V214H340Z',t,.07)+P('M340 64L0 116V121L340 73Z',a)},
+  fitas:function(t){return rep(7,function(i){return L('M-10 '+(70+i*9)+'C90 '+(20+i*15)+' 180 '+(150-i*9)+' 350 '+(56+i*11),t,2,.22)})},
+  quadrados:function(t,a){var q=[[284,8,34],[250,42,26],[306,50,24],[222,16,16],[282,84,18],[236,80,12],[312,88,12],[206,48,10],[190,86,8],[258,98,8]];return q.map(function(k,i){return '<rect x="'+k[0]+'" y="'+k[1]+'" width="'+k[2]+'" height="'+k[2]+'" rx="3" fill="'+(i===4||i===5?a:t)+'"'+(i===4||i===5?'':' opacity=".13"')+'/>'}).join('')},
+  bandeira:function(t,a){return P('M0 78h340v14H0Z',a)+P('M0 92h340v14H0Z',t,.3)+P('M0 208h340v6H0Z',a)},
+  folhas:function(t){return rep(11,function(i){var x=186+(i%4)*46+(((i/4)|0)%2)*22,y=22+((i/4)|0)*52;return '<g transform="translate('+x+' '+y+') rotate('+(i*37)+')" opacity=".17"><path d="M0-23C15-9 15 9 0 23C-15 9-15-9 0-23Z" fill="'+t+'"/></g>'})}
+  };
+})();
+var FUNDOS_C=[
+ ['f01','Ondas do mar','#0F4C75','#FFFFFF','#3FB6D9',0,'ondas'],['f02','Faixas azuis','#1D3F8F','#FFFFFF','#F2B632',0,'faixas'],['f03','Favos','#1F2A44','#FFFFFF','#D99A2B',0,'favos'],['f04','Anéis turquesa','#0B5D60','#FFFFFF','#7ADBC8',0,'aneis'],
+ ['f05','Facetas verdes','#12603F','#FFFFFF','#FFFFFF',0,'facetas'],['f06','Relevo','#2F4A2C','#E9F2D0','#E9F2D0',0,'relevo'],['f07','Relvado','#124E27','#FFFFFF','#FFFFFF',0,'campo'],['f08','Folhas','#24523F','#CDEBC9','#CDEBC9',0,'folhas'],
+ ['f09','Pontos bordeaux','#7A1734','#FFFFFF','#E8B04A',0,'pontos'],['f10','Raios vermelhos','#A31D1D','#FFFFFF','#FFC845',0,'raios'],['f11','Pista de atletismo','#8A2F16','#FFFFFF','#FFFFFF',0,'pista'],['f12','Pôr do sol','#8F3F12','#FFE9C9','#FFC261',0,'montanhas'],
+ ['f13','Cubos roxos','#4C2E85','#FFFFFF','#FFFFFF',0,'cubos'],['f14','Arcos ameixa','#6B2560','#FFFFFF','#F39AC1',0,'arcos'],['f15','Preto e dourado','#1B1B1D','#FFFFFF','#CDA349',0,'metades'],['f16','Losangos cinzentos','#3A4550','#FFFFFF','#9FB4C6',0,'losangos'],
+ ['f17','Azulejo','#F3F7FC','#1F5FA8','#1F5FA8',1,'azulejo'],['f18','Fitas claras','#EEF6F1','#15734A','#15734A',1,'fitas'],['f19','Quadrados','#FBF6EC','#B4531A','#D9782E',1,'quadrados'],['f20','Bandeira','#F4F5F7','#1D3F8F','#C02A2A',1,'bandeira']];
+function fundoC(id){return FUNDOS_C.filter(function(f){return f[0]===id})[0]}
+function fundoSvg(f){return f._s||(f._s='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="642" viewBox="0 0 340 214" preserveAspectRatio="none"><rect width="340" height="214" fill="'+f[2]+'"/>'+FD[f[6]](f[3],f[4])+'</svg>').replace(/'/g,'%27').replace(/\(/g,'%28').replace(/\)/g,'%29'))}
+A.fundosCartao=function(){return FUNDOS_C.map(function(f){return [f[0],f[1],fundoSvg(f),f[5]]})};
+/* escolha do fundo: miniaturas; ao passar o rato mostra o exemplo inteiro */
+function escolheFundo(quem,mudou){
+  var pode=A.isFull()&&podeMexer(), caixa=h('div',{class:'fc',role:'group','aria-label':'Fundo do cartão'}), nome=h('span',{class:'muted'}), pop=null;
+  var L=[['cor','Cor do clube']].concat(FUNDOS_C,[['ondas','Ondas azuis'],['classico','Clássico']]);
+  function tira(){if(pop){pop.remove();pop=null}}
+  function mostra(b,id,n){
+    tira(); var s=quem()||{num:123,nome:'Maria Exemplo',tipo:'Efetivo'}, antes=CARD_MODEL, el; CARD_MODEL=id; try{el=cardEl(s,'qrex')}finally{CARD_MODEL=antes}
+    pop=h('div',{class:'fc-pop','aria-hidden':'true'},el,h('b',{text:n})); document.body.appendChild(pop);
+    loadQR().then(function(){var q=el.querySelector('#qrex');if(q&&q.isConnected&&!q.firstChild)new window.QRCode(q,{text:'EXEMPLO',width:62,height:62,colorDark:'#12314F',colorLight:'#ffffff'})}).catch(function(){});
+    var r=b.getBoundingClientRect(),w=pop.offsetWidth,a=pop.offsetHeight; pop.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left+r.width/2-w/2))+'px'; pop.style.top=(r.bottom+10+a<innerHeight?r.bottom+10:Math.max(8,r.top-a-10))+'px';
+  }
+  function marca(){[].forEach.call(caixa.children,function(b){var on=b.dataset.f===CARD_MODEL;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on));if(on)nome.textContent=b.title})}
+  L.forEach(function(f){
+    var fundo=f[2]?'url("'+fundoSvg(f)+'")':f[0]==='ondas'?'url("'+CARD_BG+'")':f[0]==='classico'?'linear-gradient(135deg,#1B4570,#2E6199 55%,#4A85BE)':'none';
+    var b=h('button',{type:'button','data-f':f[0],title:f[1],'aria-label':f[1],disabled:!pode,style:{backgroundColor:f[0]==='cor'?A.cor:'#fff',backgroundImage:fundo}});
+    b.addEventListener('pointerenter',function(e){if(e.pointerType!=='touch'){b.title='';mostra(b,f[0],f[1])}}); b.addEventListener('pointerleave',function(){b.title=f[1];tira()});
+    b.addEventListener('focus',function(){if(b.matches(':focus-visible'))mostra(b,f[0],f[1])}); b.addEventListener('blur',tira);
+    b.onclick=async function(){
+      var antes=CARD_MODEL; b.title=f[1]; CARD_MODEL=f[0]; marca(); mudou(); if(matchMedia('(hover:none)').matches){mostra(b,f[0],f[1]);var eu=pop;setTimeout(function(){if(pop===eu)tira()},1800)}else tira();
+      try{await saveCfg('cartao_modelo',f[0]);A.log('config:fundo do cartão',f[1]);A.toast('Fundo do cartão guardado para todo o clube.','ok')}catch(e){CARD_MODEL=antes;marca();mudou();A.toast(e.message,'bad')}
+    };
+    caixa.appendChild(b);
+  });
+  marca(); window.addEventListener('hashchange',tira,{once:true});
+  return h('div',{class:'card',style:{marginBottom:'14px'}},h('h3',null,'Fundo do cartão: ',nome),h('p',{class:'muted small',style:{marginBottom:'12px'},text:pode?'Passe o rato para ver o exemplo e carregue para escolher. Vale para os cartões de todos os sócios.':'Só a Direção pode mudar o fundo.'}),caixa);
+}
 function nomePx(s){return String(s.nome||'').length>34?15.5:19}
 function cardElCor(s,qrId){
-  var ln=A.cfg.NOME_LONGO!==A.cfg.NOME?A.cfg.NOME_LONGO:'', tipo=(s.tipo||'Sócio');
-  var el=h('div',{style:{width:'340px',height:'214px',borderRadius:'16px',color:'#fff',fontFamily:'Arial,sans-serif',position:'relative',overflow:'hidden',backgroundColor:A.cor}});
+  var ln=A.cfg.NOME_LONGO!==A.cfg.NOME?A.cfg.NOME_LONGO:'', tipo=(s.tipo||'Sócio'), fd=fundoC(CARD_MODEL);
+  var el=h('div',{style:{width:'340px',height:'214px',borderRadius:'16px',color:fd&&fd[5]?'#16202B':'#fff',fontFamily:'Arial,sans-serif',position:'relative',overflow:'hidden',boxShadow:fd&&fd[5]?'0 0 0 1px rgba(22,32,43,.22)':'none',backgroundColor:fd?fd[2]:A.cor,backgroundImage:fd?'url("'+fundoSvg(fd)+'")':'none',backgroundSize:'100% 100%'}});
   el.innerHTML='<img src="'+A.logo+'" alt="" style="position:absolute;left:20px;top:18px;width:52px;height:52px;object-fit:contain;background:#fff;border-radius:10px;padding:4px;box-sizing:border-box">'+
    '<div style="position:absolute;left:84px;top:0;width:236px;height:88px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:'+fitPx(A.cfg.NOME,'700',18,232,0)+'px;font-weight:700;line-height:1.2;white-space:nowrap">'+A.esc(A.cfg.NOME)+'</div>'+(ln?'<div style="margin-top:3px;font-size:'+fitPx(ln,'400',11,232,0)+'px;line-height:1.2;white-space:nowrap">'+A.esc(ln)+'</div>':'')+'</div>'+
    '<div style="position:absolute;left:20px;bottom:20px;width:206px"><div data-n style="font-size:'+nomePx(s)+'px;font-weight:700;line-height:1.15;max-height:58px;overflow:hidden"></div><div data-t style="margin-top:5px;font-size:12.5px;line-height:1.2"></div>'+(A.cfg.SITE?'<div style="margin-top:4px;font-size:10.5px;line-height:1.2">'+A.esc(A.cfg.SITE)+'</div>':'')+'</div>'+
@@ -2727,11 +2802,11 @@ function cardElCor(s,qrId){
   el.querySelector('[data-n]').textContent=s.nome; el.querySelector('[data-t]').textContent='Sócio nº '+s.num+', '+tipo.toLowerCase();
   return el;
 }
-function pngCor(x,rr,logo,s){
+function pngCor(x,rr,logo,s,fd,fdi){
   var ln=A.cfg.NOME_LONGO!==A.cfg.NOME?A.cfg.NOME_LONGO:'';
-  rr(0,0,340,214,16);x.fillStyle=A.cor;x.fill();x.fillStyle='#fff';rr(20,18,52,52,10);x.fill();
+  rr(0,0,340,214,16);x.fillStyle=fd?fd[2]:A.cor;x.fill();if(fdi){x.save();rr(0,0,340,214,16);x.clip();x.drawImage(fdi,0,0,340,214);x.restore()}x.fillStyle='#fff';rr(20,18,52,52,10);x.fill();
   if(logo){var k=Math.min(44/logo.width,44/logo.height),w=logo.width*k,hh=logo.height*k;x.drawImage(logo,46-w/2,44-hh/2,w,hh)}
-  x.fillStyle='#fff';x.font='700 '+fitPx(A.cfg.NOME,'700',18,232,0)+'px Arial';x.fillText(A.cfg.NOME,84,ln?42:50);
+  x.fillStyle=fd&&fd[5]?'#16202B':'#fff';x.font='700 '+fitPx(A.cfg.NOME,'700',18,232,0)+'px Arial';x.fillText(A.cfg.NOME,84,ln?42:50);
   if(ln){x.font='400 '+fitPx(ln,'400',11,232,0)+'px Arial';x.fillText(ln,84,58)}
   var y=194; if(A.cfg.SITE){x.font='10.5px Arial';x.fillText(A.cfg.SITE,20,191,200);y=175}
   x.font='12.5px Arial';x.fillText('Sócio nº '+s.num+', '+(s.tipo||'Sócio').toLowerCase(),20,y-3,206);
@@ -2972,10 +3047,10 @@ function cardElClassico(s,qrId){
   return el;
 }
 
-var CARD_MODEL='cor';try{var _m=localStorage.getItem('soc_card_model');if(_m==='classico'||_m==='ondas')CARD_MODEL=_m}catch(e){}
+var CARD_MODEL='cor', CARD_LOCAL='cor';try{var _m=localStorage.getItem('soc_card_model');if(_m==='classico'||_m==='ondas')CARD_MODEL=CARD_LOCAL=_m}catch(e){}
 var CARD_BG='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 214" preserveAspectRatio="none"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3EFF8"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9EEFA"/><stop offset=".45" stop-color="#4DAEE0"/><stop offset="1" stop-color="#0A4C86"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0A4C86"/><stop offset=".6" stop-color="#1E88C8" stop-opacity=".0"/></linearGradient><linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14B8A6" stop-opacity=".0"/><stop offset="1" stop-color="#0A4C86" stop-opacity=".9"/></linearGradient></defs><rect width="340" height="214" fill="url(#a)"/><path d="M0,128 C10,150 22,185 46,214 L0,214Z" fill="#0A4C86"/><path d="M0,112 C8,150 22,186 38,214 L62,214 C36,184 16,150 0,112Z" fill="#1E88C8" opacity=".55"/><path d="M0,150 C80,196 220,208 340,138 L340,214 L0,214Z" fill="url(#b)"/><path d="M0,150 C80,196 220,208 340,138 L340,148 C225,216 80,206 0,162Z" fill="#0A4C86" opacity=".18"/><path d="M0,156 C82,200 222,210 340,144" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/><path d="M0,164 C84,206 226,214 340,152" fill="none" stroke="#7FD3F5" stroke-opacity=".7" stroke-width="1"/></svg>');
 function cardEl(s,qrId){
-  if(CARD_MODEL==='cor')return cardElCor(s,qrId);
+  if(CARD_MODEL==='cor'||fundoC(CARD_MODEL))return cardElCor(s,qrId);
   if(CARD_MODEL==='classico')return cardElClassico(s,qrId);
   var tipoTxt=((s.tipo||'Sócio')+' · Nº '+s.num).toUpperCase();
   var fpA=fitPx(A.cfg.NOME_LONGO,'400',7,152,.03), fpV=fitPx('VERIFICAR CARTÃO','400',6.5,74,.077), fpT=fitPx(tipoTxt,'700',9.5,200,.137), fpN=fitPx(s.nome,'800',15,340,0);
@@ -3002,7 +3077,8 @@ function viewCartao(body,id){
     lst.forEach(function(x){sel.appendChild(h('option',{value:x.id,text:x.num+' — '+x.nome}))});
     if(keep&&lst.some(function(x){return String(x.id)===String(keep)}))sel.value=keep;
     else if(lst.length===1&&q.value.trim()){sel.value=lst[0].id;ctx.route[1]=sel.value;show()}},150)});
-  body.appendChild(h('div',{class:'card',style:{marginBottom:'14px'}},h('h3',{text:'Selecione o sócio para gerar o cartão'}),h('div',{class:'toolbar',style:{marginBottom:0}},q,sel,h('select',{class:'select',title:'Modelo do cartão','aria-label':'Modelo do cartão',style:{maxWidth:'190px'},onchange:function(){CARD_MODEL=this.value;try{localStorage.setItem('soc_card_model',CARD_MODEL)}catch(e){};show()}},h('option',{value:'cor',text:'Modelo: Cor do clube',selected:CARD_MODEL==='cor'}),h('option',{value:'ondas',text:'Modelo: Ondas azuis',selected:CARD_MODEL==='ondas'}),h('option',{value:'classico',text:'Modelo: Clássico',selected:CARD_MODEL==='classico'})))));
+  body.appendChild(h('div',{class:'card',style:{marginBottom:'14px'}},h('h3',{text:'Selecione o sócio para gerar o cartão'}),h('div',{class:'toolbar',style:{marginBottom:0}},q,sel)));
+  body.appendChild(escolheFundo(function(){return byId(sel.value)||S.socios[0]},function(){show()}));
   var area=h('div',{style:{display:'flex',gap:'22px',flexWrap:'wrap',alignItems:'flex-start'}});body.appendChild(area);
   sel.onchange=function(){ctx.route[1]=sel.value;show()};
   function show(){
@@ -3075,7 +3151,8 @@ async function pngCard(s,partilhar){
     await loadQR(); var logo=await getLogo();
     var K=3,W=340*K,H=214*K,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.scale(K,K);
     var rr=function(a,b,w,hh,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+hh,r);x.arcTo(a+w,b+hh,a,b+hh,r);x.arcTo(a,b+hh,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
-    if(CARD_MODEL==='cor')pngCor(x,rr,logo,s);
+    var fd=fundoC(CARD_MODEL),fdi=fd&&await new Promise(function(ok){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ok(null)};i.src=fundoSvg(fd)});
+    if(CARD_MODEL==='cor'||fd)pngCor(x,rr,logo,s,fd,fdi);
     else if(CARD_MODEL==='classico'){
     var g=x.createLinearGradient(0,0,340,214);g.addColorStop(0,'#1B4570');g.addColorStop(.55,'#2E6199');g.addColorStop(1,'#4A85BE');
     rr(0,0,340,214,16);x.fillStyle=g;x.fill();x.save();rr(0,0,340,214,16);x.clip();
@@ -3097,7 +3174,7 @@ async function pngCard(s,partilhar){
     try{x.letterSpacing='1.3px'}catch(e){} x.fillText(tt,20,111+(lines.length-1)*17+19,200);try{x.letterSpacing='0px'}catch(e){}
     x.fillStyle='#4F6B86';x.font='6.5px Arial';x.textAlign='center';x.fillText('VERIFICAR CARTÃO',283,141);x.textAlign='right';x.fillStyle='#fff';x.font='700 8px Arial';x.fillText(A.cfg.SITE,320,205);x.textAlign='left';
     }
-    var QX=CARD_MODEL==='classico'?244:246,QY=CARD_MODEL==='classico'?126:CARD_MODEL==='cor'?120:56;x.save();if(CARD_MODEL==='ondas'){x.shadowColor='rgba(10,76,134,.25)';x.shadowBlur=6}x.fillStyle='#fff';rr(QX,QY,74,74,8);x.fill();x.restore();
+    var QX=CARD_MODEL==='classico'?244:246,QY=CARD_MODEL==='classico'?126:CARD_MODEL==='ondas'?56:120;x.save();if(CARD_MODEL==='ondas'){x.shadowColor='rgba(10,76,134,.25)';x.shadowBlur=6}x.fillStyle='#fff';rr(QX,QY,74,74,8);x.fill();x.restore();
     var tmp=document.createElement('div');tmp.style.cssText='position:absolute;left:-9999px';document.body.appendChild(tmp);
     new window.QRCode(tmp,{text:qrUrl(s),width:62,height:62,colorDark:'#12314F',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});
     await new Promise(function(r){setTimeout(r,120)}); var qc=tmp.querySelector('canvas'); if(qc)x.drawImage(qc,QX+6,QY+6,62,62); tmp.remove();
@@ -3148,6 +3225,51 @@ function viewVerificar(body){
 }
 
 /* ---------- PARCERIAS (lista + gestão) ---------- */
+function parcDias(p){return p.data_fim?Math.round((new Date(p.data_fim+'T00:00:00')-new Date(A.today()+'T00:00:00'))/864e5):null}
+function parcEstado(p){var d=parcDias(p);return p.ativo===false?['Inativa','mute']:p.renova||d===null?['Ativa','ok']:d<0?['Terminada','bad']:d<=30?['A terminar','warn']:['Ativa','ok']}
+/* logótipo do parceiro: reduz a 240 px e, se pedido, tira o fundo a partir das margens (o branco de dentro do desenho fica) */
+function imgParc(u){return new Promise(function(ok,ko){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ko(new Error('Não foi possível ler a imagem. Use PNG, JPG, WEBP ou SVG.'))};i.src=u})}
+function telaParc(i,L){var w=i.naturalWidth||512,a=i.naturalHeight||512,k=L/Math.max(w,a);if(!/^data:image\/svg|^blob:/.test(i.src))k=Math.min(k,1);var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(a*k));c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0,c.width,c.height);return c}
+function temTransp(i){var c=telaParc(i,120),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var k=3;k<d.length;k+=4)if(d[k]<20)n++;return n>d.length/4*.01}
+async function logoParc(i,transp){
+  var c=telaParc(i,720),W=c.width,H=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,W,H),d=im.data,k,n=W*H;
+  if(transp&&!temTransp(i)){
+    var cor={},melhor=null,bd=[]; for(k=0;k<W;k++)bd.push(k,(H-1)*W+k); for(k=0;k<H;k++)bd.push(k*W,k*W+W-1);
+    bd.forEach(function(p){var q=(d[p*4]>>4)+','+(d[p*4+1]>>4)+','+(d[p*4+2]>>4),o=cor[q]||(cor[q]=[0,0,0,0]);o[0]++;o[1]+=d[p*4];o[2]+=d[p*4+1];o[3]+=d[p*4+2];if(!melhor||o[0]>melhor[0])melhor=o});
+    var R=melhor[1]/melhor[0],G=melhor[2]/melhor[0],B=melhor[3]/melhor[0],dist=function(p){var a=d[p*4]-R,b=d[p*4+1]-G,e=d[p*4+2]-B;return Math.sqrt(a*a+b*b+e*e)};
+    var fora=new Uint8Array(n),pil=[]; bd.forEach(function(p){if(!fora[p]&&dist(p)<42){fora[p]=1;pil.push(p)}});
+    while(pil.length){var p=pil.pop(),px=p%W,viz=[px?p-1:-1,px<W-1?p+1:-1,p-W,p+W];for(k=0;k<4;k++){var v=viz[k];if(v>=0&&v<n&&!fora[v]&&dist(v)<42){fora[v]=1;pil.push(v)}}}
+    /* contorno suave: o que toca no fundo fica meio transparente e perde a cor do fundo */
+    for(k=0;k<n;k++){if(fora[k]){d[k*4+3]=0;continue}var m=k%W;if((m&&fora[k-1])||(m<W-1&&fora[k+1])||(k>=W&&fora[k-W])||(k+W<n&&fora[k+W])){var al=Math.max(.15,Math.min(1,dist(k)/150));d[k*4]=Math.max(0,Math.min(255,(d[k*4]-R*(1-al))/al));d[k*4+1]=Math.max(0,Math.min(255,(d[k*4+1]-G*(1-al))/al));d[k*4+2]=Math.max(0,Math.min(255,(d[k*4+2]-B*(1-al))/al));d[k*4+3]=Math.round(255*al)}}
+    x.putImageData(im,0,0);
+  }
+  if(transp){ /* corta as margens vazias */
+    var x0=W,y0=H,x1=-1,y1=-1; for(k=0;k<n;k++)if(d[k*4+3]>12){var a1=k%W,b1=(k/W)|0;if(a1<x0)x0=a1;if(a1>x1)x1=a1;if(b1<y0)y0=b1;if(b1>y1)y1=b1}
+    if(x1<x0)throw new Error('A imagem ficou vazia. Use-a sem fundo transparente.');
+    var t=document.createElement('canvas');t.width=x1-x0+1;t.height=y1-y0+1;t.getContext('2d').drawImage(c,-x0,-y0);c=t;
+  }
+  for(var L=240;L>=80;L-=40){
+    var z=Math.min(1,L/Math.max(c.width,c.height)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(c.width*z));o.height=Math.max(1,Math.round(c.height*z));var g=o.getContext('2d');
+    if(!transp){g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height)} g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);
+    var u=o.toDataURL('image/webp',.92); if(u.length<150000)return u;
+  }
+  throw new Error('A imagem é demasiado pesada. Use outra.');
+}
+/* páginas que qualquer pessoa abre, sem conta nem palavra-passe */
+function linkParc(){return BASE_PUB+'parcerias/?k='+A.clube}
+function paginasPublicas(qual){
+  var body=h('div',null,h('p',{class:'muted',text:'Abrem sem conta nem palavra-passe. Pode pôr os links no site, nas redes sociais ou enviá-los por mensagem.'}));
+  var L=[['inscricao','Ficha de inscrição','Quem quer ser sócio preenche e envia. Aparece no Início, para confirmar.',linkInsc()],['parcerias','Parcerias','Mostra aos sócios as parcerias ativas e as vantagens.',linkParc()]]; if(qual==='parcerias')L.reverse();
+  L.forEach(function(x){
+    var qr=h('div',{class:'pp-qr'});
+    body.appendChild(h('section',{class:'pp'},h('div',{class:'pp-t'},h('h3',{text:x[1]}),h('p',{class:'muted small',text:x[2]}),
+      h('input',{class:'input',readonly:true,value:x[3],'aria-label':'Endereço: '+x[1],onclick:function(e){e.target.select()}}),
+      h('div',{class:'pp-b'},h('button',{class:'btn',type:'button',text:'Copiar link',onclick:function(){copy(x[3],'Link copiado.')}}),h('a',{class:'btn line',href:x[3],target:'_blank',rel:'noopener',text:'Abrir'}),
+        h('button',{class:'btn line',type:'button',text:'Guardar QR',onclick:function(){var o=qr.querySelector('canvas');if(!o)return;var k=document.createElement('canvas');k.width=k.height=o.width+80;var g=k.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,k.width,k.height);g.drawImage(o,40,40);k.toBlob(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='QR_'+x[0]+'.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000)})}}))),qr));
+    loadQR().then(function(){new window.QRCode(qr,{text:x[3],width:600,height:600,colorDark:'#000000',colorLight:'#ffffff',correctLevel:window.QRCode.CorrectLevel.M});qr.removeAttribute('title')}).catch(function(){});
+  });
+  A.modal({title:'Páginas públicas do clube',wide:true,noFocus:true,body:body,actions:[{text:'Fechar',cls:'sec'}]});
+}
 async function viewParcerias(body){
   A.loading(body);
   var podeEditar=A.isFull()&&!A.soLeitura();
@@ -3157,8 +3279,20 @@ async function viewParcerias(body){
     var cat=h('input',{class:'input',value:p0.categoria||'',placeholder:'Ex: Saúde'});
     var vant=h('textarea',{class:'textarea',rows:'3',text:p0.vantagem||''});
     var at=h('input',{type:'checkbox'}); at.checked=p0.ativo!==false;
+    var fim=h('input',{class:'input',type:'date',value:p0.data_fim||''}), rn=h('input',{type:'checkbox'}), nota=h('p',{class:'small muted',style:{marginTop:'8px'}}); rn.checked=!!p0.renova;
+    var expl=function(){nota.textContent=rn.checked?'Renova-se sozinha e continua à vista dos sócios. Se um dia acabar, tire o visto «Parceria ativa» ou elimine-a.':fim.value?'Depois de '+A.date(fim.value)+' deixa de aparecer aos sócios. Fica aqui como «Terminada» até a renovar ou eliminar.':'Sem data, a parceria fica à vista até a desativar.'};
+    fim.oninput=rn.onchange=expl; expl();
+    /* logótipo: guarda-se já reduzido, com ou sem fundo */
+    var logo=p0.logo||'', orig=null, fi=h('input',{type:'file',accept:'image/png,image/jpeg,image/webp,image/svg+xml',hidden:true}), pv=h('div',{class:'lg-pv'}), tr=h('input',{type:'checkbox'}), ltr=h('label',{class:'chk',style:{marginTop:0}},tr,h('span',{text:'Fundo transparente'}));
+    var bl=h('button',{class:'btn line sm',type:'button',onclick:function(){fi.click()}}), bt=h('button',{class:'btn line sm',type:'button',text:'Tirar',onclick:function(){logo='';orig=null;pinta()}});
+    var pinta=function(){pv.innerHTML='';pv.appendChild(logo?h('img',{src:logo,alt:'Logótipo do parceiro'}):h('span',{text:'Sem logótipo'}));bl.textContent=logo?'Trocar…':'Escolher imagem…';bt.hidden=ltr.hidden=!logo};
+    var faz=async function(){tr.disabled=true;try{logo=await logoParc(orig,tr.checked)}catch(e){A.toast(e.message,'bad')}tr.disabled=false;pinta()};
+    fi.onchange=async function(){var f=fi.files[0];fi.value='';if(!f)return;try{orig=await imgParc(URL.createObjectURL(f));tr.checked=true;await faz()}catch(e){A.toast(e.message,'bad')}};
+    tr.onchange=async function(){if(!orig)orig=await imgParc(logo);faz()};
+    if(logo)imgParc(logo).then(function(i){tr.checked=temTransp(i)}).catch(function(){}); pinta();
     A.modal({title:p0.id?'Editar parceiro':'Novo parceiro',body:h('div',null,
-      A.field('Nome *',nome),A.field('Categoria',cat),A.field('Vantagem para os sócios',vant),
+      A.field('Nome *',nome),A.field('Categoria',cat),A.field('Vantagem para os sócios',vant),h('div',{class:'field'},h('label',{text:'Logótipo'}),h('div',{class:'lg'},pv,h('div',{class:'lg-b'},bl,bt,ltr,fi))),A.field('Data em que acaba a parceria ou protocolo',fim),
+      h('label',{class:'chk'},rn,h('span',{text:'Renovação automática'})),nota,
       h('label',{class:'chk'},at,h('span',{text:'Parceria ativa'}))),
       actions:[{text:'Cancelar',cls:'sec'},
         p0.id?{text:'Eliminar',cls:'danger',close:false,onClick:async function(api){
@@ -3167,22 +3301,30 @@ async function viewParcerias(body){
         }}:null,
         {text:'Guardar',onClick:async function(){
           if(!nome.value.trim()){A.toast('O nome é obrigatório.','bad');return false}
-          var row={nome:nome.value.trim(),categoria:cat.value.trim()||null,vantagem:vant.value.trim()||null,ativo:at.checked};
+          var row={nome:nome.value.trim(),categoria:cat.value.trim()||null,vantagem:vant.value.trim()||null,ativo:at.checked,data_fim:fim.value||null,renova:rn.checked,logo:logo||null};
           if(p0.id)await A.update('parceiros','id=eq.'+p0.id,row);
           else{row.ordem=999;await A.insert('parceiros',row)}
           A.log(p0.id?'parceiro~':'parceiro+',row.nome); viewParcerias(body);
         }}].filter(Boolean)});
   }
   try{
-    var rows=await A.getAll('parceiros','order=ordem.asc,nome.asc'); body.innerHTML='';
+    var rows=await A.getAll('parceiros','order=ordem.asc,nome.asc'), qd=await A.api("/rest/v1/definicoes?chave=eq.cartao_qr&select=valor"); body.innerHTML='';
+    var noQr=h('input',{type:'checkbox',disabled:!podeEditar,onchange:async function(){
+      noQr.disabled=true; var v=noQr.checked;
+      try{var d=await A.api("/rest/v1/definicoes?chave=eq.cartao_qr&select=valor"); await A.upsert('definicoes',{chave:'cartao_qr',valor:Object.assign({},d&&d[0]&&d[0].valor,{parcerias:v})},'chave'); A.log('config:parcerias no QR',v?'ligado':'desligado'); A.toast(v?'As parcerias passam a aparecer no QR do cartão.':'As parcerias deixam de aparecer no QR do cartão.','ok')}
+      catch(e){noQr.checked=!v;A.toast(e.message,'bad')} noQr.disabled=false;
+    }}); noQr.checked=!!(qd&&qd[0]&&qd[0].valor&&qd[0].valor.parcerias===true);
     body.appendChild(h('div',{class:'card',style:{marginBottom:'12px'}},h('div',{class:'toolbar',style:{marginBottom:0}},
       h('div',null,h('h3',{text:'Parceiros da associação'}),h('p',{class:'muted small',text:'Empresas e entidades com vantagens para os sócios.'})),
-      podeEditar?h('button',{class:'btn',text:'+ Novo parceiro',onclick:function(){form(null)}}):null)));
+      podeEditar?h('button',{class:'btn',text:'Novo parceiro',onclick:function(){form(null)}}):null,
+      h('button',{class:'btn line',type:'button',text:'Link público',onclick:function(){paginasPublicas('parcerias')}})),
+      h('label',{class:'chk',style:{marginTop:'14px'}},noQr,h('span',{text:'Mostrar também a quem lê o QR do cartão de sócio, por baixo dos dados'}))));
     body.appendChild(A.table([
-      {t:'Parceiro',v:function(p){return h('b',{text:p.nome})}},
+      {t:'Parceiro',v:function(p){return h('span',{class:'lg-n'},p.logo?h('img',{src:p.logo,alt:''}):null,h('b',{text:p.nome}))}},
       {t:'Categoria',cls:'hm',v:function(p){return p.categoria||'—'}},
       {t:'Vantagem',v:function(p){return p.vantagem||'—'}},
-      {t:'Estado',v:function(p){return A.chip(p.ativo===false?'Inativa':'Ativa',p.ativo===false?'mute':'ok')}},
+      {t:'Acaba em',cls:'hm',v:function(p){return p.renova?(p.data_fim&&p.data_fim>=A.today()?'Renova a '+A.date(p.data_fim):'Renovação automática'):p.data_fim?A.date(p.data_fim):'Sem data'}},
+      {t:'Estado',v:function(p){var e=parcEstado(p);return A.chip(e[0],e[1])}},
       podeEditar?{t:'',v:function(p){return h('button',{class:'btn sec sm',type:'button',text:'Editar',onclick:function(){form(p)}})}}:null
     ].filter(Boolean),rows,{empty:'Ainda não há parceiros registados.'}));
   }catch(e){A.errBox(body,e)}
@@ -3441,7 +3583,7 @@ var T=[
   ['Como isento alguém de pagar?','Um só sócio: na ficha dele, em Editar, marque a isenção.\nUm tipo inteiro (ex.: Honorário): Configurações → Quotas e tipos → Isenção de quotas por tipo.\nA Direção: Configurações → Direção isenta automaticamente quem ocupa um cargo.'],
   ['Onde mudo os preços?','Configurações → Quotas e tipos. Há um preço por tipo de sócio e por período. Mudar o preço não altera os pagamentos já registados.']]],
  ['cartao','Cartão e QR',[
-  ['Como faço o cartão de um sócio?','Na ficha do sócio, carregue em Cartão, ou abra Cartões no menu. Pode imprimir, guardar a imagem ou partilhá-la. Em Cartões escolhe também o modelo.'],
+  ['Como faço o cartão de um sócio?','Na ficha do sócio, carregue em Cartão, ou abra Cartões no menu. Pode imprimir, guardar a imagem ou partilhá-la. Em Cartões escolhe também o fundo, igual para todo o clube.'],
   ['O que vê quem lê o QR do cartão?','O nome, o número, o tipo e o estado da quota. Nunca aparecem contactos, NIF nem morada. O texto e a imagem desse ecrã mudam-se em Configurações → Ecrã do QR do cartão.'],
   ['Um sócio perdeu o cartão. O que faço?','Em Cartões, escolha o sócio e carregue em «Emitir cartão novo». O código muda e escolhe se o antigo deixa logo de funcionar ou se ainda vale uns dias.'],
   ['Tenho de emitir outro cartão quando a quota é renovada?','Não. O QR mostra sempre o estado atual. Só o cartão impresso fica com a data antiga.'],
@@ -3452,9 +3594,13 @@ var T=[
   ['Onde mudo os textos?','Configurações → Mensagens. Pode usar {nome}, {num} e {assoc}. As formas de pagamento vêm de Configurações → Associação.'],
   ['Como funcionam os aniversários?','No próprio dia aparecem no Início, com botões para dar os parabéns. «Marcar como enviado» avisa os colegas de que já foi feito.']]],
  ['inscricao','Inscrição online',[
-  ['Como é que as pessoas se inscrevem sozinhas?','Em Sócios, carregue em «Ficha de inscrição» e copie o link. No telemóvel, está em «Mais». Publique-o ou envie-o. É só do vosso clube.'],
+  ['Como é que as pessoas se inscrevem sozinhas?','Em Sócios, carregue em «Páginas públicas» e copie o link da ficha de inscrição, ou guarde o QR para um cartaz. No telemóvel, está em «Mais». Abre sem palavra-passe e é só do vosso clube.'],
   ['O que acontece quando alguém se inscreve?','Aparece no Início, em «Inscrições online por confirmar», e na lista como vencido. Só fica em dia quando registarem o pagamento. Se for engano, elimine-o.'],
   ['Que tipos de sócio aparecem na ficha?','Os que estiverem abertos à inscrição pública, em Configurações → Quotas e tipos.']]],
+ ['parcerias','Parcerias',[
+  ['Como mostro as parcerias aos sócios?','Em Parcerias, carregue em «Link público». Qualquer pessoa abre a página, sem palavra-passe. Se quiser que apareçam também a quem lê o QR do cartão, ligue essa opção na mesma página. Começa desligada.'],
+  ['Como ponho o logótipo de um parceiro?','Em Parcerias, abra o parceiro e carregue em «Escolher imagem». O fundo é retirado sozinho. Se ficar mal, tire o visto «Fundo transparente». O logótipo aparece na lista e na página pública.'],
+  ['O que acontece quando uma parceria chega ao fim?','Com data e sem renovação automática, deixa de aparecer aos sócios no dia seguinte. Na lista fica como «Terminada» até a renovar ou eliminar. O Início avisa 30 dias antes.\nCom renovação automática, continua à vista. Se acabar, tem de a desativar ou eliminar.']]],
  ['acessos','Contas e acessos',[
   ['Como dou acesso a outra pessoa do clube?','Carregue no seu nome → Definições → Acessos. Escreva o email, escolha o nível, carregue em «Criar link» e envie-lhe o link. Só serve para esse email e dura 14 dias. Precisa de ter acesso total.'],
   ['Que níveis existem?','Acesso total: tudo, incluindo gerir os acessos.\nCompleto: tudo menos os acessos.\nSó leitura: consulta sem alterar.'],
@@ -3467,7 +3613,7 @@ var T=[
   ['Como recupero sócios apagados por engano?','Configurações → Dados e registo → Repor uma cópia, e escolha o ficheiro. Só acrescenta os números que faltam; os sócios que lá estão não mudam.'],
   ['O que devo ter em conta com o RGPD?','O clube é responsável pelos dados dos sócios. Dê acesso só a quem precisa e guarde as cópias e os CSV em sítio seguro, porque se abrem sem palavra-passe.']]]
 ];
-var ECRA={inicio:'inicio',lista:'lista',cartao:'cartao',verificar:'cartao','config/quotas':'quotas','config/direcao':'quotas','config/associacao':'mensagens','config/mensagens':'mensagens','config/qr':'cartao','config/dados':'dados'};
+var ECRA={parcerias:'parcerias',inicio:'inicio',lista:'lista',cartao:'cartao',verificar:'cartao','config/quotas':'quotas','config/direcao':'quotas','config/associacao':'mensagens','config/mensagens':'mensagens','config/qr':'cartao','config/dados':'dados'};
 function plano(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 A.ajuda=function(tema){
   var q=h('input',{class:'input',type:'search',id:'ajQ',placeholder:'Procurar na ajuda…',autocomplete:'off','aria-label':'Procurar na ajuda'}),box=h('div',{id:'ajuda'}),vazio=h('p',{class:'muted',hidden:true,text:'Não encontrei nada. Tente outra palavra, por exemplo «quota» ou «cartão».'});
