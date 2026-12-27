@@ -39,6 +39,7 @@ tr:last-child td{border-bottom:0}
 @keyframes sp{to{transform:rotate(360deg)}}
 .conf{position:fixed;top:-12px;width:9px;height:15px;opacity:.95;animation:cair linear forwards;z-index:5;pointer-events:none}
 @keyframes cair{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
+.pv a.lk{display:inline-flex;align-items:center;min-height:40px;color:#1B4B7F;font-weight:600;font-size:15px}.pv a.lk:focus-visible{outline:3px solid #7FB0E6}
 </style>
 </head>
 <body>
@@ -64,7 +65,7 @@ document.title='Parcerias — '+NOME;
 var card=document.getElementById('card');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function dataPt(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return m?m[3]+'/'+m[2]+'/'+m[1]:'—'}
-function parcHtml(l){return l.map(function(p){var x=[p.categoria,p.ate?'até '+dataPt(p.ate):''].filter(Boolean).join(', ');return '<li>'+(/^data:image\/(png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.logo||'')?'<img src="'+p.logo+'" alt="">':'')+'<div><b>'+esc(p.nome)+'</b>'+(p.vantagem?'<p>'+esc(p.vantagem)+'</p>':'')+(x?'<span>'+esc(x)+'</span>':'')+'</div></li>'}).join('')}
+function parcHtml(l){return l.map(function(p){var x=[p.categoria,p.ate?'até '+dataPt(p.ate):''].filter(Boolean).join(', ');return '<li>'+(/^data:image\/(png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.logo||'')?'<img src="'+p.logo+'" alt="">':'')+'<div><b>'+esc(p.nome)+'</b>'+(p.vantagem?'<p>'+esc(p.vantagem)+'</p>':'')+(x?'<span>'+esc(x)+'</span>':'')+(/^https?:\/\/[^\s"<>]+$/i.test(p.link||'')?'<a class="lk" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">Visitar página</a>':'')+'</div></li>'}).join('')}
 function erro(msg){card.innerHTML='<p style="padding:22px;margin:0">'+esc(msg)+'</p>';document.getElementById('rod').hidden=true}
 if(!SUPA||!KEY||/COLE_AQUI/i.test(SUPA+KEY)){erro('A aplicação ainda não foi configurada (ficheiro config.js).');return}
 
