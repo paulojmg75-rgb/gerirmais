@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Apoios</title>
+<link rel="icon" href="/sociosclube/icon-192.png">
+<script src="/sociosclube/config.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:linear-gradient(160deg,#12314F,#1B4570 55%,#2E6199);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:26px 16px 40px;color:#1a2733}
+.logo{width:80px;height:80px;border-radius:16px;padding:6px;background:#fff;object-fit:contain;box-shadow:0 6px 24px rgba(0,0,0,.3);margin-bottom:10px}
+h1{color:#fff;font-size:19px;font-weight:800;text-align:center}
+.sub{color:rgba(255,255,255,.75);font-size:12.5px;margin:2px 0 20px;text-align:center}
+.card{background:#fff;border-radius:18px;padding:24px 22px;width:100%;max-width:420px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center}
+.ico{font-size:52px;line-height:1}
+.tt{font-size:19px;font-weight:800;margin:8px 0 4px}
+.chip{display:inline-block;padding:4px 14px;border-radius:99px;font-size:12.5px;font-weight:700;margin-top:4px}
+.ok{background:#DCFCE7;color:#166534}.warn{background:#FEF3C7;color:#92400E}.bad{background:#FEE2E2;color:#991B1B}.mute{background:#E5E7EB;color:#4B5563}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;text-align:left}
+td{padding:8px 6px;border-bottom:1px solid #eef1f4}
+td:first-child{color:#64748b;font-size:12.5px;white-space:nowrap;width:40%}
+tr:last-child td{border-bottom:0}
+.aviso{margin-top:14px;background:#F1F5F9;border:1px solid #DBE3EC;border-radius:12px;padding:10px 12px;font-size:13px;color:#334155;text-align:left;line-height:1.5}
+.aniv{margin-top:14px;background:linear-gradient(135deg,#FDF2F8,#FEF9C3);border:1px solid #FBCFE8;border-radius:14px;padding:14px;font-size:14px;line-height:1.55}
+.aniv b{display:block;font-size:17px;margin-bottom:4px}
+.img-top{width:100%;border-radius:12px;margin-bottom:14px;display:none}
+.err{background:#FEE2E2;color:#991B1B;border-radius:12px;padding:12px;font-size:14px;line-height:1.5}
+.pv{background:#fff;border-radius:18px;width:100%;max-width:420px;margin-top:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);overflow:hidden}
+.pv summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 22px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+.pv summary::-webkit-details-marker{display:none}.pv summary:focus-visible{outline:3px solid #7FB0E6;outline-offset:-3px}
+.pv summary svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}.pv[open] summary svg{transform:rotate(180deg)}
+.pv li{display:flex;gap:16px;align-items:center;list-style:none;padding:14px 22px;border-top:1px solid #e3e8ed;text-align:left}
+.pv li img{width:76px;height:60px;object-fit:contain;flex:none}.pv li>div{min-width:0}
+.pv b{display:block;font-size:16px}.pv span{display:block;font-size:13px;color:#55636F;margin-top:2px}.pv p{font-size:15px;line-height:1.45;margin-top:4px;white-space:pre-line;overflow-wrap:anywhere}
+.rodape{margin-top:18px;color:rgba(255,255,255,.65);font-size:11px;text-align:center}
+.spin{width:34px;height:34px;border:4px solid #dbe6f2;border-top-color:#1B4570;border-radius:50%;margin:10px auto;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.conf{position:fixed;top:-12px;width:9px;height:15px;opacity:.95;animation:cair linear forwards;z-index:5;pointer-events:none}
+@keyframes cair{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
+.pv a.lk{display:inline-flex;align-items:center;min-height:40px;color:#1B4B7F;font-weight:600;font-size:15px}.pv a.lk:focus-visible{outline:3px solid #7FB0E6}
+.pv li img{width:120px;height:72px}
+</style>
+</head>
+<body>
+<img class="logo" id="logo" alt="">
+<h1 id="nomeAssoc">Associação</h1>
+<div class="sub">Quem apoia o clube</div>
+<main class="pv" id="card" style="margin-top:0"><p style="padding:22px;margin:0">A carregar…</p></main>
+<div class="rodape" id="rod">Obrigado a todos os que apoiam o clube.</div>
+<script>
+(function(){
+'use strict';
+var CFG=window.APP_CONFIG||{};
+var SUPA=String(CFG.SUPABASE_URL||'').replace(/\/+$/,''), KEY=String(CFG.SUPABASE_KEY||'');
+var NOME=CFG.NOME_CURTO||'A Associação', SIGLA=(CFG.SIGLA||'AAA').toUpperCase();
+function logoGerado(){
+  var ini=SIGLA.slice(0,3), fs=ini.length>2?64:ini.length>1?78:96;
+  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1B4570"/><stop offset="1" stop-color="#2E86C9"/></linearGradient></defs><circle cx="96" cy="96" r="96" fill="url(#g)"/><text x="96" y="96" font-family="Arial" font-weight="800" font-size="'+fs+'" fill="#fff" text-anchor="middle" dominant-baseline="central">'+ini.replace(/[<>&]/g,'')+'</text></svg>';
+  return 'data:image/svg+xml;utf8,'+encodeURIComponent(svg);
+}
+document.getElementById('logo').src=(CFG.LOGO&&String(CFG.LOGO).trim())||logoGerado();
+document.getElementById('nomeAssoc').textContent=NOME;
+document.title='Apoios — '+NOME;
+var card=document.getElementById('card');
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dataPt(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return m?m[3]+'/'+m[2]+'/'+m[1]:'—'}
+function parcHtml(l){return l.map(function(p){var x=[p.categoria,p.ate?'até '+dataPt(p.ate):''].filter(Boolean).join(', ');return '<li>'+(/^data:image\/(png|webp);base64,[A-Za-z0-9+\/=]+$/.test(p.logo||'')?'<img src="'+p.logo+'" alt="">':'')+'<div><b>'+esc(p.nome)+'</b>'+(p.vantagem?'<p>'+esc(p.vantagem)+'</p>':'')+(x?'<span>'+esc(x)+'</span>':'')+(/^https?:\/\/[^\s"<>]+$/i.test(p.link||'')?'<a class="lk" href="'+esc(p.link)+'" target="_blank" rel="noopener noreferrer">Visitar página</a>':'')+'</div></li>'}).join('')}
+function erro(msg){card.innerHTML='<p style="padding:22px;margin:0">'+esc(msg)+'</p>';document.getElementById('rod').hidden=true}
+if(!SUPA||!KEY||/COLE_AQUI/i.test(SUPA+KEY)){erro('A aplicação ainda não foi configurada (ficheiro config.js).');return}
+
+/* logótipo e nome escolhidos na aplicação (se existirem) */
+function idPublica(clube,aplicar){
+  var B=SUPA+'/storage/v1/object/public/sc-clubes/'+clube+'/';
+  fetch(B+'identidade.json',{cache:'no-cache'}).then(function(r){return r.ok?r.json():null}).then(function(d){if(d&&d.nome){NOME=d.nome;aplicar(d)}}).catch(function(){});
+  var i=new Image();i.onload=function(){document.getElementById('logo').src=i.src};i.src=B+'logo.png';
+}
+function porNome(d){if(/^#[0-9a-f]{6}$/i.test(d.cor||''))document.body.style.background=d.cor;NOME=d.nome;document.getElementById('nomeAssoc').textContent=d.nome;document.title='Apoios — '+d.nome}
+var k=new URLSearchParams(location.search).get('k')||'', nl=decodeURIComponent(location.search.slice(1).split('&')[0]).toLowerCase().replace(/=$/,'');
+var pede=function(f,b){return fetch(SUPA+'/rest/v1/rpc/'+f,{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify(b)}).then(function(r){if(!r.ok)throw 0;return r.json()})};
+if(!/^[0-9a-f-]{36}$/i.test(k)&&!/^[a-z0-9-]{2,30}$/.test(nl)){erro('Falta o endereço do clube. Peça o link certo ao seu clube.');return}
+(/^[0-9a-f-]{36}$/i.test(k)?Promise.resolve(k):pede('sc_clube_do_link',{p_slug:nl})).then(function(id){k=id;return id?pede('sc_apoios',{p_clube:id}):null})
+.then(function(d){
+  if(!d){erro('Esta página não está disponível. Peça o link certo ao seu clube.');return}
+  porNome({nome:d.nome}); idPublica(k,porNome);
+  if(!d.parceiros.length){erro('Ainda não há apoios para mostrar.');return}
+  card.innerHTML='<ul>'+parcHtml(d.parceiros)+'</ul>'; card.querySelector('li').style.borderTop='0';
+}).catch(function(){erro('Não foi possível carregar os apoios. Tente novamente.')});
+})();
+</script>
+</body>
+</html>
