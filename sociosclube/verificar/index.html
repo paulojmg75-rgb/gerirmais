@@ -10,7 +10,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 body{font-family:-apple-system,'Segoe UI',Roboto,Arial,sans-serif;background:linear-gradient(160deg,#12314F,#1B4570 55%,#2E6199);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:26px 16px 40px;color:#1a2733}
-.logo{width:76px;height:76px;border-radius:50%;background:#fff;object-fit:cover;box-shadow:0 6px 24px rgba(0,0,0,.3);margin-bottom:10px}
+.logo{width:80px;height:80px;border-radius:16px;padding:6px;background:#fff;object-fit:contain;box-shadow:0 6px 24px rgba(0,0,0,.3);margin-bottom:10px}
 h1{color:#fff;font-size:19px;font-weight:800;text-align:center}
 .sub{color:rgba(255,255,255,.75);font-size:12.5px;margin:2px 0 20px;text-align:center}
 .card{background:#fff;border-radius:18px;padding:24px 22px;width:100%;max-width:420px;box-shadow:0 18px 50px rgba(0,0,0,.35);text-align:center}
@@ -27,6 +27,12 @@ tr:last-child td{border-bottom:0}
 .aniv b{display:block;font-size:17px;margin-bottom:4px}
 .img-top{width:100%;border-radius:12px;margin-bottom:14px;display:none}
 .err{background:#FEE2E2;color:#991B1B;border-radius:12px;padding:12px;font-size:14px;line-height:1.5}
+.pv{background:#fff;border-radius:18px;width:100%;max-width:420px;margin-top:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);overflow:hidden}
+.pv summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:0 22px;font-weight:700;font-size:16px;cursor:pointer;list-style:none}
+.pv summary::-webkit-details-marker{display:none}.pv summary:focus-visible{outline:3px solid #7FB0E6;outline-offset:-3px}
+.pv summary svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;transition:transform .2s}.pv[open] summary svg{transform:rotate(180deg)}
+.pv li{list-style:none;padding:14px 22px;border-top:1px solid #e3e8ed;text-align:left}
+.pv b{display:block;font-size:16px}.pv span{display:block;font-size:13px;color:#55636F;margin-top:2px}.pv p{font-size:15px;line-height:1.45;margin-top:4px;white-space:pre-line;overflow-wrap:anywhere}
 .rodape{margin-top:18px;color:rgba(255,255,255,.65);font-size:11px;text-align:center}
 .spin{width:34px;height:34px;border:4px solid #dbe6f2;border-top-color:#1B4570;border-radius:50%;margin:10px auto;animation:sp 1s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
@@ -39,6 +45,7 @@ tr:last-child td{border-bottom:0}
 <h1 id="nomeAssoc">Associação</h1>
 <div class="sub">Verificação do cartão de sócio</div>
 <div class="card" id="card"><div class="spin"></div><div style="font-size:13.5px;color:#64748b">A verificar o cartão…</div></div>
+<div id="parc" style="width:100%;display:flex;justify-content:center"></div>
 <div class="rodape">Esta página só mostra o nome, o tipo e o estado da quota. Contactos e moradas nunca aparecem aqui.</div>
 <script>
 (function(){
@@ -57,6 +64,15 @@ document.title='Cartão de sócio — '+NOME;
 var card=document.getElementById('card');
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function dataPt(s){var m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(s||''));return m?m[3]+'/'+m[2]+'/'+m[1]:'—'}
+function parcHtml(l){return l.map(function(p){var x=[p.categoria,p.ate?'até '+dataPt(p.ate):''].filter(Boolean).join(', ');return '<li><b>'+esc(p.nome)+'</b>'+(p.vantagem?'<p>'+esc(p.vantagem)+'</p>':'')+(x?'<span>'+esc(x)+'</span>':'')+'</li>'}).join('')}
+/* vantagens dos parceiros, fechadas por baixo do cartão */
+function parcerias(clube){
+  fetch(SUPA+'/rest/v1/rpc/sc_parcerias',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({p_clube:clube})})
+  .then(function(r){return r.ok?r.json():null}).then(function(d){
+    if(!d||d.no_qr===false||!d.parceiros||!d.parceiros.length)return;
+    document.getElementById('parc').innerHTML='<details class="pv"><summary><span style="all:unset">Vantagens para sócios ('+d.parceiros.length+')</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><ul>'+parcHtml(d.parceiros)+'</ul></details>';
+  }).catch(function(){});
+}
 function erro(msg){card.innerHTML='<div class="ico">❌</div><div class="tt">Cartão não verificado</div><div class="err" style="margin-top:12px">'+esc(msg)+'</div>'}
 function confetti(){
   var cores=['#F59E0B','#EF4444','#3B82F6','#10B981','#8B5CF6','#EC4899'];
@@ -108,6 +124,7 @@ fetch(SUPA+'/rest/v1/rpc/sc_verificar_cartao',{method:'POST',headers:{'Content-T
   }
   if(d.msg)htm+='<div class="aviso">📣 '+esc(d.msg)+'</div>';
   card.innerHTML=htm;
+  if(!ina)parcerias(d.clube_id);
 })
 .catch(function(e){erro(e.message||'Não foi possível verificar. Tente novamente.')});
 })();
