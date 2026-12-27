@@ -663,6 +663,8 @@ table.tbl{font-size:15px}
 .pag-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}.pag-e{position:sticky;top:0}@media (max-width:980px){.pag-g{grid-template-columns:minmax(0,1fr)}.pag-e{position:static}}
 .pag-b{padding:14px 0;border-top:1px solid var(--line)}.pag-t{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:space-between;align-items:center;margin-bottom:8px}
 .pag-x{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;font-size:14px;line-height:1.55;padding:14px;border-radius:10px;background:#EEF6F1}
+.olho-w{position:relative;display:block}.olho-w>input{padding-right:52px!important}.olho-w>input::-ms-reveal{display:none}
+.olho{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:46px;height:44px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--text-2);cursor:pointer}.olho svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.olho:focus-visible{outline:3px solid #7FB0E6;outline-offset:-3px}
 </style>
 </head>
 <body class="out">
@@ -1396,6 +1398,20 @@ A.logout=async function(msg){
 };
 function closeAllModals(){[].forEach.call(document.querySelectorAll('.ov'),function(o){o.remove()});$('#lock').hidden=true}
 
+/* olho: mostra ou esconde a palavra-passe. Ao enviar volta a esconder */
+(function(){
+  var O='<path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12Z"/><circle cx="12" cy="12" r="3"/>', X=O+'<path d="M4 4l16 16"/>';
+  function poe(i){
+    if(i.dataset.olho||!i.parentNode)return; i.dataset.olho='1';
+    var w=document.createElement('span'),b=document.createElement('button'); w.className='olho-w'; b.type='button'; b.className='olho';
+    var p=function(v){i.type=v?'text':'password';b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+(v?X:O)+'</svg>';var t=v?'Esconder palavra-passe':'Mostrar palavra-passe';b.title=t;b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(v))};
+    i.autocapitalize='none'; i.spellcheck=false; i.parentNode.insertBefore(w,i); w.appendChild(i); w.appendChild(b); p(false); i._esconde=function(){p(false)};
+    b.onmousedown=function(e){e.preventDefault()}; b.onclick=function(){var n=i.selectionEnd;p(i.type==='password');i.focus();try{i.setSelectionRange(n,n)}catch(e){}};
+  }
+  function ve(n){if(n.nodeType!==1)return;if(n.matches('input[type=password]'))poe(n);[].forEach.call(n.querySelectorAll('input[type=password]'),poe)}
+  new MutationObserver(function(l){l.forEach(function(m){[].forEach.call(m.addedNodes,ve)})}).observe(document.documentElement,{childList:true,subtree:true});
+  document.addEventListener('submit',function(e){[].forEach.call(e.target.querySelectorAll('input[data-olho]'),function(i){i._esconde()})},true);
+})();
 var CFG0={NOME:A.cfg.NOME,NOME_LONGO:A.cfg.NOME_LONGO,SIGLA:A.cfg.SIGLA,SITE:A.cfg.SITE};
 A.entrada='';
 function aspetoEntrada(){
@@ -1610,7 +1626,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='2.8.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='2.8.1|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 (function(){
   var cur=VER[0], shown=false;
   function num(v){return String(v).split('.').map(function(x){return parseInt(x,10)||0})}
@@ -4285,6 +4301,7 @@ var T=[
   ['Enviei um convite para o email errado.','Em Acessos, carregue em «Anular» ao lado do convite e crie outro.'],
   ['Uma pessoa saiu do clube. Como lhe retiro o acesso?','Definições → Acessos → Editar e tire o visto «Conta ativa». Não se apaga nada.'],
   ['Como mudo a minha palavra-passe?','Carregue no seu nome → Definições → A minha conta. Tem de ter pelo menos 8 caracteres, com letras e números.'],
+  ['Como vejo a palavra-passe que escrevi?','Carregue no olho, à direita do campo. Volte a carregar para a esconder.'],
   ['Esqueci-me da palavra-passe.','No ecrã de entrada, carregue em «Esqueci-me da palavra-passe». Chega um email com uma ligação. Veja também no spam. Um administrador também a pode enviar, em Acessos → «Enviar recuperação».'],
   ['O que faz «Bloquear»?','Tapa o ecrã até escrever a palavra-passe. Use-o quando se afastar do computador.'],
   ['O que faz «Sair»?','Termina a sessão neste aparelho. Os dados ficam guardados.'],
