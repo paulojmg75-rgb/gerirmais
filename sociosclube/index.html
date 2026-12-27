@@ -1582,7 +1582,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='2.2.1|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='2.2.2|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 (function(){
   var cur=VER[0], shown=false;
   function num(v){return String(v).split('.').map(function(x){return parseInt(x,10)||0})}
@@ -3664,10 +3664,10 @@ async function cfgDados(c){
     h('p',{class:'muted small',style:{marginBottom:'10px'},text:'Reconhece as colunas pelo cabeçalho (Nº, Nome, Tipo, NIF, Email, Telemóvel, Validade…). Só acrescenta sócios novos — nunca altera nem apaga os existentes.'}),
     h('button',{class:'btn line',text:'Escolher ficheiro…',onclick:function(){file.click()}}),file,msg));
   c.appendChild(h('div',{class:'card',style:{marginBottom:'14px'}},h('h3',{text:'Exportar'}),h('p',{class:'muted small',style:{marginBottom:'10px'},text:'O CSV contém dados pessoais (RGPD). Cada exportação fica registada.'}),A.local?null:h('button',{class:'btn line',style:{marginRight:'8px'},text:'Exportar para Excel',onclick:async function(){try{var b=await A.excelDe(await A.copiaTexto()),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Socios_'+A.today()+'.xlsx';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},5000);A.log('exportar','','Excel com todos os sócios')}catch(e){A.toast('Não foi possível criar o Excel. Verifique a internet.','bad')}}}),h('button',{class:'btn line',text:'Exportar todos os sócios (CSV)',onclick:function(){var f=S.f;S.f={q:'',estado:'',sit:'',tipo:''};exportCSV();S.f=f}})));
-  var log=h('div',{class:'card'},h('h3',{text:'Registo de atividade'}),h('p',{class:'muted small',style:{marginBottom:'10px'},text:'Quem alterou ou consultou dados de sócios nos últimos 30 dias. O que for mais antigo é apagado automaticamente.'}));
+  var log=h('div',{class:'card'},h('h3',{text:'Registo de atividade'}),h('p',{class:'muted small',style:{marginBottom:'10px'},text:'Quem alterou ou consultou dados de sócios no último ano, do mais recente para o mais antigo (até 1000 linhas). O que tiver mais de 1 ano é apagado automaticamente.'}));
   var box=h('div');log.appendChild(box);c.appendChild(log);A.loading(box);
   try{
-    var all=await A.api('/rest/v1/atividade?created_at=gt.'+new Date(Date.now()-30*864e5).toISOString()+'&order=created_at.desc&limit=2000');var rows=all.filter(function(r){return /^(editar|criar|eliminar|pagamento|exportar|importar|verificar|imprimir cartão|copiar link cartão|guardar cartão|estado:|mensagem:)/.test(String(r.tipo||''))}).slice(0,1000);box.innerHTML='';
+    var all=await A.api('/rest/v1/atividade?created_at=gt.'+new Date(Date.now()-365*864e5).toISOString()+'&order=created_at.desc&limit=2000');var rows=all.filter(function(r){return /^(editar|criar|eliminar|pagamento|exportar|importar|verificar|imprimir cartão|copiar link cartão|guardar cartão|estado:|mensagem:)/.test(String(r.tipo||''))}).slice(0,1000);box.innerHTML='';
     box.appendChild(A.table([{t:'Quando',v:function(r){var d=new Date(r.created_at);return d.toLocaleDateString('pt-PT')+' '+d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}},{t:'Utilizador',cls:'hm',v:function(r){return r.utilizador}},{t:'Ação',v:function(r){return r.tipo}},{t:'Sócio',v:function(r){return r.socio_nome||''}},{t:'Detalhes',cls:'hm',v:function(r){return r.detalhes||''}}],rows,{empty:'Sem registos.',limit:1000}));
   }catch(e){A.errBox(box,e)}
 }
@@ -3725,7 +3725,7 @@ var T=[
   ['Mudar o preço altera pagamentos antigos?','Não. Só muda o valor sugerido daí em diante e o que aparece na ficha de inscrição.'],
   ['O que querem dizer os estados?','Em dia: quota válida.\nA terminar: faltam 30 dias ou menos.\nVencido: passou a validade, ou nunca foi registado um pagamento.\nIsento: não paga quota.'],
   ['Como isento alguém de pagar?','Um só sócio: na ficha dele, em Editar, marque «Isento de quotas».\nUm tipo inteiro (ex.: Honorário): Configurações → Quotas e tipos → Isenção de quotas por tipo.\nA Direção: Configurações → Direção, opção de isenção automática.'],
-  ['A aplicação guarda todos os pagamentos de cada sócio?','Guarda na ficha só o último. O Registo de atividade mostra, durante 30 dias, quando foi registado cada pagamento e por quem, mas não o valor. A aplicação não emite recibos.']]],
+  ['A aplicação guarda todos os pagamentos de cada sócio?','Guarda na ficha só o último. O Registo de atividade mostra, durante 1 ano, quando foi registado cada pagamento e por quem, mas não o valor. A aplicação não emite recibos.']]],
  ['cartao','Cartões',[
   ['Como faço o cartão de um sócio?','Na ficha do sócio, carregue em Cartão. Ou abra Cartões no menu e escolha o sócio.'],
   ['O que faz cada botão do cartão?','Imprimir: abre o cartão pronto a imprimir, com marcas de corte.\nGuardar imagem: descarrega o cartão em PNG.\nPartilhar imagem: envia o cartão pelas aplicações do aparelho.\nCopiar link: copia o endereço que o QR abre.'],
@@ -3791,7 +3791,7 @@ var T=[
   ['Como recupero sócios apagados por engano?','Carregue em «Repor uma cópia» e escolha o ficheiro. Só acrescenta os números que faltam. Os sócios que já lá estão não mudam.'],
   ['Como importo os sócios de um Excel?','Carregue em «Escolher ficheiro». Aceita Excel e CSV. A primeira linha deve ter os títulos: Nº, Nome, Tipo, NIF, Email, Telemóvel, Validade. Antes de importar, a aplicação pede confirmação. Quem já existe não é alterado.'],
   ['A importação diz que não encontrou uma coluna.','Falta o título «Nome» ou «Nº» na primeira linha do ficheiro. Escreva-o e tente outra vez.'],
-  ['O que mostra o «Registo de atividade»?','Quem fez o quê e quando, nos últimos 30 dias: sócios criados, alterados ou eliminados, pagamentos, exportações, mensagens e cartões. O que for mais antigo é apagado automaticamente.'],
+  ['O que mostra o «Registo de atividade»?','Quem fez o quê e quando, no último ano: sócios criados, alterados ou eliminados, pagamentos, exportações, mensagens e cartões. Mostra até 1000 linhas. O que tiver mais de 1 ano é apagado automaticamente.'],
   ['O que devo ter em conta com o RGPD?','O clube é responsável pelos dados dos sócios. Dê acesso só a quem precisa. Guarde as cópias e os CSV em sítio seguro, porque se abrem sem palavra-passe.']]],
  ['acessos','Contas e acessos',[
   ['Como dou acesso a outra pessoa do clube?','Carregue no seu nome → Definições → Acessos. Escreva o email, escolha o nível e carregue em «Criar link». Envie-lhe o link. Só serve para esse email e dura 14 dias. Precisa de ter acesso total.'],
