@@ -25,6 +25,7 @@ tr:last-child td{border-bottom:0}
 .aviso{margin-top:14px;background:#F1F5F9;border:1px solid #DBE3EC;border-radius:12px;padding:10px 12px;font-size:13px;color:#334155;text-align:left;line-height:1.5}
 .aniv{margin-top:14px;background:linear-gradient(135deg,#FDF2F8,#FEF9C3);border:1px solid #FBCFE8;border-radius:14px;padding:14px;font-size:14px;line-height:1.55}
 .aniv b{display:block;font-size:17px;margin-bottom:4px}
+.pub{border:1px solid #C6CED6;border-radius:12px;padding:0 10px 10px;margin:-8px 0 16px;min-width:0}.pub legend{margin-left:auto;margin-right:14px;padding:0 7px;font-size:12px;font-weight:500;line-height:16px;color:#55636F}.pub .img-top{margin:0;border-radius:8px}
 .img-top{width:100%;border-radius:12px;margin-bottom:14px;display:none}
 .err{background:#FEE2E2;color:#991B1B;border-radius:12px;padding:12px;font-size:14px;line-height:1.5}
 .pv{background:#fff;border-radius:18px;width:100%;max-width:420px;margin-top:14px;box-shadow:0 18px 50px rgba(0,0,0,.25);overflow:hidden}
@@ -97,7 +98,7 @@ function idPublica(clube,aplicar){
   var i=new Image();i.onload=function(){document.getElementById('logo').src=i.src};i.src=B+'logo.png';
 }
 function porNome(d){if(/^#[0-9a-f]{6}$/i.test(d.cor||''))document.body.style.background=d.cor;NOME=d.nome;document.getElementById('nomeAssoc').textContent=d.nome;document.title='Cartão de sócio — '+d.nome}
-var q=new URLSearchParams(location.search), cod=(q.get('c')||'').trim();
+var q=new URLSearchParams(location.search), cod=(q.get('c')||(location.search.slice(1).split('&')[0].match(/^[0-9a-z]{6,20}=?$/i)||[''])[0].replace('=','')).trim();
 if(!cod){erro('Falta o código do cartão. Leia o código QR do cartão de sócio.');return}
 fetch(SUPA+'/rest/v1/rpc/sc_verificar_cartao',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},
   body:JSON.stringify({p_codigo:cod})})
@@ -114,7 +115,7 @@ fetch(SUPA+'/rest/v1/rpc/sc_verificar_cartao',{method:'POST',headers:{'Content-T
   var ico=ina?'🚫':ok?'✅':at?'🔔':'🔄';
   var tt=ina?'Sócio inativo':ok?'Tudo em ordem':at?'Renovação em breve':'Quota por renovar';
   var htm='';
-  if(d.imagem)htm+='<img class="img-top" style="display:block" src="'+esc(d.imagem)+'" alt="">';
+  if(d.imagem)htm+='<fieldset class="pub"><legend>Publicidade</legend><img class="img-top" style="display:block" src="'+esc(d.imagem)+'" alt="Publicidade"></fieldset>';
   htm+='<div class="ico">'+ico+'</div><div class="tt">'+esc(tt)+'</div><span class="chip '+cls+'">'+esc(ina?(d.estado==='FALECEU'?'Falecido/a':'Inativo'):sit)+'</span>';
   if(d.substituido)htm+='<div class="aviso">⚠️ Este cartão foi substituído por um novo. Durante uns dias ainda é aceite — peça o cartão atualizado à associação.</div>';
   htm+='<table>'+[['Nº de sócio',d.num],['Nome',d.nome],['Tipo',d.tipo||'—'],['Válido até',sit==='ISENTO'?'— (isento)':dataPt(d.validade)]].map(function(r){return '<tr><td>'+esc(r[0])+'</td><td><b>'+esc(r[1])+'</b></td></tr>'}).join('')+'</table>';
