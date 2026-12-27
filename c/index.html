@@ -72,6 +72,7 @@ function parcHtml(l){return l.map(function(p){var x=[p.categoria,p.ate?'até '+d
 /* páginas públicas do clube e patrocinador do topo */
 function ligacoes(clube){return Promise.race([fetch(SUPA+'/rest/v1/rpc/sc_qr_links',{method:'POST',headers:{'Content-Type':'application/json',apikey:KEY,Authorization:'Bearer '+KEY},body:JSON.stringify({p_clube:clube})}).then(function(r){return r.ok?r.json():null}).catch(function(){return null}),new Promise(function(k){setTimeout(k,5000)})])}
 function botoes(d,clube){
+  try{sessionStorage.setItem('sc_volta',location.pathname+'?'+location.search.slice(1).split('&')[0])}catch(e){}
   if(!d||!(d.parcerias||d.apoios))return; var q='/?'+(/^[a-z0-9-]+$/.test(d.slug||'')?d.slug:'k='+clube);
   document.getElementById('parc').innerHTML='<nav class="bq" aria-label="Páginas do clube">'+(d.parcerias?'<a href="/parcerias'+q+'">Parcerias</a>':'')+(d.apoios?'<a href="/apoios'+q+'">Apoios</a>':'')+'</nav>';
 }
