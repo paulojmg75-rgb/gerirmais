@@ -1011,7 +1011,7 @@ A.bloqueioModal=function(depois){
     }}]});
 };
 /* ---- cópia de segurança do modo local (um só ficheiro) ---- */
-var C_TAB=[['socios','order=id.asc'],['socios_tipos','order=id.asc'],['socios_precos','order=tipo.asc,periodo.asc'],['direcao_membros','order=id.asc'],['config_app','order=chave.asc'],['modalidades','order=slug.asc'],['parceiros','order=id.asc'],['definicoes','order=chave.asc'],['socios_parabens','order=ano.asc,num.asc']];
+var C_TAB=[['socios','order=id.asc'],['socios_tipos','order=id.asc'],['socios_precos','order=tipo.asc,periodo.asc'],['direcao_membros','order=id.asc'],['config_app','order=chave.asc'],['modalidades','order=slug.asc'],['parceiros','order=id.asc'],['definicoes','order=chave.asc'],['socios_parabens','order=ano.asc,num.asc'],['pagamentos','order=id.asc']];
 var C_FICH=['identidade.json','logo.png','app.jpg','login.jpg'];
 /* a mesma cópia, em Excel, para consultar: Sócios, Parcerias e Preços */
 A.excelDe=async function(txt){
@@ -1024,6 +1024,7 @@ A.excelDe=async function(txt){
   var w=X.utils.book_new();
   X.utils.book_append_sheet(w,folha([['Nº',7],['Nome',34],['Tipo',14],['Situação',12],['Validade quota',15],['Data pagamento',15],['Quota',9],['Telemóvel',14],['Email',28],['NIF',12],['Data nascimento',15],['Data inscrição',15],['Estado',11],['Sexo',6],['Morada',34],['C. postal',11],['Modalidades',24],['Obs.',34]],
     T('socios').slice().sort(function(a,b){return a.num-b.num}).map(function(s){return [N(s.num),Z(s.nome),Z(s.tipo),sit(s),D(s.validade_quota),D(s.data_pagamento),N(s.quota),Z(s.tel),Z(s.email),Z(s.nif),D(s.data_nascimento),D(s.data_inscricao),Z(s.estado),Z(s.sexo),Z(s.morada),Z(s.cp),(Array.isArray(s.modalidades)?s.modalidades:[]).map(function(m){return mod[m]||m}).concat(Array.isArray(s.atividades_extra)?s.atividades_extra:[]).join(', '),Z(s.obs)]})),'Sócios');
+  X.utils.book_append_sheet(w,folha([['Data',12],['Nº',7],['Nome',34],['Valor',10],['Período',11],['Válido até',12],['Forma',14],['Registado por',24]],T('pagamentos').slice().sort(function(a,b){return a.data<b.data?1:a.data>b.data?-1:b.id-a.id}).map(function(p){return [D(p.data),N(p.socio_num),Z(p.socio_nome),N(p.valor),({'1mes':'1 mês','3meses':'3 meses','6meses':'6 meses','9meses':'9 meses','1ano':'1 ano'})[p.periodo]||Z(p.periodo),D(p.validade),Z(p.metodo),Z(p.por)]})),'Pagamentos');
   X.utils.book_append_sheet(w,folha([['Parceiro',30],['Categoria',16],['Vantagem',50],['Acaba em',13],['Renovação automática',20],['Ativa',8]],T('parceiros').map(function(p){return [Z(p.nome),Z(p.categoria),Z(p.vantagem),D(p.data_fim),p.renova?'Sim':'Não',p.ativo===false?'Não':'Sim']})),'Parcerias');
   var per=[['1mes','1 mês'],['3meses','3 meses'],['6meses','6 meses'],['9meses','9 meses'],['1ano','1 ano']];
   X.utils.book_append_sheet(w,folha([['Tipo',18]].concat(per.map(function(x){return [x[1],10]})),T('socios_tipos').map(function(t){return [Z(t.nome)].concat(per.map(function(x){var q=T('socios_precos').filter(function(y){return y.tipo===t.nome&&y.periodo===x[0]})[0];return q?N(q.valor):''}))})),'Preços');
@@ -1173,6 +1174,7 @@ A.copiaReporNet=async function(txt){
   }
   var novos=j.dados['t:socios'].filter(function(x){return !ha[x.num]}).map(cLinha.bind(null,C_SOC)),ig=j.dados['t:socios'].length-novos.length;
   for(var i=0;i<novos.length;i+=200)await A.api('/rest/v1/socios',{method:'POST',body:novos.slice(i,i+200),prefer:'return=minimal'});
+  var pg=j.dados['t:pagamentos']||[]; for(i=0;i<pg.length;i+=500)await A.rpc('repor_pagamentos',{p_linhas:pg.slice(i,i+500)});
   var fi=0; if(vazia)for(i=0;i<C_FICH.length;i++){var v=j.dados['fich:'+C_FICH[i]],p=v&&/^data:([^;,]*);base64,(.*)$/.exec(v.blob||''); if(!p)continue; var b=atob(p[2]),a=new Uint8Array(b.length);for(var q=0;q<b.length;q++)a[q]=b.charCodeAt(q); try{await idEnviar(C_FICH[i],new Blob([a],{type:p[1]}))}catch(e){fi++}}
   A.log('importar','','Cópia reposta: '+novos.length+' sócios acrescentados, '+ig+' já existiam');
   return {novos:novos.length,ig:ig,fi:fi};
@@ -1315,9 +1317,11 @@ A.freshToken=async function(){
 A.register=function(m){A.modules.push(m)};
 A.papel=function(){return A.perfil&&A.perfil.papel};
 A.isFull=function(){return ROLES_FULL.indexOf(A.papel())>=0};
-A.soLeitura=function(){return !!(A.perfil&&A.perfil.so_leitura)};
+A.soLeitura=function(){return !!(A.perfil&&A.perfil.so_leitura)||!!(A.plano&&A.plano.expirado)};
+/* o que o plano do clube inclui: qr, publicidade, inscricao, financeira */
+A.tem=function(k){var p=A.plano;return !p||p[k]!==false};
 A.nivel=function(){var p=A.perfil||{};return p.acesso||'normal'};
-var NIVEL_TXT={total:'Acesso total',completo:'Completo',limitado:'Limitado',normal:''};
+var NIVEL_TXT={total:'Administrador',completo:'Pode editar',limitado:'Limitado',normal:''};
 A.allowed=function(m){
   var ok=!m.roles||m.roles.indexOf(A.papel())>=0||(!m.roles.length); if(!ok)return false;
   var p=A.perfil; if(p&&p.acesso==='limitado')return !!(p.apps&&p.apps.indexOf(m.id)>=0);   /* conta limitada: só as aplicações autorizadas */
@@ -1340,7 +1344,7 @@ async function loadPerfil(){
   try{k=await A.rpc('entrar',{p_codigo:lg('soc_codigo'),p_convite:lg('soc_convite')})}
   catch(e){if(e.status>=400&&e.status<500&&/convite|código/i.test(e.message)){ld('soc_codigo');ld('soc_convite')} e.clube=true;throw e}
   ld('soc_codigo');ld('soc_convite');
-  A.clube=k.clube_id; ls('soc_clube',A.clube); A.validade=k.validade;
+  A.clube=k.clube_id; ls('soc_clube',A.clube); A.validade=k.validade; A.plano=null; try{A.plano=await A.rpc('plano',{})}catch(e){}
   A.cfg.NOME=A.cfg.NOME_LONGO=k.nome; A.cfg.SITE='';
   A.cfg.SIGLA=(k.nome.normalize('NFD').replace(/[^A-Za-z ]/g,'').split(/\s+/).filter(function(x){return x.length>2}).map(function(x){return x[0]}).join('').slice(0,4)||k.nome.slice(0,2)).toUpperCase();
   FUNDOS.app.p=FUNDOS.login.p=null; await A.idLer(); A.fundoCustom('login');
@@ -1445,7 +1449,7 @@ A.criarConta=function(){
     '<div style="margin-top:14px"><button class="btn block" id="cgo" type="submit">Criar conta</button></div>'+
     '<div style="margin-top:10px;text-align:center"><button type="button" id="cja" style="background:none;border:0;color:var(--link,#1f5e99);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:4px">Já tenho conta: entrar</button></div>';
   g.querySelector('h2').textContent=conv?'Aceitar o convite':'Ativar o clube';
-  g.querySelector('.muted').textContent=conv?'Use o email para onde o convite foi feito.':'Esta conta fica com acesso total ao clube. Depois pode convidar outras pessoas.';
+  g.querySelector('.muted').textContent=conv?'Use o email para onde o convite foi feito.':'Esta conta fica como administrador do clube. Depois pode convidar outras pessoas.';
   f.hidden=true; f.parentNode.insertBefore(g,f); if(!conv)$('#cc').value=cod;
   $('#cja').onclick=function(){if(!conv)ls('soc_codigo',$('#cc').value.trim());g.remove();f.hidden=false;$('#lm').focus()};
   g.onsubmit=async function(e){
@@ -1582,7 +1586,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='2.4.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='2.5.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 (function(){
   var cur=VER[0], shown=false;
   function num(v){return String(v).split('.').map(function(x){return parseInt(x,10)||0})}
@@ -1619,7 +1623,7 @@ function buildNav(){
   var o=ordenados();
   if(o.pri.length){ n.appendChild(A.h('span',{class:'sep'})); o.pri.forEach(function(m){n.appendChild(mk(m.id,m.icon,m.title,'c-'+m.color))}); }
   if(o.rest.length){ n.appendChild(A.h('span',{class:'sep'})); o.rest.forEach(function(m){if(m.semMenu)return;n.appendChild(mk(m.id,m.icon,m.title,'c-'+m.color))}); } }
-  var papel=NIVEL_TXT[A.nivel()]||({direcao:'Direção',admin:'Administração',responsavel:'Responsável',outro:'Utilizador'}[A.papel()]||A.papel()); if(A.soLeitura())papel+=' · só leitura';
+  var papel=NIVEL_TXT[A.nivel()]||({direcao:'Direção',admin:'Administração',responsavel:'Responsável',outro:'Utilizador'}[A.papel()]||A.papel()); if(A.perfil&&A.perfil.so_leitura)papel='Só ver';
   $('#whoName').textContent=A.user.nome||A.user.email; $('#whoRole').textContent=papel+' · '+A.user.email;
   $('#whoName').title=papel+' · '+A.user.email;
   if(A.montaNav)A.montaNav(); var vb=$('#verTag'); if(vb){vb.textContent=A.versao; vb.title=A.versaoFull}
@@ -1744,7 +1748,7 @@ async function start(){
   document.body.classList.remove('out'); document.body.classList.add('in');
   applyUi(); A.fundoCustom('app').then(function(){applyUi()}); buildNav(); if(A.dockFit)A.dockFit(); startIdle(); if(A.drive)A.drive.start(); 
   if(!location.hash)location.hash='#/socios/inicio';
-  if(A.validade&&A.isFull()){var dv=Math.round((new Date(A.validade+'T00:00:00')-new Date(A.today()+'T00:00:00'))/864e5); if(dv<=30)A.toast(dv<0?'A anuidade da aplicação terminou. Fale com quem lha vendeu.':'A anuidade da aplicação termina em '+dv+' dia(s).',dv<0?'bad':'')}
+  if(A.validade&&A.isFull()){var dv=Math.round((new Date(A.validade+'T00:00:00')-new Date(A.today()+'T00:00:00'))/864e5); if(dv<=30&&!(A.plano&&A.plano.plano==='gratis'))A.toast(dv<0?'A anuidade da aplicação terminou. Fale com quem lha vendeu.':'A anuidade da aplicação termina em '+dv+' dia(s).',dv<0?'bad':'')}
   route(); A.pasta.inicio().catch(function(){});
 }
 
@@ -1964,7 +1968,9 @@ A.boot=async function(){
    Nunca guarda nem mostra palavras-passe de terceiros. */
 (function(){
 var A=window.ARCA, h=A.h, SUPA=A.cfg.SUPA, KEY=A.cfg.KEY;
-var NIVEIS={total:'Acesso total',completo:'Completo',normal:'Completo'};
+var NIVEIS={total:'Administrador',completo:'Pode editar',normal:'Pode editar'}, FIN={nao:'Não vê',ver:'Só ver',editar:'Ver e editar'};
+function nivDe(c){return c.acesso==='total'?'total':c.so_leitura?'leitura':'completo'}
+function selDe(l,v,id){var e=h('select',{class:'select',id:id||null});l.forEach(function(o){e.appendChild(h('option',{value:o[0],text:o[1]}))});e.value=v;return e}
 
 /* ---------- separador "Bloqueio" (modo local) ---------- */
 function paneBloqueio(el){
@@ -1980,7 +1986,8 @@ function paneConta(el){
   var p=A.perfil||{}, nivel=A.nivel();
   el.appendChild(h('div',{class:'set-info'},
     h('div',null,h('b',{text:'Conta: '}),A.user.email),
-    h('div',null,h('b',{text:'Nível de acesso: '}),NIVEIS[nivel]||nivel,A.soLeitura()?' · só leitura':'')));
+    h('div',null,h('b',{text:'Nível de acesso: '}),p.so_leitura?'Só ver':NIVEIS[nivel]||nivel),
+    A.plano&&A.plano.plano?h('div',null,h('b',{text:'Plano do clube: '}),({gratis:'Grátis',clube:'Clube',ilimitado:'Ilimitado'}[A.plano.plano])+(A.plano.limite?', até '+A.plano.limite+' sócios ativos':', sem limite de sócios')+(A.validade?', válido até '+A.date(A.validade):'')):null));
   el.appendChild(h('div',{class:'apr-sec',text:'Alterar palavra-passe'}));
   el.appendChild(h('div',{class:'muted small',text:'É a mesma palavra-passe para todas as áreas da aplicação. Mínimo 8 caracteres, com letras e números.'}));
   var cur=h('input',{class:'input',type:'password',autocomplete:'current-password'}), n1=h('input',{class:'input',type:'password',autocomplete:'new-password'}), n2=h('input',{class:'input',type:'password',autocomplete:'new-password'});
@@ -2013,7 +2020,7 @@ function paneConta(el){
 function paneAcessos(el){
   var box=h('div'); el.appendChild(box); A.loading(box,'A carregar contas…');
   function load(){
-    A.api('/rest/v1/perfis?select=id,nome,email,papel,ativo,acesso,so_leitura&order=email.asc').then(draw,function(e){
+    A.api('/rest/v1/perfis?select=id,nome,email,papel,ativo,acesso,so_leitura,financeira&order=email.asc').then(draw,function(e){
       box.innerHTML=''; box.appendChild(h('div',{class:'err',text:e.message}));
       box.appendChild(h('button',{class:'btn sec',type:'button',text:'Tentar de novo',onclick:function(){A.loading(box);load()}}));
     });
@@ -2021,15 +2028,15 @@ function paneAcessos(el){
   function draw(contas){
     contas=contas||[];
     box.innerHTML='';
-    var totais=contas.filter(function(c){return c.acesso==='total'&&c.ativo}).length;
-    box.appendChild(h('div',{class:'muted small',html:'<b>Acesso total</b>: vê e edita tudo e gere os acessos. <b>Completo</b>: vê e edita tudo, exceto os acessos. <b>Só leitura</b>: consulta sem alterar.'}));
-    var cm=h('input',{class:'input',type:'email',id:'convEmail',placeholder:'email@exemplo.pt',autocomplete:'off'}),cn=h('select',{class:'select',id:'convNivel'}),cl=h('div',{id:'convLinks'});
-    [['completo','Completo'],['leitura','Só leitura'],['total','Acesso total']].forEach(function(o){cn.appendChild(h('option',{value:o[0],text:o[1]}))});
+    var temFin=!!(A.plano&&A.plano.financeira), totais=contas.filter(function(c){return c.acesso==='total'&&c.ativo}).length;
+    box.appendChild(h('div',{class:'muted small',html:'<b>Administrador</b>: vê e edita tudo e decide quem entra e o que cada pessoa pode fazer. São no máximo 2, por exemplo o presidente e mais uma pessoa. <b>Pode editar</b>: vê e edita os sócios. <b>Só ver</b>: consulta sem alterar.'+(temFin?' A <b>Gestão Financeira</b> escolhe-se à parte, pessoa a pessoa. Os administradores têm sempre acesso.':'')}));
+    var cm=h('input',{class:'input',type:'email',id:'convEmail',placeholder:'email@exemplo.pt',autocomplete:'off'}),cn=selDe([['completo','Pode editar'],['leitura','Só ver']].concat(totais<2?[['total','Administrador']]:[]),'completo','convNivel'),cf=selDe([['nao','Financeira: não vê'],['ver','Financeira: só ver'],['editar','Financeira: ver e editar']],'nao','convFin'),cl=h('div',{id:'convLinks'});
+    var cfx=h('div',{style:{flex:'0 1 210px'}},cf); cfx.hidden=!temFin; cn.onchange=function(){cfx.hidden=!temFin||cn.value==='total'};
     box.appendChild(h('div',{class:'info',style:{margin:'10px 0',display:'block'}},h('b',{text:'Dar acesso a outra pessoa'}),
       h('div',{class:'muted small',style:{margin:'4px 0 8px'},text:'Escreva o email e crie o link. Envie-lho por email ou WhatsApp: a pessoa escolhe a palavra-passe e entra. O link só serve para esse email e dura 14 dias.'}),
-      h('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap'}},h('div',{style:{flex:'1 1 200px'}},cm),h('div',{style:{flex:'0 1 150px'}},cn),h('button',{class:'btn sm',type:'button',text:'Criar link',onclick:async function(e){
+      h('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap'}},h('div',{style:{flex:'1 1 200px'}},cm),h('div',{style:{flex:'0 1 160px'}},cn),cfx,h('button',{class:'btn sm',type:'button',text:'Criar link',onclick:async function(e){
         var bt=e.currentTarget;bt.disabled=true;
-        try{await A.rpc('convidar',{p_email:cm.value,p_acesso:cn.value==='total'?'total':'completo',p_so_leitura:cn.value==='leitura'});A.log('acessos',null,'Convite para '+cm.value.trim());cm.value='';await convites()}catch(x){A.toast(x.message,'bad')}
+        try{await A.rpc('convidar',{p_email:cm.value,p_acesso:cn.value==='total'?'total':'completo',p_so_leitura:cn.value==='leitura',p_financeira:temFin&&cn.value!=='total'?cf.value:'nao'});A.log('acessos',null,'Convite para '+cm.value.trim());cm.value='';await convites()}catch(x){A.toast(x.message,'bad')}
         bt.disabled=false}})),cl));
     async function convites(){
       var l=await A.api('/rest/v1/convites?usado_em=is.null&order=criado_em.desc').catch(function(){return []}); cl.innerHTML='';
@@ -2042,12 +2049,12 @@ function paneAcessos(el){
     }
     convites();
     box.appendChild(h('div',{class:'set-bar'},
-      h('span',{class:'chip '+(totais?'ok':'bad'),text:'Contas com acesso total: '+totais}),
+      h('span',{class:'chip '+(totais?'ok':'bad'),text:'Administradores: '+totais+' de 2'}),
       h('button',{class:'btn sm line',type:'button',text:'Atualizar',onclick:function(){A.loading(box);load()}})));
     var cols=[
       {t:'Conta',v:function(c){return h('div',null,h('b',{text:c.nome||c.email}),h('div',{class:'muted small',text:c.email}))}},
-      {t:'Nível',v:function(c){var n=c.acesso==='total'?'total':'completo';return A.chip(NIVEIS[n],n==='total'?'ok':'mute')}},
-      {t:'Só leitura',v:function(c){return c.so_leitura?'Sim':'—'}},
+      {t:'Nível',v:function(c){var n=nivDe(c);return A.chip(n==='leitura'?'Só ver':NIVEIS[n],n==='total'?'ok':'mute')}},
+      temFin?{t:'Gestão Financeira',v:function(c){return c.acesso==='total'?FIN.editar:FIN[c.financeira]||FIN.nao}}:null,
       {t:'Estado',v:function(c){return c.ativo?A.chip('Ativa','ok'):A.chip('Desativada','bad')}},
       {t:'',v:function(c){
         var w=h('div',{style:{display:'flex',gap:'6px',flexWrap:'wrap'}});
@@ -2059,24 +2066,21 @@ function paneAcessos(el){
         }}));
         return w;
       }}];
-    box.appendChild(A.table(cols,contas,{empty:'Ainda não há contas.'}));
+    cols=cols.filter(Boolean); box.appendChild(A.table(cols,contas,{empty:'Ainda não há contas.'}));
     box.appendChild(h('div',{class:'muted small',style:{marginTop:'10px'},text:'O email de recuperação pode ir para o spam. Há um limite de envios por hora.'}));
   }
   function edit(c){
     var nm=h('input',{class:'input',type:'text',value:c.nome||'',maxlength:80,placeholder:'Nome (aparece no registo de atividade)'});
-    var sel=h('select',{class:'select'});
-    [['completo','Completo (vê e edita os sócios)'],['total','Acesso total (também gere os acessos)']].forEach(function(o){sel.appendChild(h('option',{value:o[0],text:o[1]}))});
-    sel.value=c.acesso==='total'?'total':'completo';
-    var ro=h('input',{type:'checkbox'}); ro.checked=!!c.so_leitura;
+    var temFin=!!(A.plano&&A.plano.financeira), sel=selDe([['completo','Pode editar os sócios'],['leitura','Só ver os sócios'],['total','Administrador (também gere os acessos)']],nivDe(c)), sf=selDe([['nao',FIN.nao],['ver',FIN.ver],['editar',FIN.editar]],c.financeira||'nao');
+    var ff=A.field('Gestão Financeira',sf), vf=function(){ff.hidden=!temFin||sel.value==='total'}; sel.onchange=vf; vf();
     var at=h('input',{type:'checkbox'}); at.checked=!!c.ativo;
     var euProprio=A.user&&A.user.id===c.id;
     A.modal({title:'Editar acesso — '+c.email,body:h('div',null,
-      A.field('Nome',nm),A.field('Nível de acesso',sel),
-      h('label',{class:'chk'},ro,h('span',{text:'Só leitura: pode consultar mas não pode criar, alterar nem apagar nada.'})),
+      A.field('Nome',nm),A.field('Nível de acesso',sel),ff,
       h('label',{class:'chk'},at,h('span',{text:'Conta ativa (desmarcar bloqueia o acesso, sem apagar nada).'})),
-      euProprio?h('div',{class:'muted small',style:{marginTop:'8px'},text:'Atenção: esta é a sua própria conta. A base de dados não deixa desativar nem despromover a última conta de acesso total.'}):null),
+      euProprio?h('div',{class:'muted small',style:{marginTop:'8px'},text:'Atenção: esta é a sua própria conta. A base de dados não deixa desativar nem despromover o último administrador.'}):null),
       actions:[{text:'Cancelar',cls:'sec',value:false},{text:'Guardar',close:false,onClick:async function(api){
-        await A.update('perfis','id=eq.'+encodeURIComponent(c.id),{nome:nm.value.trim()||null,acesso:sel.value,so_leitura:ro.checked,ativo:at.checked,papel:'direcao'});
+        await A.update('perfis','id=eq.'+encodeURIComponent(c.id),{nome:nm.value.trim()||null,acesso:sel.value==='total'?'total':'completo',so_leitura:sel.value==='leitura',financeira:sel.value==='total'?'nao':sf.value,ativo:at.checked,papel:'direcao'});
         A.log('acessos',null,'Acesso de '+c.email+' atualizado');
         A.toast('Acesso guardado.','ok'); api.close(); A.loading(box,'A atualizar…'); load(); return false;
       }}]});
@@ -2196,9 +2200,10 @@ function paneCartao(pane){
     box.appendChild(h('div',{class:'apr-sec',text:'Aviso para todos (opcional)'}));
     box.appendChild(h('div',{class:'muted small',text:'Aparece a quem ler o cartão, em qualquer dia. Deixe vazio para não mostrar nada.'}));
     box.appendChild(geral);
-    box.appendChild(h('div',{class:'apr-sec',text:'Imagem no topo (opcional)'}));
-    box.appendChild(h('div',{class:'muted small',text:'Por exemplo um cartaz de aniversário ou um patrocínio. Aparece por cima do nome do sócio, com a palavra «Publicidade». As margens brancas são retiradas sozinhas.'}));
-    box.appendChild(prev);
+    var pb=h('div'); pb.hidden=!A.tem('publicidade'); box.appendChild(pb);
+    pb.appendChild(h('div',{class:'apr-sec',text:'Imagem no topo (opcional)'}));
+    pb.appendChild(h('div',{class:'muted small',text:'Por exemplo um cartaz de aniversário ou um patrocínio. Aparece por cima do nome do sócio, com a palavra «Publicidade». As margens brancas são retiradas sozinhas.'}));
+    pb.appendChild(prev);
 
     if(!podeEditar){
       [ativo,tit,msg,geral].forEach(function(e){e.disabled=true});
@@ -2231,7 +2236,7 @@ function paneCartao(pane){
       orig=f; envia(tr.checked);
     };
     tr.onchange=function(){if(cfg.imagem)envia(tr.checked);else cfg.imagem_transp=tr.checked};
-    box.appendChild(h('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap',marginTop:'8px',alignItems:'center'}},bimg,brem,h('label',{class:'chk',style:{marginTop:0}},tr,h('span',{text:'Fundo transparente'})),fi));
+    pb.appendChild(h('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap',marginTop:'8px',alignItems:'center'}},bimg,brem,h('label',{class:'chk',style:{marginTop:0}},tr,h('span',{text:'Fundo transparente'})),fi));
 
     var bg=h('button',{class:'btn',type:'button',text:'Guardar',onclick:function(){
       cfg.aniv_ativo=ativo.checked; cfg.aniv_titulo=tit.value.trim(); cfg.aniv_msg=msg.value.trim(); cfg.msg=geral.value.trim();
@@ -2544,9 +2549,9 @@ A.montaNav=function(){
   });
   var pri=t.firstChild;
   TABS.filter(function(x){return !NO_TEL[x[0]]}).forEach(function(x){t.insertBefore(h('button',{class:'btn so-tel',type:'button',onclick:function(){A.go('socios/'+x[0])}},ico(x[0]),x[1]),pri)});
-  t.insertBefore(h('button',{class:'btn so-tel',type:'button',onclick:function(){paginasPublicas('inscricao')}},ico('ficha'),'Ficha de inscrição'),pri);
+  if(A.tem('inscricao'))t.insertBefore(h('button',{class:'btn so-tel',type:'button',onclick:function(){paginasPublicas('inscricao')}},ico('ficha'),'Ficha de inscrição'),pri);
   t.insertBefore(h('button',{class:'btn so-tel',type:'button',onclick:function(){A.ajuda()}},ico('ajuda'),'Ajuda'),pri);
-  var niv={total:'Acesso total',completo:'Acesso completo'}[A.nivel()]||''; if(A.soLeitura())niv='Só leitura';
+  var niv={total:'Administrador',completo:'Pode editar'}[A.nivel()]||''; if(A.perfil&&A.perfil.so_leitura)niv='Só ver';
   document.getElementById('ctNome').textContent=A.user.nome||A.user.email; document.getElementById('ctNivel').textContent=niv;
   document.getElementById('ctVer').textContent=A.versaoFull;
 };
@@ -2568,7 +2573,7 @@ function render(){
     sub=new Date().toLocaleDateString('pt-PT',{weekday:'long',day:'numeric',month:'long'}); sub=sub.charAt(0).toUpperCase()+sub.slice(1);
   }
   if(tab==='lista')bts.push(h('button',{class:'btn line so-largo',type:'button',text:'Exportar',title:'Guardar a lista num ficheiro CSV (abre no Excel)',onclick:exportCSV}),
-    h('button',{class:'btn line so-largo',type:'button',text:'Ficha de inscrição',title:'Link e QR para as pessoas se inscreverem',onclick:function(){paginasPublicas('inscricao')}}));
+    !A.tem('inscricao')?null:h('button',{class:'btn line so-largo',type:'button',text:'Ficha de inscrição',title:'Link e QR para as pessoas se inscreverem',onclick:function(){paginasPublicas('inscricao')}}));
   if((tab==='lista'||tab==='inicio')&&podeMexer())bts.push(h('button',{class:'btn',type:'button',onclick:function(){editSocio(null)},text:'Novo sócio'}));
   el.appendChild(h('div',{class:'page-h'},h('div',{class:'tt'},h('img',{class:'logo-tel',src:A.logo,alt:''}),h('div',null,h('h1',{text:tit}),sub?h('p',{text:sub}):null)),h('div',{class:'toolbar'},bts)));
   var body=h('div',{id:'soc-body'}); el.appendChild(body);
@@ -2612,9 +2617,15 @@ function semFiltros(){return {q:'',estado:'',sit:'',tipo:'',extra:'',mod:'',ord:
 function irLista(f,id){S.f=Object.assign(semFiltros(),f||{});S.fx=false;if(id!=null){S.sel=id;S.aberta=true}else S.aberta=false;A.go('socios/lista')}
 
 /* ---------- INÍCIO ---------- */
+/* aviso do ano grátis: 30 dias antes e depois de acabar */
+function avisoPlano(){
+  if(!A.plano||A.plano.plano!=='gratis'||!A.validade)return null; var d=Math.round((new Date(A.validade+'T00:00:00')-new Date(A.today()+'T00:00:00'))/864e5); if(d>30)return null;
+  return h('div',{class:'card',id:'avPlano',role:'status',style:{marginBottom:'14px',background:d<0?'#FBEAEA':'#FFF6E0'}},h('b',{text:d<0?'O ano grátis terminou a '+A.date(A.validade)+'.':d===0?'O ano grátis termina hoje.':'O ano grátis termina '+(d===1?'amanhã':'em '+d+' dias')+', a '+A.date(A.validade)+'.'}),
+    h('p',{style:{marginTop:'4px'},text:(d<0?'Pode consultar tudo, mas não alterar. Os dados estão guardados.':'Depois pode consultar tudo, mas não alterar. Nada é apagado.')+' Para continuar, fale com quem vos deu a aplicação.'}));
+}
 function viewInicio(body){
   draw=function(){}; draw.full=function(){viewInicio(body)};
-  body.innerHTML='';
+  body.innerHTML=''; var av=avisoPlano(); if(av)body.appendChild(av);
   var all=S.socios, at=all.filter(function(s){return s.estado==='ATIVO'}), ano=new Date().getFullYear(), pode=podeMexer();
   if(!all.length){
     body.appendChild(h('div',{class:'card s3-vazio'},h('b',{text:'Ainda não há sócios.'}),h('p',{style:{marginBottom:'16px'},text:'Crie o primeiro ou importe a lista que já tem em Excel. O logótipo e a cor do clube mudam-se no menu da sua conta, em Aspeto.'}),
@@ -2672,12 +2683,17 @@ function viewInicio(body){
   var c1=h('section',{class:'card'},h('h2',{text:tot===1?'1 sócio ativo':tot+' sócios ativos'}),tot?h('div',{class:'in-b','aria-hidden':'true'},P.filter(function(p){return p[1]}).map(function(p){return h('i',{style:{flex:String(p[1]),background:p[2]}})})):null,
     P.map(function(p){return h('button',{class:'in-k',type:'button',onclick:function(){irLista({estado:'ATIVO',sit:p[3]})}},h('i',{style:{background:p[2]}}),h('span',{text:p[0]}),h('b',{text:String(p[1])}))}));
   var mes=[0,0,0,0,0,0,0,0,0,0,0,0], M=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
-  all.forEach(function(s){var d=/^(\d{4})-(\d{2})/.exec(s.data_pagamento||'');if(d&&+d[1]===ano)mes[+d[2]-1]+=Number(s.quota)||0});
-  var soma=mes.reduce(function(a,b){return a+b},0), mx=Math.max.apply(null,mes)||1;
-  var c2=h('section',{class:'card'},h('h2',{text:'Quotas pagas em '+ano}),h('div',{class:'in-v',text:A.eur(soma)}),
-    soma?h('div',{class:'in-c'},mes.map(function(v,i){return h('i',{title:M[i]+': '+A.eur(v),style:{height:Math.round(92*v/mx)+'px'}})})):null,
-    soma?h('div',{class:'in-x','aria-hidden':'true'},M.map(function(x){return h('span',{text:x[0].toUpperCase()})})):null,
-    h('p',{class:'small muted',style:{marginTop:'10px'},text:'Conta o último pagamento registado de cada sócio.'}));
+  var c2=h('section',{class:'card'});
+  var pintaQ=function(l){
+    mes=mes.map(function(){return 0}); l.forEach(function(p){var d=/^(\d{4})-(\d{2})/.exec(p.data||'');if(d&&+d[1]===ano)mes[+d[2]-1]+=Number(p.valor)||0});
+    var soma=mes.reduce(function(a,b){return a+b},0), mx=Math.max.apply(null,mes)||1; c2.innerHTML='';
+    [h('h2',{text:'Quotas pagas em '+ano}),h('div',{class:'in-v',text:A.eur(soma)}),
+      soma?h('div',{class:'in-c'},mes.map(function(v,i){return h('i',{title:M[i]+': '+A.eur(v),style:{height:Math.round(92*v/mx)+'px'}})})):null,
+      soma?h('div',{class:'in-x','aria-hidden':'true'},M.map(function(x){return h('span',{text:x[0].toUpperCase()})})):null,
+      h('p',{class:'small muted',style:{marginTop:'10px'},text:A.local?'Conta o último pagamento registado de cada sócio.':'Soma todos os pagamentos registados este ano.'})].forEach(function(x){if(x)c2.appendChild(x)});
+  };
+  var ult=function(){pintaQ(all.map(function(s){return {data:s.data_pagamento,valor:s.quota}}))};
+  if(A.local)ult(); else{c2.appendChild(h('h2',{text:'Quotas pagas em '+ano}));A.getAll('pagamentos','data=gte.'+ano+'-01-01&select=id,data,valor&order=id.asc').then(pintaQ,ult)}
   body.appendChild(h('div',{class:'in-g'},esq,h('div',{class:'in-d'},c1,c2)));
 }
 
@@ -2754,7 +2770,7 @@ function viewLista(body){
     if(s.tel){var t=telEl(s.tel,s);li('Telemóvel',t)}
     if(s.email){var m=mailEl(s);m.className='';m.textContent=s.email;li('Email',m)}
     li('Modalidades',modDe(s).map(function(x){return modShort(x.nome)}).concat(extraDe(s)).join(', '));
-    li('Nascimento',A.date(s.data_nascimento)); li('NIF',s.nif); li('Último pagamento',s.data_pagamento?A.date(s.data_pagamento)+(s.quota!=null&&s.quota!==''?', '+A.eur(s.quota):''):''); li('Sócio desde',A.date(s.data_inscricao));
+    li('Nascimento',A.date(s.data_nascimento)); li('NIF',s.nif); li('Último pagamento',s.data_pagamento?A.date(s.data_pagamento)+(s.quota!=null&&s.quota!==''?', '+A.eur(s.quota):''):''); if(!A.local&&s.data_pagamento)li('Pagamentos',h('button',{class:'lig',type:'button',style:{padding:0,border:0,background:'none',minHeight:'0'},text:'Ver todos',onclick:function(){verPagamentos(s)}})); li('Sócio desde',A.date(s.data_inscricao));
     if(dl.children.length)fic.appendChild(dl);
     if(String(s.obs||'').trim())fic.appendChild(h('div',{class:'s3-obs',text:String(s.obs).trim()}));
     fic.appendChild(h('div',{class:'s3-bt'},
@@ -3023,23 +3039,45 @@ function pagamento(s){
   PERIODOS.forEach(function(p){var c=preco(s.tipo,p.k);gp.appendChild(h('button',{type:'button','data-k':p.k,onclick:function(){per.value=p.k;per.onchange();marca()}},h('span',{text:p.t}),c?h('small',{text:A.eur(c)}):null))});
   function marca(){[].forEach.call(gp.children,function(b){var on=b.dataset.k===per.value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})} marca();
   var val=h('input',{class:'input',type:'text',value:String(preco(s.tipo,per.value)||(s.quota!=null?s.quota:''))});
+  var mt=h('select',{class:'select'}); ['','Numerário','MB WAY','Transferência','Multibanco','Cartão','Outra'].forEach(function(x){mt.appendChild(h('option',{value:x,text:x||'Não indicar'}))});
   var prev=h('div',{class:'s2-prev'});
-  function upd(){var v=calcValidade(dp.value,per.value);prev.textContent=v?'A quota fica válida até '+A.date(v)+'.':'Indique a data do pagamento.'}
+  function upd(){var v=calcValidade(dp.value,per.value);prev.textContent=v&&!A.local&&s.data_pagamento&&dp.value<s.data_pagamento?'É mais antigo do que o último pagamento ('+A.date(s.data_pagamento)+'): fica no histórico e a validade não muda.':v?'A quota fica válida até '+A.date(v)+'.':'Indique a data do pagamento.'}
   per.onchange=function(){var p=preco(s.tipo,per.value);if(p)val.value=String(p);upd()};
   dp.onchange=upd; upd();
   A.modal({title:'Registar pagamento — '+s.nome,body:h('div',null,
     h('p',{class:'small muted',style:{marginBottom:'10px'},text:'Nº '+s.num+' · '+(s.tipo||'—')+' · '+sitTexto(s)}),
-    h('div',{class:'form-grid'},h('div',{class:'full'},h('div',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'8px'},text:'Período pago'}),gp),A.field('Data do pagamento',dp),A.field('Valor (€)',val),h('div',{class:'full'},prev)),
+    h('div',{class:'form-grid'},h('div',{class:'full'},h('div',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'8px'},text:'Período pago'}),gp),A.field('Data do pagamento',dp),A.field('Valor (€)',val),A.local?null:A.field('Forma de pagamento',mt),h('div',{class:'full'},prev)),
     h('p',{class:'small muted',style:{marginTop:'8px'},text:'Só regista o pagamento recebido. Para alterar outros dados, use a ficha do sócio.'})),
     actions:[{text:'Cancelar',cls:'sec'},{text:'Guardar pagamento',onClick:async function(){
       if(!dp.value){A.toast('Indique a data do pagamento.','bad');return false}
       var v=calcValidade(dp.value,per.value); if(!v){A.toast('Data inválida.','bad');return false}
       var qv=parseFloat(String(val.value).replace('€','').replace(',','.'));
       var row={data_pagamento:dp.value,periodo_quota:per.value,validade_quota:v,quota:isNaN(qv)?null:qv,situacao:sitOf({isento:s.isento,tipo:s.tipo,num:s.num,validade_quota:v})};
+      if(!A.local){
+        if(isNaN(qv)&&val.value.trim()||qv<0){A.toast('O valor não está certo.','bad');return false} if(isNaN(qv))qv=null;
+        var antiga=s.data_pagamento&&dp.value<s.data_pagamento, novo=await A.rpc('registar_pagamento',{p_socio:s.id,p_data:dp.value,p_periodo:per.value,p_valor:qv,p_validade:v,p_metodo:mt.value||null});
+        if(novo&&novo.id)S.socios[S.socios.indexOf(s)]=novo;
+        A.log('pagamento',s.nome,(qv==null?'sem valor':A.eur(qv))+(antiga?', pagamento antigo de '+A.date(dp.value):', válido até '+A.date(v)));A.toast(antiga?'Pagamento antigo guardado no histórico.':'Pagamento registado — válido até '+A.date(v)+'.','ok');refreshList();return;
+      }
       var r=await A.update('socios','id=eq.'+s.id,row);
       var i=S.socios.indexOf(s); if(r&&r[0])S.socios[i]=r[0]; else S.socios[i]=Object.assign({},s,row);
       A.log('pagamento',s.nome,'válido até '+v);A.toast('Pagamento registado — válido até '+A.date(v)+'.','ok');refreshList();
     }}]});
+}
+var PER_T={'1mes':'1 mês','3meses':'3 meses','6meses':'6 meses','9meses':'9 meses','1ano':'1 ano'};
+async function verPagamentos(s){
+  var bx=h('div'); A.loading(bx,'A carregar…'); A.modal({title:'Pagamentos de '+s.nome,wide:true,noFocus:true,body:bx,actions:[{text:'Fechar',cls:'sec',value:true}]});
+  async function pinta(){
+    var l; try{l=await A.getAll('pagamentos','socio_id=eq.'+s.id+'&order=data.desc,id.desc')}catch(e){bx.innerHTML='';bx.appendChild(h('div',{class:'err',text:e.message}));return}
+    bx.innerHTML=''; var tot=l.reduce(function(a,x){return a+(Number(x.valor)||0)},0);
+    if(l.length)bx.appendChild(h('p',{style:{marginBottom:'10px'}},h('b',{text:(l.length===1?'1 pagamento':l.length+' pagamentos')+', '+A.eur(tot)})));
+    bx.appendChild(A.table([{t:'Data',v:function(x){return A.date(x.data)}},{t:'Valor',cls:'num',v:function(x){return x.valor==null?'—':A.eur(x.valor)}},{t:'Período',v:function(x){return PER_T[x.periodo]||x.periodo||'—'}},{t:'Válido até',v:function(x){return A.date(x.validade)||'—'}},{t:'Forma',v:function(x){return x.metodo||'—'}},{t:'Registado por',v:function(x){return x.por||'—'}},
+      {t:'',v:function(x){return podeMexer()?h('button',{class:'btn sec sm',type:'button',text:'Anular',onclick:async function(e){
+        var b=e.currentTarget; if(!await A.confirm('Anular o pagamento de '+A.date(x.data)+(x.valor==null?'':', '+A.eur(x.valor))+'? Sai do histórico'+(x===l[0]?' e a quota volta ao pagamento anterior.':'.'),{ok:'Anular pagamento'}))return;
+        b.disabled=true; try{var n=await A.rpc('anular_pagamento',{p_id:x.id}); if(n&&n.id){var i=S.socios.map(function(y){return y.id}).indexOf(n.id);if(i>=0)S.socios[i]=n;s=n} A.log('pagamento anulado',s.nome,A.date(x.data)+(x.valor==null?'':', '+A.eur(x.valor)));A.toast('Pagamento anulado.','ok');refreshList();pinta()}catch(y){b.disabled=false;A.toast(y.message,'bad')}
+      }}):null}}],l,{empty:'Ainda não há pagamentos registados.'}));
+  }
+  pinta();
 }
 function refreshList(){ if(/^(inicio|lista)$/.test(ctx.route[0]||'inicio')&&draw.full)draw.full(); }
 
@@ -3253,6 +3291,10 @@ function cardElClassico(s,qrId){
 var CARD_MODEL='cor', CARD_LOCAL='cor';try{var _m=localStorage.getItem('soc_card_model');if(_m==='classico'||_m==='ondas')CARD_MODEL=CARD_LOCAL=_m}catch(e){}
 var CARD_BG='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 214" preserveAspectRatio="none"><defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#E3EFF8"/></linearGradient><linearGradient id="b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D9EEFA"/><stop offset=".45" stop-color="#4DAEE0"/><stop offset="1" stop-color="#0A4C86"/></linearGradient><linearGradient id="c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0A4C86"/><stop offset=".6" stop-color="#1E88C8" stop-opacity=".0"/></linearGradient><linearGradient id="d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#14B8A6" stop-opacity=".0"/><stop offset="1" stop-color="#0A4C86" stop-opacity=".9"/></linearGradient></defs><rect width="340" height="214" fill="url(#a)"/><path d="M0,128 C10,150 22,185 46,214 L0,214Z" fill="#0A4C86"/><path d="M0,112 C8,150 22,186 38,214 L62,214 C36,184 16,150 0,112Z" fill="#1E88C8" opacity=".55"/><path d="M0,150 C80,196 220,208 340,138 L340,214 L0,214Z" fill="url(#b)"/><path d="M0,150 C80,196 220,208 340,138 L340,148 C225,216 80,206 0,162Z" fill="#0A4C86" opacity=".18"/><path d="M0,156 C82,200 222,210 340,144" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="1.4"/><path d="M0,164 C84,206 226,214 340,152" fill="none" stroke="#7FD3F5" stroke-opacity=".7" stroke-width="1"/></svg>');
 function cardEl(s,qrId){
+  var el=cardEl0(s,qrId); if(A.tem('qr'))return el;
+  var q=el.querySelector('#'+qrId),n=q&&q.nextElementSibling; if(n&&n.textContent==='VERIFICAR CARTÃO')n.remove(); if(q)q.remove(); return el;
+}
+function cardEl0(s,qrId){
   if(CARD_MODEL==='cor'||fundoC(CARD_MODEL))return cardElCor(s,qrId);
   if(CARD_MODEL==='classico')return cardElClassico(s,qrId);
   var tipoTxt=((s.tipo||'Sócio')+' · Nº '+s.num).toUpperCase();
@@ -3298,9 +3340,9 @@ function viewCartao(body,id){
       h('button',{class:'btn',text:'Imprimir',onclick:function(){printCard(s)}}),
       h('button',{class:'btn line',text:'Guardar imagem',onclick:function(){pngCard(s)}}),
       h('button',{class:'btn line',text:'Partilhar imagem',onclick:function(){pngCard(s,true)}}),
-      h('button',{class:'btn line',text:A.local?'Copiar código':'Copiar link',onclick:function(){A.log('copiar link cartão',s.nome);copy(qrUrl(s),A.local?'Código do cartão copiado.':'Link de verificação copiado.')}})));
+      !A.tem('qr')?null:h('button',{class:'btn line',text:A.local?'Copiar código':'Copiar link',onclick:function(){A.log('copiar link cartão',s.nome);copy(qrUrl(s),A.local?'Código do cartão copiado.':'Link de verificação copiado.')}})));
     /* v3.9.77: emitir cartão novo — o antigo ainda funciona durante alguns dias e depois mostra um aviso */
-    if(A.isFull()){
+    if(A.isFull()&&A.tem('qr')&&podeMexer()){
       var dias=h('select',{class:'select',style:{maxWidth:'190px'},title:'Durante quanto tempo o cartão antigo continua a funcionar'});
       [[7,'Antigo válido + 7 dias'],[14,'Antigo válido + 14 dias'],[30,'Antigo válido + 30 dias'],[0,'Antigo inválido já']].forEach(function(o){dias.appendChild(h('option',{value:String(o[0]),text:o[1],selected:o[0]===7}))});
       var bn=h('button',{class:'btn line',type:'button',text:'Emitir cartão novo',onclick:function(){
@@ -3335,7 +3377,7 @@ function cartaoModal(s){
     h('button',{class:'btn',type:'button',text:'Imprimir Cartão',onclick:function(){printCard(s)}}),
     h('button',{class:'btn line',type:'button',text:'Guardar imagem',onclick:function(){pngCard(s)}}),
     h('button',{class:'btn line',type:'button',text:'Partilhar imagem',onclick:function(){pngCard(s,true)}}),
-    h('button',{class:'btn line',type:'button',text:A.local?'Copiar código':'Copiar link',onclick:function(){A.log('copiar link cartão',s.nome);copy(qrUrl(s),A.local?'Código do cartão copiado.':'Link de verificação copiado.')}})));
+    !A.tem('qr')?null:h('button',{class:'btn line',type:'button',text:A.local?'Copiar código':'Copiar link',onclick:function(){A.log('copiar link cartão',s.nome);copy(qrUrl(s),A.local?'Código do cartão copiado.':'Link de verificação copiado.')}})));
   wrap.appendChild(h('p',{class:'small muted',style:{textAlign:'center',margin:0},text:'Impressão em tamanho real (85,6 × 54 mm) para as saquetas NIF. Imprima a 100%.'}));
   A.modal({title:'Cartão · Nº '+s.num+' — '+s.nome,body:wrap,noFocus:true});
   poeQR(card.querySelector('#qrmodal'),qrUrl(s));
@@ -3343,7 +3385,7 @@ function cartaoModal(s){
 async function printCard(s){
   var w=window.open('','_blank','width=520,height=620'); if(!w){A.toast('O navegador bloqueou a janela de impressão.','bad');return}
   var tmp=cardEl(s,'qr1'); tmp.style.boxShadow='none';
-  try{var L=ladoQR(),qi=document.createElement('img');qi.alt='';qi.style.cssText='width:'+L+'px;height:'+L+'px;display:block';qi.src=(await telaQR(qrUrl(s),992)).toDataURL('image/png');tmp.querySelector('#qr1').appendChild(qi)}catch(e){w.close();A.toast('Não foi possível criar o código QR do cartão.','bad');return}
+  if(A.tem('qr'))try{var L=ladoQR(),qi=document.createElement('img');qi.alt='';qi.style.cssText='width:'+L+'px;height:'+L+'px;display:block';qi.src=(await telaQR(qrUrl(s),992)).toDataURL('image/png');tmp.querySelector('#qr1').appendChild(qi)}catch(e){w.close();A.toast('Não foi possível criar o código QR do cartão.','bad');return}
   w.document.write('<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Cartão de sócio</title><style>*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;font-family:Arial,sans-serif;background:#f5f5f5}@page{size:A4;margin:8mm}.cut{position:relative;width:85.6mm;height:54mm;margin:7mm}.cut .k{width:340px;height:214px;transform:scale(.9515);transform-origin:0 0}.cut i{position:absolute;background:#000}.nota{max-width:150mm;font-size:13px;color:#333;text-align:center;line-height:1.45}@media print{.np{display:none}body{background:#fff}}</style></head><body><div class="np"><button onclick="window.print()" style="padding:9px 20px">Imprimir</button></div><div class="np nota"><b>Tamanho real: 85,6 × 54 mm</b> — cabe nas saquetas NIF de 62 × 91 mm.<br>Imprima a 100% (“Tamanho real”, sem “ajustar à página”) e corte pelas marcas nos cantos.</div><div class="cut"><div class="k">'+tmp.outerHTML+'</div><i style="left:-3.5mm;top:-.1mm;width:2.5mm;height:.2mm"></i><i style="left:-.1mm;top:-3.5mm;width:.2mm;height:2.5mm"></i><i style="left:-3.5mm;bottom:-.1mm;width:2.5mm;height:.2mm"></i><i style="left:-.1mm;bottom:-3.5mm;width:.2mm;height:2.5mm"></i><i style="right:-3.5mm;top:-.1mm;width:2.5mm;height:.2mm"></i><i style="right:-.1mm;top:-3.5mm;width:.2mm;height:2.5mm"></i><i style="right:-3.5mm;bottom:-.1mm;width:2.5mm;height:.2mm"></i><i style="right:-.1mm;bottom:-3.5mm;width:.2mm;height:2.5mm"></i></div></body></html>');
   w.document.close(); A.log('imprimir cartão',s.nome);
 }
@@ -3373,10 +3415,12 @@ async function pngCard(s,partilhar){
     lines.forEach(function(l,i){x.fillText(l,20,111+i*17,200)});
     x.fillStyle='#1E6FAE';x.font='700 9.5px Arial';var tt=((s.tipo||'Sócio')+' · Nº '+s.num).toUpperCase();
     try{x.letterSpacing='1.3px'}catch(e){} x.fillText(tt,20,111+(lines.length-1)*17+19,200);try{x.letterSpacing='0px'}catch(e){}
-    x.fillStyle='#4F6B86';x.font='6.5px Arial';x.textAlign='center';x.fillText('VERIFICAR CARTÃO',283,141);x.textAlign='right';x.fillStyle='#fff';x.font='700 8px Arial';x.fillText(A.cfg.SITE,320,205);x.textAlign='left';
+    x.fillStyle='#4F6B86';x.font='6.5px Arial';x.textAlign='center';if(A.tem('qr'))x.fillText('VERIFICAR CARTÃO',283,141);x.textAlign='right';x.fillStyle='#fff';x.font='700 8px Arial';x.fillText(A.cfg.SITE,320,205);x.textAlign='left';
     }
+    if(A.tem('qr')){
     var QL=CARD_MODEL==='ondas'||CARD_MODEL==='classico'?74:86,QX=CARD_MODEL==='classico'?244:CARD_MODEL==='ondas'?246:234,QY=CARD_MODEL==='classico'?126:CARD_MODEL==='ondas'?56:108;x.save();if(CARD_MODEL==='ondas'){x.shadowColor='rgba(10,76,134,.25)';x.shadowBlur=6}x.fillStyle='#fff';rr(QX,QY,QL,QL,8);x.fill();x.restore();
     x.drawImage(await telaQR(qrUrl(s),992),QX+(QL-ladoQR())/2,QY+(QL-ladoQR())/2,ladoQR(),ladoQR());
+    }
     c.toBlob(function(b){
       var nomeF='Cartao_Socio_'+s.num+'.png';
       if(partilhar){
@@ -3532,7 +3576,7 @@ async function viewParcerias(body){
       h('div',null,h('h3',{text:'Parceiros da associação'}),h('p',{class:'muted small',text:'Empresas e entidades com vantagens para os sócios.'})),
       podeEditar?h('button',{class:'btn',text:'Novo parceiro',onclick:function(){form(null)}}):null,
       h('button',{class:'btn line',type:'button',text:'Link público',onclick:function(){paginasPublicas('parcerias')}})),
-      h('label',{class:'chk',style:{marginTop:'14px'}},noQr,h('span',{text:'Mostrar também a quem lê o QR do cartão de sócio, por baixo dos dados'}))));
+      !A.tem('qr')?null:h('label',{class:'chk',style:{marginTop:'14px'}},noQr,h('span',{text:'Mostrar também a quem lê o QR do cartão de sócio, por baixo dos dados'}))));
     body.appendChild(A.table([
       {t:'Parceiro',v:function(p){return h('span',{class:'lg-n'},p.logo?h('img',{src:p.logo,alt:''}):null,h('b',{text:p.nome}))}},
       {t:'Categoria',cls:'hm',v:function(p){return p.categoria||'—'}},
@@ -3548,7 +3592,7 @@ async function viewParcerias(body){
 function viewConfig(body,sub){
   body.innerHTML='';
   var subs=[['quotas','Quotas e tipos'],['direcao','Direção'],['associacao','Associação'],['mensagens','Mensagens'],['qr','Ecrã do QR do cartão'],['dados','Dados e registo']];
-  if(A.local)subs=subs.filter(function(x){return x[0]!=='qr'});
+  if(A.local||!A.tem('qr'))subs=subs.filter(function(x){return x[0]!=='qr'});
   var t=h('div',{class:'tabs'});subs.forEach(function(x){t.appendChild(h('button',{class:'tab'+(x[0]===sub?' on':''),type:'button',text:x[1],onclick:function(){ctx.go('config/'+x[0])}}))});
   body.appendChild(t); var c=h('div');body.appendChild(c);
   ({quotas:cfgQuotas,direcao:cfgDirecao,associacao:cfgAssoc,mensagens:cfgMsgs,qr:function(c){A.paneCartaoQR(c)},dados:cfgDados}[sub]||cfgQuotas)(c);
@@ -3572,7 +3616,7 @@ function cfgQuotas(c){
   card2.appendChild(h('button',{class:'btn',text:'Guardar regra de isenção',onclick:async function(){
     try{for(var i=0;i<S.tipos.length;i++){var t=S.tipos[i];if(!!t.isento!==checks[t.nome].checked){await A.update('socios_tipos','nome=eq.'+encodeURIComponent(t.nome),{isento:checks[t.nome].checked});t.isento=checks[t.nome].checked}}
       A.log('config:isenção','','tipos isentos: '+S.tipos.filter(function(t){return t.isento}).map(function(t){return t.nome}).join(', '));A.toast('Regra de isenção guardada.','ok')}catch(e){A.toast(e.message,'bad')}}}));
-  var card5=h('div',{class:'card',hidden:A.local,style:{marginBottom:'14px'}},h('h3',{text:'Tipos na ficha de inscrição pública'}),h('p',{class:'muted small',style:{marginBottom:'10px'},text:'Só estes tipos podem ser escolhidos por quem se inscreve online.'}));
+  var card5=h('div',{class:'card',hidden:A.local||!A.tem('inscricao'),style:{marginBottom:'14px'}},h('h3',{text:'Tipos na ficha de inscrição pública'}),h('p',{class:'muted small',style:{marginBottom:'10px'},text:'Só estes tipos podem ser escolhidos por quem se inscreve online.'}));
   var wp=h('div',{style:{display:'flex',flexWrap:'wrap',gap:'10px'}});
   S.tipos.forEach(function(t){var cb=h('input',{type:'checkbox'});cb.checked=t.inscricao_publica===true;
     cb.onchange=async function(){cb.disabled=true;try{await A.update('socios_tipos','id=eq.'+t.id,{inscricao_publica:cb.checked});t.inscricao_publica=cb.checked;A.toast('Guardado.','ok')}catch(e){cb.checked=!cb.checked;A.toast(e.message,'bad')}cb.disabled=false};
@@ -3796,7 +3840,7 @@ var T=[
   ['O que faz «Ver os … com quota vencida»?','Abre a página Sócios já filtrada, com todos os desse grupo.'],
   ['O que acontece se carregar no nome de um sócio?','Abre a ficha dele na página Sócios.'],
   ['Para que servem as linhas Em dia, A terminar, Vencidos e Isentos?','Mostram quantos sócios ativos há em cada estado. Carregue numa para ver quem são.'],
-  ['O que conta «Quotas pagas»?','Soma o último pagamento registado de cada sócio, se foi neste ano. Se alguém pagar duas vezes no mesmo ano, só conta o último. Passe o rato numa barra para ver o valor do mês.'],
+  ['O que conta «Quotas pagas»?','Soma todos os pagamentos registados este ano. Dos pagamentos feitos antes de 27/12/2026, só conta o último de cada sócio, porque até aí a aplicação não guardava os anteriores. Passe o rato numa barra para ver o valor do mês.'],
   ['Como dou os parabéns a um sócio?','No dia de anos aparece no Início. «Dar os parabéns» abre a mensagem já escrita. «Marcar como enviado» avisa os colegas de que já foi feito.']]],
  ['lista','Sócios: lista e ficha',[
   ['Como crio um sócio?','Carregue em «Novo sócio» e preencha o nome. O número já vem sugerido, mas pode mudá-lo. Se já pagou, preencha a data do último pagamento e o período: a validade é calculada sozinha.'],
@@ -3817,12 +3861,14 @@ var T=[
   ['Como registo um pagamento?','Abra a ficha do sócio e carregue em «Registar pagamento». Escolha o período, confirme a data e o valor, e guarde. A validade nova aparece antes de guardar.'],
   ['Como é calculada a validade?','Conta a partir da data do pagamento que indicar, mais o período escolhido.'],
   ['O sócio pagou antes de a quota acabar. Perde dias?','Se puser a data de hoje, a validade conta a partir de hoje. Para não perder dias, abra Editar e escreva em «Válido até» a data certa.'],
-  ['Enganei-me num pagamento. Como corrijo?','Na ficha, carregue em Editar e mude o último pagamento, o período, o valor ou a data em «Válido até».'],
+  ['Enganei-me num pagamento. Como corrijo?','Na ficha, em «Pagamentos», carregue em «Ver todos» e depois em «Anular». A quota volta ao pagamento anterior e pode registar o certo. Para acertar só um pormenor do último, use Editar.'],
   ['O valor sugerido está errado.','Pode escrever outro valor nesse pagamento. Para mudar o que é sugerido, vá a Configurações → Quotas e tipos → Preços e carregue em «Guardar preços».'],
   ['Mudar o preço altera pagamentos antigos?','Não. Só muda o valor sugerido daí em diante e o que aparece na ficha de inscrição.'],
   ['O que querem dizer os estados?','Em dia: quota válida.\nA terminar: faltam 30 dias ou menos.\nVencido: passou a validade, ou nunca foi registado um pagamento.\nIsento: não paga quota.'],
   ['Como isento alguém de pagar?','Um só sócio: na ficha dele, em Editar, marque «Isento de quotas».\nUm tipo inteiro (ex.: Honorário): Configurações → Quotas e tipos → Isenção de quotas por tipo.\nA Direção: Configurações → Direção, opção de isenção automática.'],
-  ['A aplicação guarda todos os pagamentos de cada sócio?','Guarda na ficha só o último. O Registo de atividade mostra, durante 1 ano, quando foi registado cada pagamento e por quem, mas não o valor. A aplicação não emite recibos.']]],
+  ['A aplicação guarda todos os pagamentos de cada sócio?','Sim. Na ficha, em «Pagamentos», carregue em «Ver todos»: aparece a data, o valor, o período, a forma de pagamento e quem registou. Também vai nas cópias e no Excel. Dos pagamentos anteriores a 27/12/2026 só há o último de cada sócio. A aplicação não emite recibos.'],
+  ['Posso registar um pagamento antigo?','Sim. Escreva a data em que foi pago. Se for mais antigo do que o último, fica no histórico e a validade da quota não muda.'],
+  ['Se eliminar um sócio, os pagamentos desaparecem?','Não. As quotas recebidas continuam nas contas do clube, com o número e o nome.']]],
  ['cartao','Cartões',[
   ['Como faço o cartão de um sócio?','Na ficha do sócio, carregue em Cartão. Ou abra Cartões no menu e escolha o sócio.'],
   ['O que faz cada botão do cartão?','Imprimir: abre o cartão pronto a imprimir, com marcas de corte.\nGuardar imagem: descarrega o cartão em PNG.\nPartilhar imagem: envia o cartão pelas aplicações do aparelho.\nCopiar link: copia o endereço que o QR abre.'],
@@ -3885,30 +3931,34 @@ var T=[
   ['A cópia automática falhou.','A mensagem diz o motivo: pasta apagada ou com outro nome, disco cheio, ou falta de internet. Resolva e carregue em «Tentar outra vez», ou escolha «Outra pasta».'],
   ['O que fazem «Copiar agora», «Mudar de pasta» e «Desligar»?','Copiar agora: grava já uma cópia.\nMudar de pasta: passa a gravar noutro sítio.\nDesligar: para a cópia automática neste computador. As cópias já feitas ficam.'],
   ['Não aparece o botão para escolher a pasta.','A conta escolhida tem de ser a que está aberta. Só funciona no computador, com Chrome ou Edge. No telemóvel use «Guardar cópia».'],
-  ['O que faz «Guardar cópia»?','Descarrega um ficheiro com os sócios, os preços, as definições e o logótipo. Não inclui as contas de acesso. Precisa de ter acesso total.'],
+  ['O que faz «Guardar cópia»?','Descarrega um ficheiro com os sócios, os preços, as definições e o logótipo. Não inclui as contas de acesso. Precisa de ser administrador.'],
   ['Como recupero sócios apagados por engano?','Carregue em «Repor uma cópia» e escolha o ficheiro. Só acrescenta os números que faltam. Os sócios que já lá estão não mudam.'],
   ['Como importo os sócios de um Excel?','Carregue em «Escolher ficheiro». Aceita Excel e CSV. A primeira linha deve ter os títulos: Nº, Nome, Tipo, NIF, Email, Telemóvel, Validade. Antes de importar, a aplicação pede confirmação. Quem já existe não é alterado.'],
   ['A importação diz que não encontrou uma coluna.','Falta o título «Nome» ou «Nº» na primeira linha do ficheiro. Escreva-o e tente outra vez.'],
   ['O que mostra o «Registo de atividade»?','Quem fez o quê e quando, no último ano: sócios criados, alterados ou eliminados, pagamentos, exportações, mensagens e cartões. Mostra até 1000 linhas. O que tiver mais de 1 ano é apagado automaticamente.'],
   ['O que devo ter em conta com o RGPD?','O clube é responsável pelos dados dos sócios. Dê acesso só a quem precisa. Guarde as cópias e os CSV em sítio seguro, porque se abrem sem palavra-passe.']]],
  ['acessos','Contas e acessos',[
-  ['Como dou acesso a outra pessoa do clube?','Carregue no seu nome → Definições → Acessos. Escreva o email, escolha o nível e carregue em «Criar link». Envie-lhe o link. Só serve para esse email e dura 14 dias. Precisa de ter acesso total.'],
-  ['Que níveis existem?','Acesso total: tudo, incluindo gerir os acessos e as cópias.\nCompleto: tudo menos os acessos.\nSó leitura: consulta sem alterar.'],
+  ['Como dou acesso a outra pessoa do clube?','Carregue no seu nome → Definições → Acessos. Escreva o email, escolha o nível e carregue em «Criar link». Envie-lhe o link. Só serve para esse email e dura 14 dias. Precisa de ser administrador.'],
+  ['Que níveis existem?','Administrador: tudo, incluindo decidir quem entra e o que cada pessoa pode fazer. São no máximo 2 por clube, por exemplo o presidente e mais uma pessoa.\nPode editar: vê e edita os sócios.\nSó ver: consulta sem alterar.'],
+  ['Como mudo o presidente ou o outro administrador?','Só pode haver 2 administradores. Em Definições → Acessos, edite primeiro o que sai e escolha «Pode editar» ou «Só ver». Depois edite a pessoa que entra e escolha «Administrador».'],
+  ['Um dos administradores pode tirar o outro?','Sim, os dois têm os mesmos poderes. A aplicação só não deixa o clube ficar sem nenhum.'],
   ['Enviei um convite para o email errado.','Em Acessos, carregue em «Anular» ao lado do convite e crie outro.'],
   ['Uma pessoa saiu do clube. Como lhe retiro o acesso?','Definições → Acessos → Editar e tire o visto «Conta ativa». Não se apaga nada.'],
   ['Como mudo a minha palavra-passe?','Carregue no seu nome → Definições → A minha conta. Tem de ter pelo menos 8 caracteres, com letras e números.'],
-  ['Esqueci-me da palavra-passe.','No ecrã de entrada, carregue em «Esqueci-me da palavra-passe». Chega um email com uma ligação. Veja também no spam. Quem tem acesso total também a pode enviar, em Acessos → «Enviar recuperação».'],
+  ['Esqueci-me da palavra-passe.','No ecrã de entrada, carregue em «Esqueci-me da palavra-passe». Chega um email com uma ligação. Veja também no spam. Um administrador também a pode enviar, em Acessos → «Enviar recuperação».'],
   ['O que faz «Bloquear»?','Tapa o ecrã até escrever a palavra-passe. Use-o quando se afastar do computador.'],
   ['O que faz «Sair»?','Termina a sessão neste aparelho. Os dados ficam guardados.'],
   ['Porque é que a aplicação me pôs fora?','A sessão termina após 30 minutos sem atividade, para proteger os dados. Um minuto antes aparece um aviso com «Continuar».'],
   ['O que são as duas opções no ecrã de entrada?','Computador partilhado: ao sair, apaga o que ficou guardado nesse navegador.\nManter sessão: não pede a palavra-passe de cada vez. Use-a só no seu computador.'],
+  ['O que acontece quando o ano grátis acaba?','O Início avisa 30 dias antes. Depois pode consultar tudo, mas não alterar. Nada é apagado, e volta a funcionar quando o plano for renovado.'],
+  ['Porque não vejo o QR, a publicidade ou a ficha de inscrição?','Dependem do plano do clube. Veja o seu plano no seu nome → Definições → A minha conta.'],
   ['Diz que o acesso está suspenso.','Os dados continuam guardados. Fale com quem vos vendeu a aplicação.']]],
  ['aparelho','Instalar, atualizar e problemas',[
   ['Posso ter um ícone no telemóvel ou no computador?','Sim. Carregue no seu nome (no telemóvel, em «Mais») → Definições → Instalar no aparelho e siga os passos.'],
   ['O que faz «Atualizar»?','Carrega a versão mais recente da aplicação. A sessão mantém-se, mas o que estiver por guardar no ecrã perde-se.'],
   ['Apareceu «Há uma versão nova».','Acabe o que está a fazer e carregue em «Atualizar agora».'],
   ['O que faz «Ecrã inteiro»?','Esconde as barras do navegador. Para voltar, carregue em «Sair do ecrã inteiro» ou na tecla Esc. Não aparece em todos os aparelhos.'],
-  ['Carreguei em Guardar e deu erro.','Confirme se tem internet e tente outra vez. Se disser que a conta é só de leitura, peça outro nível a quem gere os acessos.'],
+  ['Carreguei em Guardar e deu erro.','Confirme se tem internet e tente outra vez. Se a sua conta for «Só ver», peça outro nível a quem gere os acessos.'],
   ['O WhatsApp não abre.','Confirme se o telemóvel do sócio está certo. No computador abre o WhatsApp Web, que tem de estar ligado ao seu telemóvel.'],
   ['O email não abre.','O computador precisa de um programa de email predefinido. Em alternativa, copie o email da ficha.']]]
 ];
