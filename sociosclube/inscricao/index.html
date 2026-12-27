@@ -146,7 +146,7 @@ var NOME = CFG.NOME_CURTO||'A Associação';
   }
 })();
 var CLUBE=/^[0-9a-f-]{36}$/i.test(new URLSearchParams(location.search).get('k')||'')?new URLSearchParams(location.search).get('k'):'00000000-0000-0000-0000-000000000000';
-function porNome(d){NOME=d.nome;document.getElementById('nomeAssoc').textContent=d.nome;document.getElementById('rodape').textContent=d.nome_longo||d.nome;document.title='Ficha de Inscrição — '+d.nome}
+function porNome(d){if(/^#[0-9a-f]{6}$/i.test(d.cor||''))document.body.style.background=d.cor;NOME=d.nome;document.getElementById('nomeAssoc').textContent=d.nome;document.getElementById('rodape').textContent=d.nome_longo||d.nome;document.title='Ficha de Inscrição — '+d.nome}
 var precosCache = [];
 var tiposCache = [];
 
