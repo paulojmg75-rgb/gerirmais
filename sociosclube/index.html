@@ -1582,7 +1582,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='2.2.2|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='2.2.3|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 (function(){
   var cur=VER[0], shown=false;
   function num(v){return String(v).split('.').map(function(x){return parseInt(x,10)||0})}
@@ -2133,6 +2133,15 @@ function paneInstalar(el){
 /* ---------- v3.9.77: Cartão / QR — o que o sócio vê ao ler o código do cartão ---------- */
 var QR_FICH='cartao-qr.jpg';
 function qrImgUrl(){return A.bal(QR_FICH)}
+function semMargens(img){
+  var k=Math.min(1,1600/Math.max(img.width,img.height)),w=Math.max(1,Math.round(img.width*k)),a=Math.max(1,Math.round(img.height*k)),c=document.createElement('canvas');c.width=w;c.height=a;
+  var x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,w,a);x.drawImage(img,0,0,w,a);
+  var d=x.getImageData(0,0,w,a).data,x0=w,y0=a,x1=-1,y1=-1;
+  for(var i=0,n=0;n<w*a;n++,i+=4)if(d[i]<245||d[i+1]<245||d[i+2]<245){var px=n%w,py=(n/w)|0;if(px<x0)x0=px;if(px>x1)x1=px;if(py<y0)y0=py;if(py>y1)y1=py}
+  if(x1<0)return {x:0,y:0,w:img.width,h:img.height};
+  var f=Math.ceil(Math.max(x1-x0,y1-y0)*.03)+2; x0=Math.max(0,x0-f);y0=Math.max(0,y0-f);x1=Math.min(w,x1+1+f);y1=Math.min(a,y1+1+f);
+  return {x:x0/k,y:y0/k,w:Math.min(img.width,(x1-x0)/k),h:Math.min(img.height,(y1-y0)/k)};
+}
 function qrBlob(file){
   return new Promise(function(res,rej){
     if(!/^image\/(jpeg|png|webp)$/.test(file.type)){rej(new Error('Use uma imagem JPG, PNG ou WEBP.'));return}
@@ -2141,8 +2150,8 @@ function qrBlob(file){
     img.onerror=function(){URL.revokeObjectURL(u);rej(new Error('Não foi possível ler a imagem.'))};
     img.onload=function(){
       URL.revokeObjectURL(u);
-      var W=Math.min(1000,img.width),H=Math.round(img.height*W/img.width),c=document.createElement('canvas');c.width=W;c.height=H;
-      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,0,0,W,H);
+      var m=semMargens(img),W=Math.max(1,Math.round(Math.min(1000,m.w))),H=Math.max(1,Math.round(m.h*W/m.w)),c=document.createElement('canvas');c.width=W;c.height=H;
+      var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(img,m.x,m.y,m.w,m.h,0,0,W,H);
       var q=0.86,go=function(){c.toBlob(function(b){
         if(!b){rej(new Error('Não foi possível preparar a imagem.'));return}
         if(b.size>400e3&&q>0.5){q-=0.12;go();return}
@@ -2154,7 +2163,7 @@ function qrBlob(file){
 }
 function paneCartao(pane){
   pane.appendChild(h('div',{class:'muted small',text:'É isto que o sócio vê quando lê o QR do cartão. As alterações entram logo em vigor — não é preciso emitir cartões novos.'}));
-  var cfg={}, podeEditar=A.isFull();
+  var cfg={}, orig=null, podeEditar=A.isFull();
   var box=h('div'); pane.appendChild(box);
   box.appendChild(h('div',{class:'muted small',text:'A carregar…'}));
   A.api('/rest/v1/definicoes?chave=eq.cartao_qr&select=valor').then(function(d){
@@ -2175,7 +2184,7 @@ function paneCartao(pane){
     var tit=h('input',{class:'input',value:cfg.aniv_titulo||'🎉 Parabéns, {nome}!'});
     var msg=h('textarea',{class:'input',rows:'4'}); msg.value=cfg.aniv_msg||(A.cfg.NOME+' deseja-te um feliz aniversário e um dia muito especial!');
     var geral=h('textarea',{class:'input',rows:'3'}); geral.value=cfg.msg||'';
-    var prev=h('img',{style:{display:'block',maxWidth:'100%',borderRadius:'12px',marginTop:'8px'},alt:''});
+    var prev=h('img',{style:{display:'block',maxWidth:'100%',borderRadius:'12px',marginTop:'8px',maxHeight:'260px',border:'1px solid var(--line-2)',background:cfg.imagem_transp?'repeating-conic-gradient(#E9EDF1 0 25%,#fff 0 50%) 0 0/16px 16px':'#fff'},alt:''});
     prev.hidden=!cfg.imagem; if(cfg.imagem)prev.src=cfg.imagem;
 
     box.appendChild(h('div',{class:'apr-sec',text:'Mensagem de aniversário'}));
@@ -2188,7 +2197,7 @@ function paneCartao(pane){
     box.appendChild(h('div',{class:'muted small',text:'Aparece a quem ler o cartão, em qualquer dia. Deixe vazio para não mostrar nada.'}));
     box.appendChild(geral);
     box.appendChild(h('div',{class:'apr-sec',text:'Imagem no topo (opcional)'}));
-    box.appendChild(h('div',{class:'muted small',text:'Por exemplo um cartaz de aniversário ou um patrocínio. Aparece por cima do nome do sócio.'}));
+    box.appendChild(h('div',{class:'muted small',text:'Por exemplo um cartaz de aniversário ou um patrocínio. Aparece por cima do nome do sócio, com a palavra «Publicidade». As margens brancas são retiradas sozinhas.'}));
     box.appendChild(prev);
 
     if(!podeEditar){
@@ -2201,19 +2210,28 @@ function paneCartao(pane){
     var bimg=h('button',{class:'btn sm',type:'button',text:cfg.imagem?'Trocar imagem…':'Escolher imagem…',onclick:function(){fi.click()}});
     var brem=h('button',{class:'btn sec sm',type:'button',text:'Remover imagem',hidden:!cfg.imagem,onclick:function(){
       brem.disabled=true;
-      A.apagaImg(QR_FICH).then(function(){cfg.imagem='';gravar(true)}).catch(function(e){A.toast(e.message||'Não consegui remover.','bad');brem.disabled=false});
+      A.apagaImg(QR_FICH).then(function(){cfg.imagem='';orig=null;gravar(true)}).catch(function(e){A.toast(e.message||'Não consegui remover.','bad');brem.disabled=false});
     }});
+    var tr=h('input',{type:'checkbox'}); tr.checked=!!cfg.imagem_transp;
+    /* orig é a imagem escolhida; ao mudar o visto parte-se sempre dela, para não perder qualidade */
+    async function envia(transp){
+      bimg.disabled=brem.disabled=tr.disabled=true; bimg.textContent='A enviar…';
+      try{
+        if(!orig){var g=await fetch(cfg.imagem);if(!g.ok)throw new Error('Não foi possível ler a imagem atual. Escolha-a outra vez.');orig=await g.blob()}
+        var b=transp?await A.semFundo(orig):await qrBlob(orig);
+        var r=await A.api('/storage/v1/object/app-fundo/'+QR_FICH,{method:'POST',raw:true,headers:{'Content-Type':b.type,'x-upsert':'true','cache-control':'max-age=60'},body:b});
+        if(!r.ok)throw new Error(r.status===403||r.status===401?'Sem permissão (só a Direção pode alterar).':'Falhou o envio ('+r.status+').');
+        cfg.imagem=qrImgUrl()+'?v='+Date.now(); cfg.imagem_transp=transp; gravar(true);
+      }catch(e){A.toast(e.message||'Erro','bad');bimg.disabled=brem.disabled=tr.disabled=false;tr.checked=!!cfg.imagem_transp;bimg.textContent=cfg.imagem?'Trocar imagem…':'Escolher imagem…'}
+    }
     fi.onchange=function(){
       var f=fi.files&&fi.files[0]; fi.value=''; if(!f)return;
-      bimg.disabled=true; bimg.textContent='A enviar…';
-      qrBlob(f).then(function(b){
-        return A.api('/storage/v1/object/app-fundo/'+QR_FICH,{method:'POST',raw:true,headers:{'Content-Type':'image/jpeg','x-upsert':'true','cache-control':'max-age=60'},body:b});
-      }).then(function(r){
-        if(!r.ok)throw new Error(r.status===403||r.status===401?'Sem permissão (só a Direção pode alterar).':'Falhou o envio ('+r.status+').');
-        cfg.imagem=qrImgUrl()+'?v='+Date.now(); gravar(true);
-      }).catch(function(e){try{A.toast(e.message||'Erro','bad')}catch(x){} bimg.disabled=false; bimg.textContent='Escolher imagem…';});
+      if(!/^image\/(jpeg|png|webp)$/.test(f.type)){A.toast('Use uma imagem JPG, PNG ou WEBP.','bad');return}
+      if(f.size>20e6){A.toast('Imagem demasiado grande (máx. 20 MB).','bad');return}
+      orig=f; envia(tr.checked);
     };
-    box.appendChild(h('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap',marginTop:'8px'}},bimg,brem,fi));
+    tr.onchange=function(){if(cfg.imagem)envia(tr.checked);else cfg.imagem_transp=tr.checked};
+    box.appendChild(h('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap',marginTop:'8px',alignItems:'center'}},bimg,brem,h('label',{class:'chk',style:{marginTop:0}},tr,h('span',{text:'Fundo transparente'})),fi));
 
     var bg=h('button',{class:'btn',type:'button',text:'Guardar',onclick:function(){
       cfg.aniv_ativo=ativo.checked; cfg.aniv_titulo=tit.value.trim(); cfg.aniv_msg=msg.value.trim(); cfg.msg=geral.value.trim();
@@ -3339,14 +3357,20 @@ function parcEstado(p){var d=parcDias(p);return p.ativo===false?['Inativa','mute
 function imgParc(u){return new Promise(function(ok,ko){var i=new Image();i.onload=function(){ok(i)};i.onerror=function(){ko(new Error('Não foi possível ler a imagem. Use PNG, JPG, WEBP ou SVG.'))};i.src=u})}
 function telaParc(i,L){var w=i.naturalWidth||512,a=i.naturalHeight||512,k=L/Math.max(w,a);if(!/^data:image\/svg|^blob:/.test(i.src))k=Math.min(k,1);var c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(a*k));c.getContext('2d',{willReadFrequently:true}).drawImage(i,0,0,c.width,c.height);return c}
 function temTransp(i){var c=telaParc(i,120),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,n=0;for(var k=3;k<d.length;k+=4)if(d[k]<20)n++;return n>d.length/4*.01}
-async function logoParc(i,transp){
-  var c=telaParc(i,720),W=c.width,H=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,W,H),d=im.data,k,n=W*H;
+/* imagem do QR sem fundo: mesma técnica, com mais tamanho */
+A.semFundo=async function(blob){
+  var u=URL.createObjectURL(blob); try{var i=await imgParc(u),t=await logoParc(i,true,900,520000)}finally{URL.revokeObjectURL(u)}
+  var p=/^data:([^;]+);base64,(.*)$/.exec(t),b=atob(p[2]),a=new Uint8Array(b.length); for(var k=0;k<b.length;k++)a[k]=b.charCodeAt(k); return new Blob([a],{type:p[1]});
+};
+async function logoParc(i,transp,lado,maximo){
+  lado=lado||240;maximo=maximo||150000;
+  var c=telaParc(i,Math.max(720,lado)),W=c.width,H=c.height,x=c.getContext('2d'),im=x.getImageData(0,0,W,H),d=im.data,k,n=W*H;
   if(transp&&!temTransp(i)){
     var cor={},melhor=null,bd=[]; for(k=0;k<W;k++)bd.push(k,(H-1)*W+k); for(k=0;k<H;k++)bd.push(k*W,k*W+W-1);
     bd.forEach(function(p){var q=(d[p*4]>>4)+','+(d[p*4+1]>>4)+','+(d[p*4+2]>>4),o=cor[q]||(cor[q]=[0,0,0,0]);o[0]++;o[1]+=d[p*4];o[2]+=d[p*4+1];o[3]+=d[p*4+2];if(!melhor||o[0]>melhor[0])melhor=o});
     var R=melhor[1]/melhor[0],G=melhor[2]/melhor[0],B=melhor[3]/melhor[0],dist=function(p){var a=d[p*4]-R,b=d[p*4+1]-G,e=d[p*4+2]-B;return Math.sqrt(a*a+b*b+e*e)};
-    var fora=new Uint8Array(n),pil=[]; bd.forEach(function(p){if(!fora[p]&&dist(p)<42){fora[p]=1;pil.push(p)}});
-    while(pil.length){var p=pil.pop(),px=p%W,viz=[px?p-1:-1,px<W-1?p+1:-1,p-W,p+W];for(k=0;k<4;k++){var v=viz[k];if(v>=0&&v<n&&!fora[v]&&dist(v)<42){fora[v]=1;pil.push(v)}}}
+    var fora=new Uint8Array(n),pil=[]; bd.forEach(function(p){if(!fora[p]&&dist(p)<26){fora[p]=1;pil.push(p)}});
+    while(pil.length){var p=pil.pop(),px=p%W,viz=[px?p-1:-1,px<W-1?p+1:-1,p-W,p+W];for(k=0;k<4;k++){var v=viz[k];if(v>=0&&v<n&&!fora[v]&&dist(v)<26){fora[v]=1;pil.push(v)}}}
     /* contorno suave: o que toca no fundo fica meio transparente e perde a cor do fundo */
     for(k=0;k<n;k++){if(fora[k]){d[k*4+3]=0;continue}var m=k%W;if((m&&fora[k-1])||(m<W-1&&fora[k+1])||(k>=W&&fora[k-W])||(k+W<n&&fora[k+W])){var al=Math.max(.15,Math.min(1,dist(k)/150));d[k*4]=Math.max(0,Math.min(255,(d[k*4]-R*(1-al))/al));d[k*4+1]=Math.max(0,Math.min(255,(d[k*4+1]-G*(1-al))/al));d[k*4+2]=Math.max(0,Math.min(255,(d[k*4+2]-B*(1-al))/al));d[k*4+3]=Math.round(255*al)}}
     x.putImageData(im,0,0);
@@ -3356,10 +3380,10 @@ async function logoParc(i,transp){
     if(x1<x0)throw new Error('A imagem ficou vazia. Use-a sem fundo transparente.');
     var t=document.createElement('canvas');t.width=x1-x0+1;t.height=y1-y0+1;t.getContext('2d').drawImage(c,-x0,-y0);c=t;
   }
-  for(var L=240;L>=80;L-=40){
+  for(var L=lado;L>=lado/3;L-=lado/6){
     var z=Math.min(1,L/Math.max(c.width,c.height)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(c.width*z));o.height=Math.max(1,Math.round(c.height*z));var g=o.getContext('2d');
     if(!transp){g.fillStyle='#fff';g.fillRect(0,0,o.width,o.height)} g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);
-    var u=o.toDataURL('image/webp',.92); if(u.length<150000)return u;
+    var u=o.toDataURL('image/webp',.92); if(u.length<maximo)return u;
   }
   throw new Error('A imagem é demasiado pesada. Use outra.');
 }
@@ -3745,6 +3769,7 @@ var T=[
   ['É preciso conta para ler o QR?','Não. Qualquer telemóvel com câmara o abre.'],
   ['O que mudo em Configurações → Ecrã do QR do cartão?','A mensagem e o título do dia de anos, um aviso que aparece a todos e uma imagem no topo. As mudanças valem logo, sem emitir cartões novos. Carregue em Guardar.'],
   ['Como mostro as parcerias a quem lê o QR?','Em Parcerias, ligue «Mostrar também a quem lê o QR do cartão de sócio». Começa desligado e cada clube decide.'],
+  ['Como ponho publicidade no ecrã do QR?','Em Configurações → Ecrã do QR do cartão, carregue em «Escolher imagem». As margens brancas são retiradas sozinhas e a moldura ajusta-se à imagem. Aparece com a palavra «Publicidade». Se o logótipo vier com um fundo de cor, ligue «Fundo transparente». Se ficar mal, desligue o visto e volta à imagem como era.'],
   ['O QR diz «Cartão substituído» ou «não encontrado».','Substituído: foi emitido um cartão novo e o prazo do antigo acabou.\nNão encontrado: o sócio foi eliminado ou o código não existe.']]],
  ['parcerias','Parcerias',[
   ['Como junto uma parceria?','Em Parcerias, carregue em «Novo parceiro». Preencha o nome, a categoria e a vantagem, e guarde.'],
