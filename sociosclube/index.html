@@ -658,7 +658,7 @@ table.tbl{font-size:15px}
 .fv{display:inline-flex;gap:4px;padding:4px;margin-bottom:14px;border-radius:12px;background:var(--line)}.fv button{min-height:44px;min-width:130px;padding:0 22px;border:0;border-radius:9px;background:none;font-weight:600;color:var(--text-2)}.fv button.on{background:var(--ac);color:#fff}
 @media (max-width:760px){.fv{display:flex}.fv button{flex:1;min-width:0}}
 .cc-l{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.cc-l input{width:56px;height:40px;padding:2px;border:1px solid var(--line-2);border-radius:8px;background:#fff;cursor:pointer}
-.cc-n{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.cc-n input{width:20px;height:20px;flex:none}.cc-m{display:none}.cc-e{display:none;margin-top:6px}@media (max-width:760px){.cc-e{display:block}}.cc-b,.cc-b span{display:flex;gap:6px}#patr th{white-space:nowrap}.nv{padding-top:6px;padding-bottom:6px;line-height:1.25}.em-l{display:block;font-size:14px;overflow-wrap:anywhere;margin-top:2px}.em-t{margin-top:6px;max-width:300px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}.em-x>.small{margin-top:4px}.em-r{display:none}
+.cc-n{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.cc-n input{width:20px;height:20px;flex:none}.cc-m{display:none}.cc-e{display:none;margin-top:6px}@media (max-width:760px){.cc-e{display:block}}.cc-b,.cc-b span{display:flex;gap:6px}#patr th{white-space:nowrap}.nv{padding-top:6px;padding-bottom:6px;line-height:1.25}.ti-l{margin-bottom:10px}.chk.ti{align-items:flex-start;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}.chk.ti b{display:block}.chk.ti small{display:block;font-size:14px;color:var(--text-3);margin-top:2px}.em-l{display:block;font-size:14px;overflow-wrap:anywhere;margin-top:2px}.em-t{margin-top:6px;max-width:300px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}.em-x>.small{margin-top:4px}.em-r{display:none}
 @media (max-width:760px){.cc-m{display:inline;font-size:14px;color:var(--text-2)}#patr .cc-n .chip{white-space:normal;line-height:1.25}#patr thead{display:none}#patr table,#patr tbody{display:block;min-width:0}#patr tr{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;padding:14px 12px;border-bottom:1px solid var(--line)}#patr td{display:block;padding:0;border:0;flex:1 1 100%}#patr td:has(.cc-n){flex:0 1 auto}#patr td:has(.em-o),#patr td:has(.em-n){display:none}.em-r{display:block;font-size:13px;color:var(--text-3);margin-bottom:4px}.em-t{max-width:none}#patr .cc-b{justify-content:flex-end}#patr .cc-b span{margin-right:auto}}
 .s3-ficha .ct .cvira-w,.s2-cm .cvira-w{zoom:1}
 .pag-g{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px;align-items:start}.pag-e{position:sticky;top:0}@media (max-width:980px){.pag-g{grid-template-columns:minmax(0,1fr)}.pag-e{position:static}}
@@ -1634,7 +1634,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='2.10.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='2.11.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 (function(){
   var cur=VER[0], shown=false;
   function num(v){return String(v).split('.').map(function(x){return parseInt(x,10)||0})}
@@ -2818,7 +2818,7 @@ function viewLista(body){
     fic.appendChild(h('div',{class:'fx'},h('h2',{text:s.nome}),h('button',{class:'btn line',type:'button',text:'Fechar',onclick:fecha})));
     var card=cardEl(s,'qrficha'); card.style.boxShadow='0 0 0 1px rgba(22,32,43,.12)'; fic.appendChild(h('div',{class:'ct'},cartaoVivo(card)));
     poeQR(card.querySelector('#qrficha'),qrUrl(s));
-    fic.appendChild(h('div',{class:'s3-est '+c},estEl(s),h('small',{text:c==='ise'?'Não paga quota':c==='ina'?'':!s.validade_quota?'Sem pagamento registado':(c==='ven'?'desde ':'até ')+A.date(s.validade_quota)})));
+    fic.appendChild(h('div',{class:'s3-est '+c},estEl(s),h('small',{text:c==='ise'?isentoTxt(s,'Não paga quota'):c==='ina'?'':!s.validade_quota?'Sem pagamento registado':(c==='ven'?'desde ':'até ')+A.date(s.validade_quota)})));
     if(!ina&&c!=='ise'&&pode)fic.appendChild(h('button',{class:'btn',type:'button',style:{minHeight:'48px',flex:'none'},text:'Registar pagamento',onclick:function(){pagamento(s)}}));
     var dl=h('dl',{class:'s3-dl'}), li=function(t,v){if(v==null||v==='')return;dl.appendChild(h('dt',{text:t}));dl.appendChild(h('dd',null,v))};
     if(s.estado==='ATENÇÃO')li('Estado','Atenção');
@@ -2842,10 +2842,23 @@ function viewLista(body){
   if(!velho&&S.aberta){var on=tb.querySelector('tr.on');if(on)on.scrollIntoView({block:'center'})}
 }
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&S.aberta&&draw.fecha&&!document.querySelector('.ov'))draw.fecha()});
+/* explicação curta dos tipos mais usados; o que vale são os estatutos do clube */
+function tipoDesc(n){
+  var t=normNome(n), D=[[/honor/,'Título dado por mérito ou por serviços ao clube. Costuma ser isento.'],[/benem/,'Ajudou o clube com donativos ou bens de valor. Costuma ser isento.'],[/fundador/,'Esteve na criação do clube. Costuma pagar quota, a não ser que os estatutos digam o contrário.'],
+    [/jove|juven|junior|menor|infant|crianc/,'Menor de 18 anos. Costuma pagar uma quota mais baixa. Aos 18 anos, mude o tipo na ficha para efetivo.'],[/famil/,'Da família de um sócio. Costuma pagar uma quota reduzida.'],[/direc/,'Quem está na Direção. Para os isentar sem mudar o tipo, use Configurações → Direção.'],[/efetiv|efectiv/,'O sócio normal, que se inscreveu. Costuma pagar quota.']];
+  if(/(-|sub|menos de|até)\s*18/i.test(n))t+=' jovem';
+  for(var i=0;i<D.length;i++)if(D[i][0].test(t))return D[i][1]; return '';
+}
+/* porque é que este sócio não paga */
+function motivoIsento(s){
+  if(tipoIsento(s.tipo)){var t=String(s.tipo).toLowerCase();return /^s[óo]cio/.test(t)?t:'sócio '+t}
+  return emDirecaoIsento(s)?'membro da Direção':s.isento?'decisão da Direção':'';
+}
+function isentoTxt(s,a){var m=motivoIsento(s);return a+(m?': '+m:'')}
 function sitTexto(s){
   if(inativo(s))return s.estado==='FALECEU'?'Falecido/a':'Inativo';
   var x=sitOf(s);
-  if(x==='ISENTO')return 'Isento';
+  if(x==='ISENTO')return isentoTxt(s,'Isento');
   if(!s.validade_quota)return 'Sem data de quota';
   return (x==='VENCIDO'?'Venceu em ':'Válida até ')+A.date(s.validade_quota);
 }
@@ -3385,7 +3398,7 @@ function pngCor(x,rr,logo,s,fd,fdi){
   l.forEach(function(t,i){x.fillText(t,20,y-22-(l.length-1-i)*np*1.15,206)});
 }
 function pagamento(s){
-  if(sitOf(s)==='ISENTO'){A.toast('Este sócio é isento de quota.','ok');return}
+  if(sitOf(s)==='ISENTO'){A.toast(isentoTxt(s,'Isento de quota')+'.','ok');return}
   var dp=h('input',{class:'input',type:'date',value:A.today()});
   var per={value:s.periodo_quota||'1ano'}, gp=h('div',{class:'s3-per',role:'group','aria-label':'Período pago'});
   PERIODOS.forEach(function(p){var c=preco(s.tipo,p.k);gp.appendChild(h('button',{type:'button','data-k':p.k,onclick:function(){per.value=p.k;per.onchange();marca()}},h('span',{text:p.t}),c?h('small',{text:A.eur(c)}):null))});
@@ -3497,7 +3510,7 @@ function editSocio(id){
     var t=tipo.value;
     if(tipoIsento(t)){quota.value='Isento'}else{var p=preco(t,per.value);if(fromType||!quota.value||quota.value==='Isento'||!s)quota.value=p?String(p):''}
     if(dp.value)val.value=calcValidade(dp.value,per.value);
-    info.textContent=tipoIsento(t)?'Este tipo de sócio é isento de quota.':'';
+    info.textContent=[tipoDesc(t),tipoIsento(t)?'Neste clube, este tipo não paga quota.':''].filter(Boolean).join(' ');
   }
   tipo.onchange=function(){recalc(true)}; per.onchange=function(){if(!s||true){var p=preco(tipo.value,per.value);if(!tipoIsento(tipo.value))quota.value=p?String(p):''} if(dp.value)val.value=calcValidade(dp.value,per.value)};
   dp.onchange=function(){if(dp.value)val.value=calcValidade(dp.value,per.value)};
@@ -3748,7 +3761,7 @@ function viewCartao(body,id){
     area.innerHTML=''; var s=byId(sel.value); area.style.marginBottom=s?'14px':'0'; if(!s)return;
     var card=cardEl(s,'qrbox'); var info=h('div',{class:'card',style:{flex:'1',minWidth:'240px'}});
     var sit=sitOf(s), val=s.validade_quota?A.date(s.validade_quota):'—';
-    var msg={ISENTO:['info','Isento de quota'],'EM DIA':['ok','Quota em dia — válida até '+val],'A TERMINAR':['warn','A terminar em '+val],VENCIDO:['bad','Quota vencida (validade: '+val+')']}[sit];
+    var msg={ISENTO:['info',isentoTxt(s,'Isento de quota')],'EM DIA':['ok','Quota em dia — válida até '+val],'A TERMINAR':['warn','A terminar em '+val],VENCIDO:['bad','Quota vencida (validade: '+val+')']}[sit];
     info.appendChild(h('h3',{text:'Dados do sócio'}));
     info.appendChild(h('div',{class:'chip '+msg[0],style:{display:'block',padding:'8px 12px',borderRadius:'10px',marginBottom:'12px',fontSize:'12.5px'},text:msg[1]}));
     var P={'1mes':'1 Mês','3meses':'3 Meses','6meses':'6 Meses','9meses':'9 Meses','1ano':'1 Ano'};
@@ -3788,7 +3801,7 @@ var CARD_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 function cartaoModal(s){
   var card=cardEl(s,'qrmodal');
   var sit=sitOf(s), val=s.validade_quota?A.date(s.validade_quota):'—';
-  var mm={ISENTO:['info','Isento de quota'],'EM DIA':['ok','Quota em dia — válida até '+val],'A TERMINAR':['warn','A terminar em '+val],VENCIDO:['bad','Quota vencida (validade: '+val+')']}[sit];
+  var mm={ISENTO:['info',isentoTxt(s,'Isento de quota')],'EM DIA':['ok','Quota em dia — válida até '+val],'A TERMINAR':['warn','A terminar em '+val],VENCIDO:['bad','Quota vencida (validade: '+val+')']}[sit];
   var wrap=h('div',{class:'s2-cm'},h('div',{class:'cv'},cartaoVivo(card)));
   if(mm&&!inativo(s))wrap.appendChild(h('div',{class:'chip '+mm[0],style:{display:'block',padding:'6px 12px',borderRadius:'10px',fontSize:'12.5px',textAlign:'center'},text:mm[1]}));
   wrap.appendChild(h('div',{class:'bt'},
@@ -3970,10 +3983,11 @@ function cfgQuotas(c){
   card1.appendChild(h('div',{class:'toolbar',style:{marginBottom:0}},nt,h('button',{class:'btn line',text:'+ Adicionar tipo',onclick:async function(){
     var n=nt.value.trim().toUpperCase(); if(!n)return A.toast('Escreva o nome do tipo.','bad'); if(tipos.indexOf(n)>=0)return A.toast('Esse tipo já existe.','bad');
     try{var r=await A.insert('socios_tipos',{nome:n,ordem:S.tipos.length,isento:false,inscricao_publica:false});S.tipos.push(r[0]);A.log('config:tipo+',n);A.toast('Tipo criado.','ok');cfgQuotas(c)}catch(e){A.toast(e.message,'bad')}}})));
-  var card2=h('div',{class:'card',style:{marginBottom:'14px'}},h('h3',{text:'Isenção de quotas por tipo'}),h('p',{class:'muted small',style:{marginBottom:'10px'},text:'Sócios destes tipos nunca aparecem como vencidos — ficam sempre "Isento".'}));
-  var checks={};var wrap=h('div',{style:{display:'flex',flexWrap:'wrap',gap:'10px',marginBottom:'12px'}});
-  S.tipos.forEach(function(t){var cb=h('input',{type:'checkbox'});cb.checked=!!t.isento;checks[t.nome]=cb;wrap.appendChild(h('label',{class:'chip mute',style:{padding:'8px 14px',display:'flex',gap:'7px',alignItems:'center',fontSize:'13px'}},cb,t.nome))});
+  var card2=h('div',{class:'card',style:{marginBottom:'14px'}},h('h3',{text:'Isenção de quotas por tipo'}),h('p',{class:'muted small',style:{marginBottom:'10px'},text:'Ponha o visto nos tipos que não pagam quota. Os sócios desses tipos ficam sempre «Isento». As explicações dizem o que é habitual: quem decide são os estatutos do clube.'}));
+  var checks={};var wrap=h('div',{class:'ti-l'});
+  S.tipos.forEach(function(t){var cb=h('input',{type:'checkbox'});cb.checked=!!t.isento;checks[t.nome]=cb;var d=tipoDesc(t.nome);wrap.appendChild(h('label',{class:'chk ti'},cb,h('span',null,h('b',{text:t.nome}),d?h('small',{text:d}):null)))});
   card2.appendChild(wrap);
+  card2.appendChild(h('p',{class:'muted small',style:{marginBottom:'12px'},text:'Para isentar uma só pessoa, ponha o visto «Isento de quotas» na ficha dela.'}));
   card2.appendChild(h('button',{class:'btn',text:'Guardar regra de isenção',onclick:async function(){
     try{for(var i=0;i<S.tipos.length;i++){var t=S.tipos[i];if(!!t.isento!==checks[t.nome].checked){await A.update('socios_tipos','nome=eq.'+encodeURIComponent(t.nome),{isento:checks[t.nome].checked});t.isento=checks[t.nome].checked}}
       A.log('config:isenção','','tipos isentos: '+S.tipos.filter(function(t){return t.isento}).map(function(t){return t.nome}).join(', '));A.toast('Regra de isenção guardada.','ok')}catch(e){A.toast(e.message,'bad')}}}));
@@ -4187,7 +4201,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 var A=window.ARCA,h=A.h;
 var T=[
  ['inicio','Primeiros passos',[
-  ['Por onde começo?','1. Carregue no seu nome, em baixo no menu, e depois em Aspeto. Ponha o logótipo, o nome e a cor do clube.\n2. Em Configurações → Quotas e tipos, defina os tipos de sócio e os preços.\n3. Em Configurações → Associação, preencha os contactos, e em Pagamentos, o MB WAY, o IBAN ou o numerário.\n4. Crie os sócios em «Novo sócio» ou importe a lista de um Excel.\n5. Em Configurações → Dados e registo, ligue a cópia automática.\n6. Em Cartões, escolha o fundo do cartão.'],
+  ['Por onde começo?','1. Carregue no seu nome, em baixo no menu, e depois em Aspeto. Ponha o logótipo, o nome e a cor do clube.\n2. Em Configurações → Quotas e tipos, defina os tipos de sócio, quem fica isento e os preços.\n3. Em Configurações → Associação, preencha os contactos, e em Pagamentos, o MB WAY, o IBAN ou o numerário.\n4. Crie os sócios em «Novo sócio» ou importe a lista de um Excel.\n5. Em Configurações → Dados e registo, ligue a cópia automática.\n6. Em Cartões, escolha o fundo do cartão.\n7. Em Parceiros e patrocínios, junte as empresas que dão vantagens aos sócios ou que apoiam o clube.'],
   ['Para que serve cada botão do menu?','Início: o que há para tratar hoje.\nSócios: a lista e a ficha de cada sócio.\nCartões: ver, imprimir e partilhar cartões, e escolher o fundo.\nVerificar cartão: confirmar se um sócio tem a quota em dia.\nParceiros e patrocínios: empresas que dão vantagens aos sócios, que apoiam o clube, ou as duas coisas.\nConfigurações: preços, Direção, dados do clube, mensagens, ecrã do QR e cópias.\nAjuda: esta página.\nO seu nome: Definições, Aspeto, Atualizar, Bloquear, Sair e Ecrã inteiro.'],
   ['Não encontro um botão no telemóvel.','No telemóvel, o menu fica em baixo com Início, Sócios e Verificar. O resto está em «Mais»: Cartões, Parceiros e patrocínios, Configurações, Ficha de inscrição, Ajuda e as opções da conta. O botão Exportar está em Sócios, dentro de Filtros.'],
   ['Só vejo ícones no menu. É normal?','Sim. Numa janela estreita o menu encolhe. Passe o rato num ícone para ver o nome, ou alargue a janela.'],
@@ -4195,13 +4209,13 @@ var T=[
   ['Duas pessoas podem usar a aplicação ao mesmo tempo?','Sim, cada uma com a sua conta. Para ver já o que um colega mudou, carregue em «Atualizar lista», no fundo da lista de sócios.'],
   ['Funciona sem internet?','Não. Precisa de internet para abrir e para guardar.']]],
  ['ecra','Página Início',[
-  ['O que aparece em «Para tratar»?','Inscrições online por confirmar, quotas vencidas, quotas que terminam nos próximos 30 dias, sócios sem data de quota, aniversários e parcerias a acabar. Cada grupo mostra os primeiros nomes.'],
+  ['O que aparece em «Para tratar»?','Inscrições online por confirmar, quotas vencidas, quotas que terminam nos próximos 30 dias, sócios sem data de quota, aniversários, e parcerias e patrocínios a acabar. Cada grupo mostra os primeiros nomes.'],
   ['O que faz o botão «Avisar»?','Deixa escolher WhatsApp, email ou SMS e abre a mensagem já escrita. É a pessoa que carrega em enviar. O botão só aparece se o sócio tiver contacto. Para email e SMS é também preciso a autorização na ficha.'],
   ['O que faz «Registar pagamento» no Início?','O mesmo que na ficha: guarda o pagamento e calcula a nova validade. Depois o sócio sai da lista.'],
   ['O que faz «Ver os … com quota vencida»?','Abre a página Sócios já filtrada, com todos os desse grupo.'],
   ['O que acontece se carregar no nome de um sócio?','Abre a ficha dele na página Sócios.'],
   ['Para que servem as linhas Em dia, A terminar, Vencidos e Isentos?','Mostram quantos sócios ativos há em cada estado. Carregue numa para ver quem são.'],
-  ['O que conta «Quotas pagas»?','Soma todos os pagamentos registados este ano. Dos pagamentos feitos antes de 27/12/2026, só conta o último de cada sócio, porque até aí a aplicação não guardava os anteriores. Passe o rato numa barra para ver o valor do mês.'],
+  ['O que conta «Quotas pagas»?','Soma todos os pagamentos registados este ano. Dos pagamentos feitos antes de 27/12/2026, só conta o último de cada sócio, porque até aí a aplicação não guardava os anteriores. Os isentos não entram, porque não pagam. Passe o rato numa barra para ver o valor do mês.'],
   ['Como dou os parabéns a um sócio?','No dia de anos aparece no Início. «Dar os parabéns» abre a mensagem já escrita. «Marcar como enviado» avisa os colegas de que já foi feito.']]],
  ['lista','Sócios: lista e ficha',[
   ['Como crio um sócio?','Carregue em «Novo sócio» e preencha o nome. O número já vem sugerido, mas pode mudá-lo. Se já pagou, preencha a data do último pagamento e o período: a validade é calculada sozinha.'],
@@ -4225,8 +4239,7 @@ var T=[
   ['Enganei-me num pagamento. Como corrijo?','Na ficha, em «Pagamentos», carregue em «Ver todos» e depois em «Anular». A quota volta ao pagamento anterior e pode registar o certo. Para acertar só um pormenor do último, use Editar.'],
   ['O valor sugerido está errado.','Pode escrever outro valor nesse pagamento. Para mudar o que é sugerido, vá a Configurações → Quotas e tipos → Preços e carregue em «Guardar preços».'],
   ['Mudar o preço altera pagamentos antigos?','Não. Só muda o valor sugerido daí em diante e o que aparece na ficha de inscrição.'],
-  ['O que querem dizer os estados?','Em dia: quota válida.\nA terminar: faltam 30 dias ou menos.\nVencido: passou a validade, ou nunca foi registado um pagamento.\nIsento: não paga quota.'],
-  ['Como isento alguém de pagar?','Um só sócio: na ficha dele, em Editar, marque «Isento de quotas».\nUm tipo inteiro (ex.: Honorário): Configurações → Quotas e tipos → Isenção de quotas por tipo.\nA Direção: Configurações → Direção, opção de isenção automática.'],
+  ['O que querem dizer os estados?','Em dia: quota válida.\nA terminar: faltam 30 dias ou menos.\nVencido: passou a validade, ou nunca foi registado um pagamento.\nIsento: não paga quota. O motivo aparece na ficha.'],
   ['A aplicação guarda todos os pagamentos de cada sócio?','Sim. Na ficha, em «Pagamentos», carregue em «Ver todos»: aparece a data, o valor, o período, a forma de pagamento e quem registou. Também vai nas cópias e no Excel. Dos pagamentos anteriores a 27/12/2026 só há o último de cada sócio. A aplicação não emite recibos.'],
   ['Posso registar um pagamento antigo?','Sim. Escreva a data em que foi pago. Se for mais antigo do que o último, fica no histórico e a validade da quota não muda.'],
   ['Se eliminar um sócio, os pagamentos desaparecem?','Não. As quotas recebidas continuam nas contas do clube, com o número e o nome.'],
@@ -4235,6 +4248,15 @@ var T=[
   ['Para que serve a página de pagamento?','É um link que vai na mensagem. O sócio abre-o no telemóvel e copia o número MB WAY, a referência ou o IBAN com um toque.'],
   ['A quota fica paga sozinha quando o sócio paga?','Não. O clube confirma que recebeu e carrega em «Registar pagamento». A aplicação não está ligada ao banco nem ao MB WAY.'],
   ['De onde vem o valor que aparece na mensagem?','Dos preços em Configurações → Quotas e tipos, conforme o tipo de sócio e o período. Se não houver preço, usa o valor da última quota. Sem nenhum dos dois, não aparece valor.']]],
+ ['tipos','Tipos de sócio e isentos',[
+  ['Que tipos de sócio existem?','Cada clube cria os que quiser. Os mais usados:\nEfetivo: o sócio normal, que se inscreveu.\nFundador: esteve na criação do clube. É um facto histórico, por isso não entram novos.\nHonorário: recebeu o título por mérito ou por serviços ao clube.\nBenemérito: ajudou com donativos ou bens de valor.\nJovem: tem menos de 18 anos.'],
+  ['Quem deve ficar isento, o fundador ou o honorário?','O habitual é o honorário ser isento, porque o título é uma homenagem, e o fundador pagar quota como um efetivo. Quem decide são os estatutos do clube ou a Assembleia. A aplicação já vem assim, e pode mudar em Configurações → Quotas e tipos.'],
+  ['Exemplos: quem paga e quem não paga?','Ana, efetiva: paga a quota normal.\nBruno, fundador: paga como a Ana. Se os estatutos isentarem os fundadores, ponha o visto no tipo Fundador.\nCarla, honorária: não paga. O tipo Honorário tem o visto.\nDuarte, sócio jovem com 15 anos: paga o preço que puser no tipo Jovem.\nEva, tesoureira: não paga enquanto estiver na Direção, se a isenção da Direção estiver ligada.\nFilipe, efetivo a quem a Direção perdoou a quota: ponha o visto «Isento de quotas» só na ficha dele.'],
+  ['Como isento alguém de pagar?','Um tipo inteiro: Configurações → Quotas e tipos → Isenção de quotas por tipo. Ponha o visto e carregue em «Guardar regra de isenção».\nUma só pessoa: na ficha dela, em Editar, ponha o visto «Isento de quotas».\nA Direção: Configurações → Direção, na opção de isenção automática.'],
+  ['Como sei porque é que um sócio está isento?','A ficha diz o motivo, por exemplo «Não paga quota: sócio honorário», «membro da Direção» ou «decisão da Direção». Também aparece ao abrir o cartão na aplicação. Quem lê o QR vê só que está isento, sem o motivo.'],
+  ['Como crio o sócio jovem, para menores de 18 anos?','1. Em Configurações → Quotas e tipos, escreva o nome, por exemplo SÓCIO JOVEM, e carregue em «+ Adicionar tipo».\n2. Mais abaixo, em Preços, escreva a quota desse tipo e guarde. Se não pagar nada, ponha antes o visto em Isenção de quotas por tipo.\n3. Se os jovens se puderem inscrever pela internet, ponha o visto em Tipos na ficha de inscrição pública.'],
+  ['O sócio jovem passa a efetivo sozinho aos 18 anos?','Não. Quando fizer 18 anos, abra a ficha, carregue em Editar e mude o tipo para Efetivo. O Início mostra quem faz anos, o que ajuda a lembrar. A quota já paga vale até ao fim.'],
+  ['Se tirar um tipo, o que acontece aos sócios?','Ficam com o tipo que tinham. Só deixa de aparecer para sócios novos.']]],
  ['cartao','Cartões',[
   ['Como faço o cartão de um sócio?','Na ficha do sócio, carregue em Cartão. Ou abra Cartões no menu e escolha o sócio.'],
   ['O que faz cada botão do cartão?','Imprimir: abre o cartão pronto a imprimir, com marcas de corte.\nGuardar imagem: descarrega o cartão em PNG.\nPartilhar imagem: envia o cartão pelas aplicações do aparelho.\nCopiar link do cartão: copia um endereço que abre só o cartão, para enviar ao sócio.'],
@@ -4245,7 +4267,9 @@ var T=[
   ['Como ponho verso no cartão?','Em Cartões, carregue em «Verso» e ligue «Usar verso no cartão». É opcional. No início usa o fundo da frente. Só existe nos planos pagos.'],
   ['Posso mudar os textos do verso?','Sim. «Texto de cima» e «Texto de baixo» são livres. Se os deixar vazios, aparece o nome do clube em cima e «Publicidade» em baixo. Também pode mudar a cor da moldura; «Automática» volta à cor do texto.'],
   ['O verso pode ter um fundo diferente da frente?','Sim. Em Cartões → Verso, em «Fundo do verso», escolha «Fundo próprio» e depois o modelo e a cor. A partir daí, mudar a frente não altera o verso. «Igual à frente» volta a usar o mesmo fundo nos dois lados.'],
-  ['Como é que o sócio vê o cartão virtual?','Com o link que lhe enviar em «Copiar link do cartão». Abre só o cartão, sem o estado da quota. O sócio pode guardá-lo no telemóvel e mostrá-lo, e quem o atende lê o QR. Carrega no cartão para ver o verso e volta a carregar para ver a frente. Carregar num logótipo abre a página da empresa num separador novo.'],
+  ['Como é que o sócio vê o cartão virtual?','Com o link que lhe enviar em «Copiar link do cartão». Abre só o cartão, sem o estado da quota. Quem o recebe não precisa de conta. O sócio pode guardá-lo no telemóvel e mostrá-lo, e quem o atende lê o QR. Carrega no cartão para ver o verso e volta a carregar para ver a frente. Carregar num logótipo abre a página da empresa num separador novo.'],
+  ['Qual é a diferença entre o link do cartão e o QR?','O link do cartão é para o sócio: abre só o cartão.\nO QR é para o estabelecimento ou para a porta: abre o resultado, com a quota em dia ou vencida.'],
+  ['Já tinha enviado um link do cartão antes de 27/12/2026. Ainda serve?','Abre, mas mostra o resultado da quota em vez do cartão. Carregue em «Copiar link do cartão» e envie o novo. Os cartões impressos continuam iguais.'],
   ['Como imprimo a frente e o verso?','Carregue em Imprimir e escolha «Frente e verso». Saem lado a lado: recorte por fora, dobre ao meio pelas marcas tracejadas e ponha na saqueta. Também pode imprimir só um dos lados.'],
   ['O cartão sai com o tamanho errado.','Na janela de impressão escolha 100% ou «Tamanho real», sem ajustar à página. O cartão mede 85,6 × 54 mm.'],
   ['O fundo do cartão sai em branco na impressora.','Na janela de impressão, abra «Mais definições» e ligue «Gráficos de fundo».'],
@@ -4254,35 +4278,36 @@ var T=[
   ['Tenho de emitir outro cartão quando a quota é renovada?','Não. O QR mostra sempre o estado atual.']]],
  ['verificar','Verificar e ecrã do QR',[
   ['Como verifico um cartão à entrada?','Leia o QR com a câmara do telemóvel: abre uma página com o estado da quota. Ou use «Verificar cartão» no menu e escreva o número do sócio.'],
-  ['O que posso escrever em «Verificar cartão»?','O número do sócio, o código do cartão ou o endereço completo que o QR abre. Depois carregue em Verificar.'],
+  ['O que posso escrever em «Verificar cartão»?','O número do sócio, o código do cartão ou o endereço completo do QR ou do cartão. Depois carregue em Verificar.'],
   ['O que vê quem lê o QR do cartão?','O resultado para o estabelecimento ou para a porta: o nome, o número, o tipo, a validade e o estado da quota. O cartão em si não aparece aqui. Nunca aparecem contactos, NIF nem morada.'],
   ['É preciso conta para ler o QR?','Não. Qualquer telemóvel com câmara o abre.'],
   ['O que mudo em Configurações → Ecrã do QR do cartão?','A mensagem e o título do dia de anos e um aviso que aparece a todos. O patrocinador do topo escolhe-se em Parceiros e patrocínios. As mudanças valem logo, sem emitir cartões novos. Carregue em Guardar.'],
   ['Como mostro as parcerias a quem lê o QR?','Já aparecem sozinhas, no botão PARCERIAS, se houver alguma ativa. Em Parceiros e patrocínios pode desligar o botão.'],
   ['Como ponho um patrocinador no topo da leitura do QR?','Em Parceiros e patrocínios, ponha o visto «No QR» nessa empresa, ou «Aparece no topo da leitura do QR» na ficha dela. É um lugar exclusivo: só cabe um. Se já lá estiver outro, a aplicação pergunta se quer trocar. Pode dar-lhe uma data de fim, só para o QR. Aparece com a palavra «Publicidade», e carregar no logótipo abre a página da empresa.'],
+  ['Tinha enviado uma imagem para o topo do QR. Onde está?','Continua a aparecer até a remover ou escolher um patrocinador. Em Configurações → Ecrã do QR do cartão, carregue em «Remover imagem». Já não se enviam imagens por aí: o logótipo vem da ficha da empresa.'],
   ['O QR diz «Cartão substituído» ou «não encontrado».','Substituído: foi emitido um cartão novo e o prazo do antigo acabou.\nNão encontrado: o sócio foi eliminado ou o código não existe.']]],
- ['patrocinios','Patrocínios',[
-  ['Onde vejo só quem apoia o clube?','Em Parceiros e patrocínios, carregue em «Apoiam o clube». Mostra o logótipo, o link e as datas de cada um, e as setas para mudar a ordem. O cartão de sócio vai buscar daqui quem tiver o visto. Existe nos planos pagos.'],
+ ['parcerias','Parceiros e patrocínios',[
+  ['Para que serve a página Parceiros e patrocínios?','Junta numa só lista todas as empresas e entidades ligadas ao clube. Em cima pode ver «Todas», só as que «Dão vantagens» ou só as que «Apoiam o clube». Nos planos sem patrocínios, a página chama-se Parcerias.'],
   ['Qual é a diferença entre parceria e patrocínio?','Parceria é quem dá vantagens aos sócios. Patrocínio é quem apoia o clube. Na ficha da empresa, ponha um visto, o outro ou os dois.'],
-  ['Uma empresa é parceira e também patrocina. Tenho de a criar duas vezes?','Não. Abra a ficha e ponha os dois vistos: «Dá vantagens aos sócios» e «Apoia o clube». O nome, o logótipo e o link são os mesmos nos dois lados.'],
-  ['O que faz «Juntar»?','Aparece quando a mesma empresa foi criada duas vezes, como parceira e como patrocinadora. Passa a ter uma só ficha, e as condições e as datas mantêm-se.'],
-  ['Onde ponho o valor do patrocínio?','O valor não se escreve aqui nem aparece nas páginas públicas ou no cartão. É tratado à parte, nas contas do clube.'],
-  ['Como junto um patrocínio?','Carregue em «Nova empresa» e ponha o visto «Apoia o clube». Ponha o nome, o logótipo, o site ou a rede social e, se quiser, as datas. Se a empresa já tem ficha, carregue em Editar e ponha lá o visto.'],
-  ['Como ponho um patrocinador no cartão?','Ponha o visto na coluna «No cartão». Aparecem até 6. O verso tem de estar ligado em Cartões → Verso.'],
-  ['Para que servem as duas datas de fim?','«Fim do patrocínio» é quando acaba o apoio ao clube. «Aparece no cartão até» é só para o cartão, e pode acabar mais cedo. Se a deixar vazia, aparece enquanto durar o patrocínio.'],
-  ['E se puser o visto em mais de 6?','Aparecem os primeiros da lista e os outros ficam «Em espera». Quando um sai, entra o seguinte sozinho. As setas mudam a ordem.'],
-  ['A aplicação avisa quando um patrocínio acaba?','Sim. O Início mostra os que acabam nos próximos 30 dias e os que acabaram há pouco, para falar com a empresa.'],
-  ['Os patrocínios mudam nos cartões já impressos?','Não, só no cartão virtual. Antes de imprimir a frente e o verso, a aplicação avisa se algum acabar nos próximos 90 dias.'],
-  ['Quem apoia o clube tem uma página pública?','Sim. Em Parceiros e patrocínios, «Links públicos» mostra o endereço, para copiar ou pôr no site. A página mostra todos os que apoiam, e não só os 6 do cartão. «Imprimir» faz uma folha A4 com os logótipos e o QR.']]],
- ['parcerias','Parcerias',[
-  ['Como junto uma parceria?','Em Parceiros e patrocínios, carregue em «Nova empresa» e ponha o visto «Dá vantagens aos sócios». Preencha o nome, a categoria e as condições, e guarde.'],
-  ['Como ponho o logótipo de um parceiro?','Abra a ficha e carregue em «Escolher imagem». O fundo é retirado sozinho. Se ficar mal, tire o visto «Tirar o fundo e as margens». «Tirar» remove o logótipo. No fim, carregue em Guardar.'],
-  ['Para que serve a data em que acaba?','Sem renovação automática, a parceria deixa de aparecer aos sócios no dia seguinte a essa data. Na lista fica como «Terminada» até a renovar ou eliminar. O Início avisa 30 dias antes.'],
+  ['Como junto uma empresa?','Carregue em «Nova empresa». Escreva o nome, escolha o logótipo e, se houver, o site ou a rede social. Depois ponha os vistos:\n«Dá vantagens aos sócios»: abre a categoria, as condições e a data de fim.\n«Apoia o clube»: abre as datas do patrocínio e os vistos do cartão e do QR.\nPode pôr os dois. No fim, carregue em Guardar.'],
+  ['Exemplo: a farmácia faz 10% aos sócios e também patrocina o clube.','Crie uma só ficha com os dois vistos. Nas condições escreva «10% de desconto com o cartão de sócio». No patrocínio ponha as datas e, se quiser, «No cartão» e «No QR». Se um dia deixar de patrocinar, tire só o visto «Apoia o clube»: o desconto continua à vista dos sócios.'],
+  ['Diz que já existe uma ficha dessa empresa.','Feche a janela, procure a empresa em «Todas», carregue em Editar e ponha lá o visto que falta.'],
+  ['O que faz «Juntar»?','Aparece quando a mesma empresa foi criada duas vezes, como parceira e como patrocinadora. Passa a ter uma só ficha, e as condições e as datas mantêm-se. O nome, o logótipo e o link passam a ser os do patrocínio.'],
+  ['Como ponho o logótipo de uma empresa?','Abra a ficha e carregue em «Escolher imagem». O fundo é retirado sozinho. Se ficar mal, tire o visto «Tirar o fundo e as margens». «Tirar» remove o logótipo. No fim, carregue em Guardar.'],
+  ['Para que serve o fim da parceria?','Sem renovação automática, a parceria deixa de aparecer aos sócios no dia seguinte a essa data. Na lista fica como «Terminada» até a renovar ou eliminar. O Início avisa 30 dias antes.'],
   ['O que faz «Renovação automática»?','A parceria continua à vista mesmo depois da data. Se um dia acabar, tire o visto «Dá vantagens aos sócios».'],
   ['Como renovo uma parceria terminada?','Carregue em Editar, escreva a nova data e guarde.'],
-  ['Qual é a diferença entre tirar o visto e eliminar?','Sem o visto, a parceria deixa de aparecer aos sócios mas fica na lista. Eliminar apaga a empresa de vez, também dos patrocínios.'],
+  ['Qual é a diferença entre tirar o visto e eliminar?','Sem o visto, a empresa deixa de aparecer desse lado, mas as condições e as datas ficam guardadas para quando o voltar a pôr. Eliminar apaga a empresa de vez, dos dois lados.'],
+  ['Como ponho um patrocinador no cartão?','Ponha o visto na coluna «No cartão». Aparecem até 6. O verso tem de estar ligado em Cartões → Verso.'],
+  ['E se puser o visto em mais de 6?','Aparecem os primeiros da lista e os outros ficam «Em espera». Quando um sai, entra o seguinte sozinho. As setas, em «Apoiam o clube», mudam a ordem.'],
+  ['Como ponho um patrocinador no topo do QR?','Ponha o visto na coluna «No QR». É um lugar exclusivo: só cabe um de cada vez, e a aplicação pergunta antes de trocar.'],
+  ['Para que servem as datas de fim do patrocínio?','«Fim do patrocínio» é quando acaba o apoio ao clube. «Aparece no cartão até» e «Aparece no QR até» são só para esses lugares e podem acabar mais cedo. Se as deixar vazias, aparece enquanto durar o patrocínio.'],
+  ['A aplicação avisa quando um patrocínio acaba?','Sim. O Início mostra os que acabam nos próximos 30 dias e os que acabaram há pouco, para falar com a empresa.'],
+  ['Os patrocínios mudam nos cartões já impressos?','Não, só no cartão virtual. Antes de imprimir a frente e o verso, a aplicação avisa se algum acabar nos próximos 90 dias.'],
+  ['Onde ponho o valor do patrocínio?','O valor não se escreve aqui nem aparece nas páginas públicas ou no cartão. É tratado à parte, nas contas do clube.'],
   ['O que faz «Links públicos»?','Mostra os endereços das páginas de parcerias e de apoios do clube, com botões para copiar, abrir, imprimir a lista e guardar o QR. Abre sem palavra-passe.'],
-  ['O que são os botões PARCERIAS e APOIOS?','Aparecem a quem lê o QR do cartão, por baixo do resultado, e abrem as duas páginas públicas. Só aparecem se houver o que mostrar. Pode desligar cada um em Parceiros e patrocínios.']]],
+  ['O que são os botões PARCERIAS e APOIOS?','Aparecem a quem lê o QR do cartão, por baixo do resultado, e abrem as duas páginas públicas. Só aparecem se houver o que mostrar. Pode desligar cada um em Parceiros e patrocínios.'],
+  ['Como imprimo a lista das parcerias ou dos apoios?','Carregue em Imprimir e escolha qual. Sai uma folha A4 com o logótipo do clube, a lista e o QR da página pública. As parcerias levam as condições. Os apoios levam só o logótipo e o nome.']]],
  ['inscricao','Inscrição online',[
   ['Onde está o link para as pessoas se inscreverem?','Em Sócios, carregue em «Ficha de inscrição». No telemóvel, está em «Mais». O link abre sem conta nem palavra-passe e é só do vosso clube.'],
   ['Posso ter um link mais curto?','Sim. O link acaba com o nome do clube, por exemplo gerirmais.com/inscricao/?dab. Em baixo, em «Nome do clube no link», escreva a sigla ou o nome e carregue em Mudar. Os cartazes já feitos com o nome antigo deixam de funcionar. O link de entrada do clube também muda.'],
@@ -4299,8 +4324,7 @@ var T=[
   ['Como faço aparecer o IBAN e o MB WAY nas mensagens?','Preencha-os em Configurações → Pagamentos, ponha o visto «Mostrar ao sócio» e carregue em Guardar. À direita vê o texto tal como o sócio o recebe.'],
   ['Posso enviar uma mensagem a todos de uma vez?','Não. As mensagens são preparadas uma a uma.']]],
  ['config','Configurações',[
-  ['O que há em «Quotas e tipos»?','Tipos de sócio: criar com «+ Adicionar tipo» e tirar com ×.\nIsenção por tipo: tipos que nunca pagam.\nTipos na ficha pública: os que se podem escolher na inscrição online.\nPreços: um por tipo e por período.\nModalidades: a lista usada nas fichas.\nCada parte com botão Guardar precisa que o carregue.'],
-  ['Se tirar um tipo, o que acontece aos sócios?','Ficam com o tipo que tinham. Só deixa de aparecer para sócios novos.'],
+  ['O que há em «Quotas e tipos»?','Tipos de sócio: criar com «+ Adicionar tipo» e tirar com ×.\nIsenção por tipo: tipos que nunca pagam, com a explicação de cada um.\nTipos na ficha pública: os que se podem escolher na inscrição online.\nPreços: um por tipo e por período.\nModalidades: a lista usada nas fichas.\nCada parte com botão Guardar precisa que o carregue.'],
   ['O que há em «Direção»?','Os cargos e quem os ocupa. Use «+ Adicionar cargo», escolha o sócio e carregue em Guardar. As setas mudam a ordem. Pode ligar ou desligar a isenção automática de quem tem cargo.'],
   ['O que há em «Associação»?','Os dados do clube: nome e contactos. As formas de pagamento estão no separador Pagamentos. Há também um atalho para o Aspeto.'],
   ['Como mudo o logótipo, o nome ou a cor?','Carregue no seu nome → Aspeto. O logótipo pode ser PNG, JPG, WEBP ou SVG. A cor guarda-se ao carregar nela. O nome precisa do botão «Guardar nome».'],
@@ -4309,14 +4333,14 @@ var T=[
  ['dados','Cópias, importar e exportar',[
   ['Como ligo a cópia automática?','1. Num computador com Chrome ou Edge, abra Configurações → Dados e registo.\n2. Em «Email do administrador das cópias», escolha a conta da pessoa responsável.\n3. Essa pessoa entra com a sua conta no computador dela e carrega em «Escolher pasta».\n4. Cria uma pasta só para as cópias e aceita o pedido do navegador.'],
   ['Quando é feita a cópia automática?','Uns segundos depois de cada alteração dessa pessoa e a cada 30 minutos, enquanto tiver a aplicação aberta. Fica uma cópia por dia e guardam-se as últimas 30.'],
-  ['A cópia automática também guarda em Excel?','Sim, se o visto «Guardar também um ficheiro Excel» estiver ligado. Ficam dois ficheiros com o mesmo nome: o Excel (.xlsx) serve para consultar e tem os sócios, as parcerias e os preços. O outro (.json) é o que serve para repor tudo. Não o apague.'],
+  ['A cópia automática também guarda em Excel?','Sim, se o visto «Guardar também um ficheiro Excel» estiver ligado. Ficam dois ficheiros com o mesmo nome: o Excel (.xlsx) serve para consultar e tem os sócios, os pagamentos, as parcerias, os patrocínios e os preços. O outro (.json) é o que serve para repor tudo. Não o apague.'],
   ['O Excel da cópia não está atualizado.','Provavelmente estava aberto. Feche-o e carregue em «Copiar agora». Não escreva nesse ficheiro: a cópia seguinte substitui-o.'],
-  ['Como exporto todos os sócios para Excel?','Carregue em «Exportar para Excel». Saem todos os sócios, as parcerias e os preços.'],
+  ['Como exporto todos os sócios para Excel?','Carregue em «Exportar para Excel». Saem todos os sócios, os pagamentos, as parcerias, os patrocínios e os preços.'],
   ['Aparece «A cópia automática está em pausa».','O navegador quer voltar a pedir autorização. Carregue em «Retomar» e aceite.'],
   ['A cópia automática falhou.','A mensagem diz o motivo: pasta apagada ou com outro nome, disco cheio, ou falta de internet. Resolva e carregue em «Tentar outra vez», ou escolha «Outra pasta».'],
   ['O que fazem «Copiar agora», «Mudar de pasta» e «Desligar»?','Copiar agora: grava já uma cópia.\nMudar de pasta: passa a gravar noutro sítio.\nDesligar: para a cópia automática neste computador. As cópias já feitas ficam.'],
   ['Não aparece o botão para escolher a pasta.','A conta escolhida tem de ser a que está aberta. Só funciona no computador, com Chrome ou Edge. No telemóvel use «Guardar cópia».'],
-  ['O que faz «Guardar cópia»?','Descarrega um ficheiro com os sócios, os preços, as definições e o logótipo. Não inclui as contas de acesso. Precisa de ser administrador.'],
+  ['O que faz «Guardar cópia»?','Descarrega um ficheiro com os sócios, os pagamentos, os parceiros e patrocínios, os preços, as definições e o logótipo. Não inclui as contas de acesso. Precisa de ser administrador.'],
   ['Como recupero sócios apagados por engano?','Carregue em «Repor uma cópia» e escolha o ficheiro. Só acrescenta os números que faltam. Os sócios que já lá estão não mudam.'],
   ['Como importo os sócios de um Excel?','Carregue em «Escolher ficheiro». Aceita Excel e CSV. A primeira linha deve ter os títulos: Nº, Nome, Tipo, NIF, Email, Telemóvel, Validade. Antes de importar, a aplicação pede confirmação. Quem já existe não é alterado.'],
   ['A importação diz que não encontrou uma coluna.','Falta o título «Nome» ou «Nº» na primeira linha do ficheiro. Escreva-o e tente outra vez.'],
@@ -4338,7 +4362,7 @@ var T=[
   ['Porque é que a aplicação me pôs fora?','A sessão termina após 30 minutos sem atividade, para proteger os dados. Um minuto antes aparece um aviso com «Continuar».'],
   ['O que são as duas opções no ecrã de entrada?','Computador partilhado: ao sair, apaga o que ficou guardado nesse navegador.\nManter sessão: não pede a palavra-passe de cada vez. Use-a só no seu computador.'],
   ['O que acontece quando o ano grátis acaba?','O Início avisa 30 dias antes. Depois pode consultar tudo, mas não alterar. Nada é apagado, e volta a funcionar quando o plano for renovado.'],
-  ['Porque não vejo o QR, o verso do cartão, a publicidade ou a ficha de inscrição?','Dependem do plano do clube. Veja o seu plano no seu nome → Definições → A minha conta.'],
+  ['Porque não vejo o QR, o verso do cartão, os patrocínios ou a ficha de inscrição?','Dependem do plano do clube. Veja o seu plano no seu nome → Definições → A minha conta.'],
   ['Diz que o acesso está suspenso.','Os dados continuam guardados. Fale com quem vos vendeu a aplicação.']]],
  ['aparelho','Instalar, atualizar e problemas',[
   ['Posso ter um ícone no telemóvel ou no computador?','Sim. Carregue no seu nome (no telemóvel, em «Mais») → Definições → Instalar no aparelho e siga os passos.'],
@@ -4349,7 +4373,7 @@ var T=[
   ['O WhatsApp não abre.','Confirme se o telemóvel do sócio está certo. No computador abre o WhatsApp Web, que tem de estar ligado ao seu telemóvel.'],
   ['O email não abre.','O computador precisa de um programa de email predefinido. Em alternativa, copie o email da ficha.']]]
 ];
-var ECRA={parcerias:'parcerias',patrocinios:'patrocinios',inicio:'ecra',lista:'lista',cartao:'cartao',verificar:'verificar','config/quotas':'config','config/direcao':'config','config/associacao':'config','config/pagamentos':'quotas','config/mensagens':'mensagens','config/qr':'verificar','config/dados':'dados',config:'config'};
+var ECRA={parcerias:'parcerias',patrocinios:'parcerias',inicio:'ecra',lista:'lista',cartao:'cartao',verificar:'verificar','config/quotas':'tipos','config/direcao':'config','config/associacao':'config','config/pagamentos':'quotas','config/mensagens':'mensagens','config/qr':'verificar','config/dados':'dados',config:'config'};
 function plano(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
 A.ajuda=function(tema){
   var q=h('input',{class:'input',type:'search',id:'ajQ',placeholder:'Procurar na ajuda…',autocomplete:'off','aria-label':'Procurar na ajuda'}),box=h('div',{id:'ajuda'}),vazio=h('p',{class:'muted',hidden:true,text:'Não encontrei nada. Tente outra palavra, por exemplo «quota» ou «cartão».'});
