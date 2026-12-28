@@ -309,7 +309,7 @@ function escolher(p,mudou){
 }
 async function envia(g,f,met){
   if(!g.subiu){var r=await fetch(SUPA_URL+'/storage/v1/object/sc-comprovativos/'+CLUBE+'/'+g.chave+'.'+f.x,{method:'POST',headers:{'Content-Type':f.x==='pdf'?'application/pdf':'image/jpeg',apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY},body:f.b});if(r.ok)g.subiu=true;else if(r.status===413)throw new Error('O ficheiro é grande demais (máximo 5 MB).')}
-  if(!await pede('sc_comprovativo_enviado',{p_chave:g.chave,p_metodo:met}))throw new Error('x'); g.enviado=true;g.falhou=false;guardaLembra(g);
+  if(!await pede('sc_comprovativo_enviado',{p_chave:g.chave,p_metodo:met}))throw new Error('x'); g.enviado=true;g.falhou=false;try{sessionStorage.removeItem('insc_'+CLUBE)}catch(e){}
 }
 var NAFICHA=null;
 function prepara(){EL('i-met').innerHTML=metodos();mudouForma();if(!NAFICHA)NAFICHA=escolher('i',function(){semComp(false)})}
