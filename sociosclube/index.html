@@ -525,7 +525,7 @@ table.tbl{font-size:15px}
 .s3-dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 18px}
 .s3-dl dt{color:var(--text-3)}.s3-dl dd{text-align:right;font-weight:500;overflow-wrap:anywhere}
 .s3-dl a,.s3-dl a.s2-tel{color:var(--ac);text-decoration:underline;text-underline-offset:3px}
-.s3-obs{padding:12px 14px;border-radius:8px;background:#F4F6F8;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
+.cp-n{padding:14px;border-radius:10px;background:#EAF3FF;border:1px solid #BFD8F5;display:grid;gap:8px}.cp-v{display:block;width:100%;border:1px solid var(--line);border-radius:8px;background:#fff;padding:6px;cursor:zoom-in;min-height:60px}.cp-v img{display:block;max-width:100%;max-height:300px;margin:0 auto;object-fit:contain}.modal .cp-v{min-height:0}.modal .cp-v img{max-height:190px}.cp-t{display:flex;gap:6px;flex-wrap:wrap}.cp-p{display:flex;gap:16px;align-items:flex-start;justify-content:center;flex-wrap:wrap;background:#EEF2F5;border-radius:10px;padding:14px}.cp-r{width:200px;max-width:46%;border:1px solid var(--line);background:#fff}.cp-k{width:240px;max-width:48%}.cp-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px;margin-top:14px}.cp-b .btn{white-space:normal;height:auto;min-height:44px;overflow-wrap:anywhere}.s3-obs{padding:12px 14px;border-radius:8px;background:#F4F6F8;font-size:14px;white-space:pre-line;overflow-wrap:anywhere}
 .s3-bt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .s3-bt .btn{padding:0 8px}
 .s3-vazio{padding:40px 20px;color:var(--text-2)}
@@ -1650,7 +1650,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.4.0|27/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.5.0|28/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 (function(){
   var cur=VER[0], shown=false;
   function num(v){return String(v).split('.').map(function(x){return parseInt(x,10)||0})}
@@ -2380,6 +2380,7 @@ function quotaNum(v){v=String(v==null?'':v).replace(/[€\s]/g,'').replace(',','
 function resumoQuota(tipo,per,certo,valor,ate){
   var n=quotaNum(valor),pr=preco(tipo,per),pt=PER_T[per]||per; if(!ate)return ['Indique a data do pagamento.',''];
   var a='A quota fica válida até '+A.date(ate)+'.'; if(!certo)return [a,'Esta data não corresponde a nenhum período da lista. Confirme o valor.'];
+  if(!pr&&tipo&&!tipoIsento(tipo)&&(n==null||isNaN(n)))return [a,'O tipo '+tipo+' ainda não tem preço para '+pt+'. Escreva o valor pago. Os preços definem-se em Configurações → Quotas e tipos.'];
   return [a,pr&&n!=null&&!isNaN(n)&&Math.abs(n-pr)>.004?'O preço de '+pt+' é '+A.eur(pr)+' e o valor escrito é '+A.eur(n)+'. Se estiver certo, pode guardar assim.':''];
 }
 function sitChip(s){
@@ -2401,8 +2402,10 @@ async function loadAll(force){
     A.getAll('modalidades','select=slug,nome,ativa,ordem&order=ordem.asc,nome.asc').catch(function(){return null}),
     A.local||!A.tem('costas')?[]:A.getAll('publicidades','order=ordem.asc,id.asc').catch(function(){return []}),
     A.local||!A.tem('costas')&&!A.tem('qr')?null:A.api('/rest/v1/definicoes?chave=eq.cartao_costas&select=valor').catch(function(){return null}),
-    A.getAll('parceiros','order=ordem.asc,nome.asc').catch(function(){return []})
+    A.getAll('parceiros','order=ordem.asc,nome.asc').catch(function(){return []}),
+    A.local?[]:A.getAll('comprovativos','order=id.desc').catch(function(){return []})
   ]);
+  S.comps=r[9]||[];
   S.pars=r[8]||[];
   S.costasLidas=Array.isArray(r[7]); S.pubs=r[6]||[]; S.costas=Object.assign({ativo:false,topo:'',rodape:'',linha:'',max:6},r[7]&&r[7][0]&&r[7][0].valor);
   S.socios=r[0]; S.tipos=r[1];
@@ -2730,7 +2733,7 @@ function viewInicio(body){
   };
   var on=all.filter(function(s){return extraMatch(s,'online')}), sd=V.filter(function(s){return !s.validade_quota&&!eOnline(s)}), vd=V.filter(function(s){return s.validade_quota});
   vd.sort(function(a,b){return a.validade_quota<b.validade_quota?1:-1}); TE.sort(function(a,b){return a.validade_quota<b.validade_quota?-1:1});
-  grupo('Inscrições online por confirmar','nov',on,function(){return 'confirme o pagamento'},'Ver as # inscrições',{extra:'online'});
+  grupo('Inscrições online por confirmar','nov',on.sort(function(a,b){return (compPend(b)?1:0)-(compPend(a)?1:0)}),function(s){var c=compPend(s);return c&&c.ficheiro?'já enviou o comprovativo':'confirme o pagamento'},'Ver as # inscrições',{extra:'online'});
   grupo('Quota vencida','ven',vd,function(s){return 'venceu a '+A.date(s.validade_quota)},'Ver os # com quota vencida',{estado:'ATIVO',sit:'VENCIDO',ord:'val'});
   grupo('Termina nos próximos 30 dias','ter',TE,function(s){return 'válida até '+A.date(s.validade_quota)},'Ver os # que terminam em breve',{estado:'ATIVO',sit:'A TERMINAR',ord:'val'});
   grupo('Sem data de quota','',sd,function(){return 'falta registar o pagamento'},'Ver os # sem data de quota',{extra:'semval'});
@@ -2858,7 +2861,8 @@ function viewLista(body){
     var card=cardEl(s,'qrficha'); card.style.boxShadow='0 0 0 1px rgba(22,32,43,.12)'; fic.appendChild(h('div',{class:'ct'},cartaoVivo(card)));
     poeQR(card.querySelector('#qrficha'),qrUrl(s));
     fic.appendChild(h('div',{class:'s3-est '+c},estEl(s),h('small',{text:c==='ise'?isentoTxt(s,'Não paga quota'):c==='ina'?'':!s.validade_quota?'Sem pagamento registado':(c==='ven'?'desde ':'até ')+A.date(s.validade_quota)})));
-    if(!ina&&c!=='ise'&&pode)fic.appendChild(h('button',{class:'btn',type:'button',style:{minHeight:'48px',flex:'none'},text:'Registar pagamento',onclick:function(){pagamento(s)}}));
+    var cp=A.local?null:compPend(s); if(cp)fic.appendChild(h('div',{class:'cp-n'},h('b',{text:cp.ficheiro?'Comprovativo recebido':'Inscrição com donativo'}),h('p',{class:'small',text:compTexto(cp)}),compVer(cp),pode&&cp.ficheiro?h('p',{class:'small muted',text:'Confirme no banco, ou com o tesoureiro, que o dinheiro entrou. Depois confirme aqui em baixo.'}):null));
+    if(!ina&&c!=='ise'&&pode)fic.appendChild(h('button',{class:'btn',type:'button',style:{minHeight:'48px',flex:'none'},text:cp&&cp.ficheiro?'Confirmar pagamento':'Registar pagamento',onclick:function(){pagamento(s)}}));
     var dl=h('dl',{class:'s3-dl'}), li=function(t,v){if(v==null||v==='')return;dl.appendChild(h('dt',{text:t}));dl.appendChild(h('dd',null,v))};
     if(s.estado==='ATENÇÃO')li('Estado','Atenção');
     if(s.tel){var t=telEl(s.tel,s);li('Telemóvel',t)}
@@ -3481,6 +3485,70 @@ function pngCor(x,rr,logo,s,fd,fdi){
   var np=nomePx(s);x.font='700 '+np+'px Arial'; var ws=String(s.nome||'').split(/\s+/),l=[],c='';ws.forEach(function(w){var t=c?c+' '+w:w;if(x.measureText(t).width>200&&c){l.push(c);c=w}else c=t});l.push(c);if(l.length>3)l=[l[0],l[1],l.slice(2).join(' ')];
   l.forEach(function(t,i){x.fillText(t,20,y-22-(l.length-1-i)*np*1.15,206)});
 }
+/* ---------- COMPROVATIVOS DE PAGAMENTO ---------- */
+function compsDe(s){return (S.comps||[]).filter(function(c){return c.socio_id===s.id})}
+/* o que veio da inscrição online e ainda não foi confirmado */
+function compPend(s){return compsDe(s).filter(function(c){return c.online&&!c.pagamento_id&&(c.ficheiro||Number(c.donativo)>0)})[0]||null}
+async function compLer(){S.comps=await A.getAll('comprovativos','order=id.desc')}
+async function compBlob(c){var r=await A.api('/storage/v1/object/authenticated/sc-comprovativos/'+c.ficheiro,{raw:true});if(!r.ok)throw new Error('Não foi possível abrir o comprovativo ('+r.status+').');return new Blob([await r.blob()],{type:/\.pdf$/.test(c.ficheiro)?'application/pdf':'image/jpeg'})}
+async function compAbre(c){
+  var w=window.open('about:blank','_blank'); try{var u=URL.createObjectURL(await compBlob(c));if(w)w.location=u;else baixa(u,'comprovativo'+(/\.pdf$/.test(c.ficheiro)?'.pdf':'.jpg'));setTimeout(function(){URL.revokeObjectURL(u)},12e4)}catch(e){if(w)w.close();A.toast(e.message,'bad')}
+}
+function baixa(u,n){var a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500)}
+/* a imagem à vista, para comparar com o banco sem abrir mais nada */
+function compVer(c){
+  if(!c.ficheiro)return null; if(/\.pdf$/.test(c.ficheiro))return h('button',{class:'btn line',type:'button',text:'Abrir o comprovativo (PDF)',onclick:function(){compAbre(c)}});
+  var b=h('button',{class:'cp-v',type:'button',title:'Abrir em grande','aria-label':'Abrir o comprovativo em grande',onclick:function(){compAbre(c)}},h('span',{class:'small muted',text:'A abrir o comprovativo…'}));
+  compBlob(c).then(function(z){var i=h('img',{alt:'Comprovativo enviado'}),u=URL.createObjectURL(z);i.onload=function(){setTimeout(function(){URL.revokeObjectURL(u)},2e3)};i.src=u;b.innerHTML='';b.appendChild(i)}).catch(function(e){b.textContent=e.message}); return b;
+}
+function compTexto(c){var t=[];t.push(c.ficheiro?'Enviado a '+A.date(String(c.enviado_em).slice(0,10))+(c.metodo?', por '+c.metodo:'')+'.':'Sem ficheiro.');if(c.valor)t.push('Valor indicado: '+A.eur(c.valor)+(Number(c.donativo)>0?', com '+A.eur(c.donativo)+' de donativo':'')+'.');return t.join(' ')}
+async function compEnvia(f){
+  var b=f,x='pdf'; if(f.type==='application/pdf'){if(f.size>5e6)throw new Error('O PDF é grande demais (máximo 5 MB).')}else{var c=digTela(await digLe(f),1700,0);b=await new Promise(function(r){c.toBlob(r,'image/jpeg',.72)});if(!b)throw new Error('Não foi possível preparar a fotografia.');x='jpg'}
+  var n=A.clube+'/'+Array.from(crypto.getRandomValues(new Uint8Array(16))).map(function(v){return ('0'+v.toString(16)).slice(-2)}).join('')+'.'+x,r=await A.api('/storage/v1/object/sc-comprovativos/'+n,{method:'POST',raw:true,headers:{'Content-Type':b.type||'image/jpeg'},body:b});
+  if(!r.ok)throw new Error(r.status===413?'O ficheiro é grande demais (máximo 5 MB).':'Não foi possível guardar o comprovativo. Se o espaço estiver cheio, apague os mais antigos.'); return n;
+}
+function compFichApaga(n){return n?A.api('/storage/v1/object/sc-comprovativos/'+n,{method:'DELETE',raw:true}).catch(function(){}):null}
+async function compGuarda(s,pagId,f,met){var n=await compEnvia(f);try{var o=await A.insert('comprovativos',{socio_id:s.id,pagamento_id:pagId,ficheiro:n,metodo:met||null,enviado_em:new Date().toISOString()})}catch(e){compFichApaga(n);throw e}(S.comps=S.comps||[]).unshift(o&&o[0]||{socio_id:s.id,pagamento_id:pagId,ficheiro:n});A.log('comprovativo+',s.nome)}
+async function compApaga(c){if(c.online)await A.update('comprovativos','id=eq.'+c.id,{ficheiro:null});else await A.remove('comprovativos','id=eq.'+c.id);compFichApaga(c.ficheiro);if(c.online)c.ficheiro=null;else S.comps=S.comps.filter(function(x){return x!==c})}
+/* fotografia ou ficheiro, para pagamentos que não são em numerário */
+function compEscolhe(pronto){
+  var a=h('input',{type:'file',accept:'image/*',capture:'environment',hidden:true}),b=h('input',{type:'file',accept:'application/pdf,image/*',hidden:true}),v=function(i){return function(){var f=i.files[0];i.value='';if(!f)return;if(f.type!=='application/pdf'&&!/^image\//.test(f.type)){A.toast('Use um PDF ou uma fotografia.','bad');return}pronto(f)}}; a.onchange=v(a);b.onchange=v(b);
+  return [a,b,temCamara()?h('button',{class:'btn line sm',type:'button',text:'Tirar fotografia',onclick:function(){a.click()}}):null,h('button',{class:'btn line sm',type:'button',text:'Escolher PDF ou imagem',onclick:function(){b.click()}})];
+}
+function compCampo(mt){
+  var f=null,cx=h('div',{class:'full cp-c',hidden:true}); var pinta=function(){
+    cx.innerHTML='';cx.hidden=!mt.value;if(mt.value==='Numerário'){cx.appendChild(h('p',{class:'small muted',text:'Em numerário, a aplicação cria o comprovativo. Ao guardar, pode enviá-lo logo ao sócio, com o cartão.'}));return}
+    cx.appendChild(h('b',{class:'small',text:'Comprovativo (opcional)'}));
+    cx.appendChild(h('div',{class:'toolbar',style:{margin:'6px 0 0'}},f?[h('span',{class:'small',style:{overflowWrap:'anywhere'},text:f.name}),h('button',{class:'btn line sm',type:'button',text:'Tirar',onclick:function(){f=null;pinta()}})]:compEscolhe(function(x){f=x;pinta()})));
+  }; mt.addEventListener('change',pinta); pinta(); return {el:cx,fich:function(){return mt.value!=='Numerário'?f:null}};
+}
+async function pagUltimo(socio,data){var p=await A.api('/rest/v1/pagamentos?socio_id=eq.'+socio+'&data=eq.'+data+'&select=*&order=id.desc&limit=1');return p&&p[0]||null}
+/* o documento que segue para o sócio */
+async function reciboTela(s,p,don){
+  var W=1240,H=1754,c=document.createElement('canvas'),x=c.getContext('2d'),M=110,T='#16202B',G='#5B6874',cor=A.cor||'#1B4B7F',L=await getLogo(),y; c.width=W;c.height=H; x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle=cor;x.fillRect(0,0,W,16);
+  if(L){var k=Math.min(130/L.width,130/L.height);x.drawImage(L,M,80,L.width*k,L.height*k)} x.textBaseline='alphabetic';x.fillStyle=T;x.font='700 40px Arial';x.fillText(S.cfg.assoc_nome||A.cfg.NOME,M+165,135,W-2*M-165); var ct=[S.cfg.assoc_nif?'NIF '+S.cfg.assoc_nif:'',S.cfg.assoc_morada].filter(Boolean).join(', ');x.fillStyle=G;x.font='26px Arial';if(ct)x.fillText(ct,M+165,178,W-2*M-165);
+  x.fillStyle=cor;x.font='700 54px Arial';x.fillText('Comprovativo de pagamento',M,340,W-2*M);
+  var tot=(Number(p.valor)||0)+(don||0); x.fillStyle='#F1F5F8';x.fillRect(M,390,W-2*M,170);x.fillStyle=G;x.font='28px Arial';x.fillText('Valor recebido',M+36,440);x.fillStyle=T;x.font='700 72px Arial';x.fillText(A.eur(tot),M+36,522);
+  var R=[['Sócio',s.nome],['N.º de sócio',String(s.num)],['Referente a','Quota'+(PER_T[p.periodo]?' de '+PER_T[p.periodo]:'')+(don?': '+A.eur(p.valor||0):'')]]; if(don)R.push(['Donativo',A.eur(don)]); if(p.validade)R.push(['Quota válida até',A.date(p.validade)]); R.push(['Data do pagamento',A.date(p.data)]); if(p.metodo)R.push(['Forma de pagamento',p.metodo]); if(p.por)R.push(['Registado por',p.por]); R.push(['Referência',s.num+'-'+String(p.data).replace(/-/g,'')+'-'+p.id]);
+  y=640; R.forEach(function(r){x.fillStyle=G;x.font='28px Arial';x.fillText(r[0],M,y,330);x.fillStyle=T;x.font='600 32px Arial';x.fillText(r[1],M+350,y,W-2*M-350);x.fillStyle='#DDE3E8';x.fillRect(M,y+24,W-2*M,2);y+=78});
+  x.fillStyle=G;x.font='25px Arial';x.fillText('Obrigado pelo apoio ao clube.',M,y+30); x.font='22px Arial';x.fillText('Este documento confirma o pagamento. Não substitui a fatura ou o recibo fiscal, quando forem obrigatórios.',M,H-90,W-2*M); return c;
+}
+async function reciboPDF(s,p,don){var c=await reciboTela(s,p,don),b=await new Promise(function(r){c.toBlob(r,'image/jpeg',.9)});return {tela:c,pdf:pdfDe([{w:c.width,h:c.height,b:new Uint8Array(await b.arrayBuffer())}])}}
+/* comprovativo e cartão, juntos, para o sócio */
+async function enviarComp(s,p,don,novo){
+  var bx=h('div',{class:'cp-e'},h('p',{class:'muted',text:'A preparar o comprovativo e o cartão…'})),api=A.modal({title:novo?'Pagamento registado':'Comprovativo de '+s.nome,body:bx,noFocus:true,actions:[{text:novo?'Agora não':'Fechar',cls:'sec'}]}); api.el.classList.add('cp-m');
+  try{
+    var R=await reciboPDF(s,p,don),png=await new Promise(function(ok){pngCard(s,false,ok)}),n1='Comprovativo_socio_'+s.num+'_'+p.data+'.pdf',n2='Cartao_Socio_'+s.num+'.png',F=[new File([R.pdf],n1,{type:'application/pdf'})]; if(png)F.push(new File([png],n2,{type:'image/png'}));
+    var cl=!A.local&&A.tem('qr')?cartaoUrl(s):'',nm=String(s.nome||'').split(' ')[0],tx='Olá '+nm+'! '+artAssoc('Recebemos o pagamento da tua quota de sócio(a) n.º '+s.num+' da {assoc}',s.sexo).replace('{assoc}',S.cfg.assoc_nome||A.cfg.NOME)+': '+A.eur((Number(p.valor)||0)+(don||0))+(p.metodo?', '+(p.metodo==='MB WAY'||p.metodo==='Multibanco'?p.metodo:p.metodo.toLowerCase()):'')+', a '+A.date(p.data)+'.'+(don?' Inclui um donativo de '+A.eur(don)+'.':'')+(p.validade?'\nA quota está válida até '+A.date(p.validade)+'.':'')+(cl?'\n\nO teu cartão de sócio: '+cl:'')+'\n\nObrigado!';
+    var baixaTudo=function(){F.forEach(function(f,i){setTimeout(function(){var u=URL.createObjectURL(f);baixa(u,f.name);setTimeout(function(){URL.revokeObjectURL(u)},6e4)},i*400)})},pf=false; try{pf=temCamara()&&navigator.canShare&&navigator.canShare({files:F})}catch(e){}
+    var num=s.tel?waNum(s.tel):'',im=h('img',{class:'cp-r',alt:'Comprovativo de pagamento',src:R.tela.toDataURL('image/jpeg',.7)}),ic=png?h('img',{class:'cp-k',alt:'Cartão de sócio',src:URL.createObjectURL(png)}):null;
+    var bt=[pf?h('button',{class:'btn',type:'button',text:'Enviar comprovativo e cartão',onclick:function(){navigator.share({files:F,text:tx}).then(function(){A.log('comprovativo:enviado',s.nome)}).catch(function(e){if(!e||e.name!=='AbortError')A.toast('Não foi possível partilhar. Guarde os ficheiros e envie-os à mão.','bad')})}}):null,
+      num?h('button',{class:pf?'btn line':'btn',type:'button',text:'WhatsApp para '+s.tel,onclick:function(){if(!pf)baixaTudo();A.log('comprovativo:whatsapp',s.nome);window.open(waLink(num,tx),'_blank','noopener')}}):null,
+      s.email?h('button',{class:'btn line',type:'button',text:'Email para '+s.email,onclick:function(){if(!pf)baixaTudo();A.log('comprovativo:email',s.nome);location.href='mailto:'+String(s.email).trim()+'?subject='+encodeURIComponent('Comprovativo de pagamento da quota')+'&body='+encodeURIComponent(tx)}}):null,
+      h('button',{class:'btn line',type:'button',text:'Guardar os ficheiros',onclick:baixaTudo})];
+    bx.innerHTML=''; [novo?h('p',{style:{marginBottom:'12px'},text:s.nome+(p.validade?' tem a quota em dia até '+A.date(p.validade)+'.':' tem o pagamento registado.')+' Envie-lhe já o comprovativo e o cartão.'}):null,h('div',{class:'cp-p'},im,ic),h('div',{class:'cp-b'},bt),h('p',{class:'small muted',style:{marginTop:'10px'},text:pf?'«Enviar comprovativo e cartão» leva os dois ficheiros. Os outros botões levam só a mensagem escrita.':num||s.email?'A mensagem vai escrita. O WhatsApp e o email não deixam juntar ficheiros sozinhos: ficam nas transferências, para os arrastar para a mensagem.':'Falta o telemóvel ou o email na ficha. Pode guardar os ficheiros e enviá-los à mão.'})].forEach(function(e){if(e)bx.appendChild(e)});
+  }catch(e){bx.innerHTML='';bx.appendChild(h('div',{class:'err',text:'O pagamento está guardado, mas o comprovativo não foi criado: '+e.message}))}
+}
 function pagamento(s){
   if(sitOf(s)==='ISENTO'){A.toast(isentoTxt(s,'Isento de quota')+'.','ok');return}
   var dp=h('input',{class:'input',type:'date',value:A.today()});
@@ -3489,35 +3557,54 @@ function pagamento(s){
   function marca(){[].forEach.call(gp.children,function(b){var on=certo&&b.dataset.k===per.value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})} marca();
   var val=h('input',{class:'input',type:'text',value:String(preco(s.tipo,per.value)||(s.quota!=null?s.quota:''))});
   var mt=h('select',{class:'select'}); ['','Numerário','MB WAY','Transferência','Multibanco','Link de pagamento','Cartão','Outra'].forEach(function(x){mt.appendChild(h('option',{value:x,text:x||(A.finPag.ligada()?'Escolher…':'Não indicar')}))}); var fpg=A.finPag.campo(mt);
+  var cp=A.local?null:compPend(s), cpc=!A.local&&!(cp&&cp.ficheiro)?compCampo(mt):null, dnI=cp&&Number(cp.donativo)>0?h('input',{class:'input',inputmode:'decimal',value:String(cp.donativo).replace('.',',')}):null, prim=!s.data_pagamento;
+  if(cp&&cp.metodo){mt.value=cp.metodo;mt.dispatchEvent(new Event('change'))}
   var prev=h('div',{class:'s2-prev'});
   function upd(){
     prev.innerHTML=''; if(!dp.value){prev.textContent='Indique a data do pagamento.';return}
     if(!A.local&&s.data_pagamento&&dp.value<s.data_pagamento){prev.textContent='É mais antigo do que o último pagamento ('+A.date(s.data_pagamento)+'): fica no histórico e a validade não muda.';return}
     var r=resumoQuota(s.tipo,per.value,certo,val.value,ate.value); prev.appendChild(h('div',{text:r[0]})); if(r[1])prev.appendChild(h('div',{class:'q-av',text:r[1]}));
+    /* tipo sem preço: o valor escrito pode ficar já como preço, e da próxima vez aparece sozinho */
+    var q=novoPreco(); if(q&&podeMexer()){gpT.textContent='Guardar '+A.eur(q.v)+' como preço de '+PER_T[q.k]+' para o tipo '+s.tipo+'. Da próxima vez aparece sozinho.';prev.appendChild(gpL)}
   }
-  per.onchange=function(){certo=true;var p=preco(s.tipo,per.value);if(p)val.value=String(p);ate.value=calcValidade(dp.value,per.value);upd()};
+  var gpC=h('input',{type:'checkbox'}),gpT=h('span'),gpL=h('label',{class:'chk',style:{marginTop:'8px'}},gpC,gpT);
+  function novoPreco(){var n=quotaNum(val.value);if(!certo||!s.tipo||tipoIsento(s.tipo)||preco(s.tipo,per.value)||!(n>0))return null;var m=/^([23])anos$/.exec(per.value);return m?{k:'1ano',v:Math.round(n/Number(m[1])*100)/100}:{k:per.value,v:n}}
+  async function guardaPreco(q){if(!q)return;try{await A.api('/rest/v1/socios_precos?on_conflict=tipo,periodo',{method:'POST',body:[{tipo:s.tipo,periodo:q.k,valor:q.v}],prefer:'resolution=merge-duplicates,return=minimal'});(S.precos[s.tipo]=S.precos[s.tipo]||{})[q.k]=q.v;A.log('config:preços',s.tipo,PER_T[q.k]+': '+A.eur(q.v))}catch(e){A.toast('O pagamento ficou guardado, mas o preço não. Defina-o em Configurações → Quotas e tipos.','bad')}}
+  /* sem preço para este período, não fica o do período anterior */
+  var ult=String(preco(s.tipo,per.value)||''); function poeV(){var p=preco(s.tipo,per.value);if(p)val.value=String(p);else if(ult&&val.value===ult)val.value='';ult=p?String(p):ult&&!val.value?'':ult}
+  per.onchange=function(){certo=true;poeV();ate.value=calcValidade(dp.value,per.value);upd()};
   dp.onchange=function(){if(certo)ate.value=calcValidade(dp.value,per.value);upd()}; val.oninput=upd;
-  ate.onchange=function(){var k=perDaData(dp.value,ate.value);certo=!!k;if(k&&k!==per.value){per.value=k;var p=preco(s.tipo,k);if(p)val.value=String(p)}marca();upd()};
+  ate.onchange=function(){var k=perDaData(dp.value,ate.value);certo=!!k;if(k&&k!==per.value){per.value=k;poeV()}marca();upd()};
   ate.value=calcValidade(dp.value,per.value); upd();
   A.modal({title:'Registar pagamento — '+s.nome,body:h('div',null,
     h('p',{class:'small muted',style:{marginBottom:'10px'},text:'Nº '+s.num+' · '+(s.tipo||'—')+' · '+sitTexto(s)}),
-    h('div',{class:'form-grid'},h('div',{class:'full'},h('div',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'8px'},text:'Período pago'}),gp),A.field('Data do pagamento',dp),A.field('Válido até',ate),A.field('Valor (€)',val),A.local?null:A.field('Forma de pagamento'+(A.finPag.ligada()?' *':''),mt),fpg.el,h('div',{class:'full'},prev)),
+    cp&&cp.ficheiro?h('div',{class:'cp-n',style:{marginBottom:'14px'}},h('b',{text:'Comprovativo recebido'}),h('p',{class:'small',text:compTexto(cp)}),compVer(cp),h('p',{class:'small muted',text:'Confirme no banco, ou com o tesoureiro, que o dinheiro entrou.'})):null,
+    h('div',{class:'form-grid'},h('div',{class:'full'},h('div',{style:{fontSize:'14px',fontWeight:'600',marginBottom:'8px'},text:'Período pago'}),gp),A.field('Data do pagamento',dp),A.field('Válido até',ate),A.field('Valor (€)',val),A.local?null:A.field('Forma de pagamento'+(A.finPag.ligada()?' *':''),mt),fpg.el,dnI?h('div',{class:'full'},A.field('Donativo, além da quota (€)',dnI),h('p',{class:'small muted',style:{marginTop:'4px'},text:A.finPag.gere()?'Entra na Gestão Financeira como donativo, à parte da quota.':'Fica no comprovativo que vai para o sócio.'})):null,cpc&&cpc.el,h('div',{class:'full'},prev)),
     h('p',{class:'small muted',style:{marginTop:'8px'},text:'Só regista o pagamento recebido. Para alterar outros dados, use a ficha do sócio.'})),
     actions:[{text:'Cancelar',cls:'sec'},{text:'Guardar pagamento',onClick:async function(){
       if(!dp.value){A.toast('Indique a data do pagamento.','bad');return false}
       var v=ate.value; if(!v||v<=dp.value){A.toast('A data «Válido até» tem de ser depois da data do pagamento.','bad');return false}
       var qv=quotaNum(val.value); if(qv==null)qv=NaN;
+      var pq=gpC.checked?novoPreco():null;
       var row={data_pagamento:dp.value,periodo_quota:per.value,validade_quota:v,quota:isNaN(qv)?null:qv,situacao:sitOf({isento:s.isento,tipo:s.tipo,num:s.num,validade_quota:v})};
       if(!A.local){
+        var don=dnI&&dnI.value.trim()?quotaNum(dnI.value):0; if(isNaN(don)){A.toast('O valor do donativo não está certo.','bad');return false}
         if(isNaN(qv)&&val.value.trim()||qv<0){A.toast('O valor não está certo.','bad');return false} if(isNaN(qv))qv=null;
         if(A.finPag.ligada()&&!mt.value){A.toast('Escolha a forma de pagamento, para o dinheiro entrar na conta certa.','bad');return false}
         var cfp=fpg.conta(), antiga=s.data_pagamento&&dp.value<s.data_pagamento, novo=await A.rpc('registar_pagamento',{p_socio:s.id,p_data:dp.value,p_periodo:per.value,p_valor:qv,p_validade:v,p_metodo:mt.value||null}); A.finPag.mudou(); if(cfp)await A.finPag.guarda(s.id,dp.value,cfp).catch(function(){A.toast('O pagamento ficou guardado, mas a conta não. Indique-a na Gestão Financeira.','bad')});
         if(novo&&novo.id)S.socios[S.socios.indexOf(s)]=novo;
-        A.log('pagamento',s.nome,(qv==null?'sem valor':A.eur(qv))+(antiga?', pagamento antigo de '+A.date(dp.value):', válido até '+A.date(v)));A.toast(antiga?'Pagamento antigo guardado no histórico.':'Pagamento registado — válido até '+A.date(v)+'.','ok');refreshList();return;
+        A.log('pagamento',s.nome,(qv==null?'sem valor':A.eur(qv))+(antiga?', pagamento antigo de '+A.date(dp.value):', válido até '+A.date(v)));A.toast(antiga?'Pagamento antigo guardado no histórico.':'Pagamento registado — válido até '+A.date(v)+'.','ok');await guardaPreco(pq);
+        var ns=novo&&novo.id?novo:s,pu=null; try{pu=await pagUltimo(s.id,dp.value)}catch(e){}
+        if(pu)try{
+          if(cp){await A.update('comprovativos','id=eq.'+cp.id,{pagamento_id:pu.id,donativo:don,confirmado_em:new Date().toISOString()});cp.pagamento_id=pu.id;cp.donativo=don}
+          if(cpc&&cpc.fich())await compGuarda(s,pu.id,cpc.fich(),mt.value);
+        }catch(e){A.toast('O pagamento ficou guardado, mas o comprovativo não: '+e.message,'bad')}
+        if(don>0&&A.finPag.gere())try{await A.finPag.donativo(s,dp.value,mt.value,cfp,don)}catch(e){A.toast('O pagamento ficou guardado, mas o donativo não entrou nas contas: '+e.message,'bad')}
+        refreshList(); if(pu&&!antiga&&(prim||mt.value==='Numerário'))enviarComp(ns,pu,don,true); return;
       }
       var r=await A.update('socios','id=eq.'+s.id,row);
       var i=S.socios.indexOf(s); if(r&&r[0])S.socios[i]=r[0]; else S.socios[i]=Object.assign({},s,row);
-      A.log('pagamento',s.nome,'válido até '+v);A.toast('Pagamento registado — válido até '+A.date(v)+'.','ok');refreshList();
+      A.log('pagamento',s.nome,'válido até '+v);A.toast('Pagamento registado — válido até '+A.date(v)+'.','ok');await guardaPreco(pq);refreshList();
     }}]});
 }
 var PER_T={'1mes':'1 mês','3meses':'3 meses','6meses':'6 meses','9meses':'9 meses','1ano':'1 ano','2anos':'2 anos','3anos':'3 anos'};
@@ -3527,10 +3614,14 @@ async function verPagamentos(s){
     var l; try{l=await A.getAll('pagamentos','socio_id=eq.'+s.id+'&order=data.desc,id.desc')}catch(e){bx.innerHTML='';bx.appendChild(h('div',{class:'err',text:e.message}));return}
     bx.innerHTML=''; var tot=l.reduce(function(a,x){return a+(Number(x.valor)||0)},0);
     if(l.length)bx.appendChild(h('p',{style:{marginBottom:'10px'}},h('b',{text:(l.length===1?'1 pagamento':l.length+' pagamentos')+', '+A.eur(tot)})));
-    bx.appendChild(A.table([{t:'Data',v:function(x){return A.date(x.data)}},{t:'Valor',cls:'num',v:function(x){return x.valor==null?'—':A.eur(x.valor)}},{t:'Período',v:function(x){return PER_T[x.periodo]||x.periodo||'—'}},{t:'Válido até',v:function(x){return A.date(x.validade)||'—'}},{t:'Forma',v:function(x){return x.metodo||'—'}},{t:'Registado por',v:function(x){return x.por||'—'}},
+    bx.appendChild(A.table([{t:'Data',v:function(x){return A.date(x.data)}},{t:'Valor',cls:'num',v:function(x){return x.valor==null?'—':A.eur(x.valor)}},{t:'Período',v:function(x){return PER_T[x.periodo]||x.periodo||'—'}},{t:'Válido até',v:function(x){return A.date(x.validade)||'—'}},{t:'Forma',v:function(x){return x.metodo||'—'}},{t:'Comprovativo',v:function(x){
+        var c=compsDe(s).filter(function(y){return y.pagamento_id===x.id})[0],b=function(t,f){return h('button',{class:'btn line sm',type:'button',text:t,onclick:f})},L=[];
+        if(c&&c.ficheiro){L.push(b('Ver',function(){compAbre(c)}));if(podeMexer())L.push(b('Apagar',async function(){if(!await A.confirm('Apagar este comprovativo? O pagamento continua registado.',{danger:true,ok:'Apagar'}))return;try{await compApaga(c);pinta()}catch(e){A.toast(e.message,'bad')}}))}
+        else if(podeMexer()&&x.metodo!=='Numerário')L.push(b('Juntar',function(){var m=A.modal({title:'Juntar comprovativo',noFocus:true,body:h('div',{class:'toolbar',style:{margin:0}},compEscolhe(async function(f){try{if(c){var n=await compEnvia(f);await A.update('comprovativos','id=eq.'+c.id,{ficheiro:n});c.ficheiro=n}else await compGuarda(s,x.id,f,x.metodo);m.close();A.toast('Comprovativo guardado.','ok');pinta()}catch(e){A.toast(e.message,'bad')}})),actions:[{text:'Cancelar',cls:'sec'}]})}));
+        L.push(b('Enviar ao sócio',function(){enviarComp(byId(s.id)||s,x,c&&Number(c.donativo)||0)})); return h('div',{class:'cp-t'},L)}},{t:'Registado por',v:function(x){return x.por||'—'}},
       {t:'',v:function(x){return podeMexer()?h('button',{class:'btn sec sm',type:'button',text:'Anular',onclick:async function(e){
         var b=e.currentTarget; if(!await A.confirm('Anular o pagamento de '+A.date(x.data)+(x.valor==null?'':', '+A.eur(x.valor))+'? Sai do histórico'+(x===l[0]?' e a quota volta ao pagamento anterior.':'.'),{ok:'Anular pagamento'}))return;
-        b.disabled=true; try{var n=await A.rpc('anular_pagamento',{p_id:x.id}); if(n&&n.id){var i=S.socios.map(function(y){return y.id}).indexOf(n.id);if(i>=0)S.socios[i]=n;s=n} A.log('pagamento anulado',s.nome,A.date(x.data)+(x.valor==null?'':', '+A.eur(x.valor)));A.toast('Pagamento anulado.','ok');refreshList();pinta()}catch(y){b.disabled=false;A.toast(y.message,'bad')}
+        b.disabled=true; try{var n=await A.rpc('anular_pagamento',{p_id:x.id}); if(n&&n.id){var i=S.socios.map(function(y){return y.id}).indexOf(n.id);if(i>=0)S.socios[i]=n;s=n} var ca=compsDe(s).filter(function(y){return y.pagamento_id===x.id});for(var ci=0;ci<ca.length;ci++){if(ca[ci].online)ca[ci].pagamento_id=null;else await compApaga(ca[ci]).catch(function(){})} A.log('pagamento anulado',s.nome,A.date(x.data)+(x.valor==null?'':', '+A.eur(x.valor)));A.toast('Pagamento anulado.','ok');refreshList();pinta()}catch(y){b.disabled=false;A.toast(y.message,'bad')}
       }}):null}}],l,{empty:'Ainda não há pagamentos registados.'}));
   }
   pinta();
@@ -3605,11 +3696,11 @@ function editSocio(id){
   }
   var certo=!val.value||!dp.value||!!perDaData(dp.value,val.value), rq=h('div',{class:'full s2-prev',hidden:true});
   var mt=h('select',{class:'select'}); ['','Numerário','MB WAY','Transferência','Multibanco','Link de pagamento','Cartão','Outra'].forEach(function(x){mt.appendChild(h('option',{value:x,text:x||(A.finPag.ligada()?'Escolher…':'Não indicar')}))});
-  var fpg=!s&&!A.local?A.finPag.campo(mt):null, fmt=!s&&!A.local?A.field('Forma de pagamento'+(A.finPag.ligada()?' *':''),mt):null;
+  var fpg=!s&&!A.local?A.finPag.campo(mt):null, fmt=!s&&!A.local?A.field('Forma de pagamento'+(A.finPag.ligada()?' *':''),mt):null, cpc=!s&&!A.local?compCampo(mt):null, envia=null;
   function mostra(){
     var is=tipoIsento(tipo.value)||isento.checked, r=resumoQuota(tipo.value,per.value,certo,quota.value,val.value); rq.innerHTML=''; rq.hidden=is||!dp.value;
     if(!rq.hidden){rq.appendChild(h('div',{text:r[0]}));if(r[1])rq.appendChild(h('div',{class:'q-av',text:r[1]}))}
-    if(fmt){fmt.hidden=rq.hidden;fpg.el.style.display=rq.hidden?'none':''}
+    if(fmt){fmt.hidden=rq.hidden;fpg.el.style.display=cpc.el.style.display=rq.hidden?'none':''}
   }
   function poePreco(){var p=preco(tipo.value,per.value);if(!tipoIsento(tipo.value))quota.value=p?String(p):''}
   tipo.onchange=function(){recalc(true);certo=true;mostra()}; per.onchange=function(){certo=true;poePreco();if(dp.value)val.value=calcValidade(dp.value,per.value);mostra()};
@@ -3623,7 +3714,7 @@ function editSocio(id){
     SEC('Modalidades (uso interno)'),modBox,h('div',{class:'full small muted',text:'Só visível à equipa da associação — não aparece na ficha de inscrição pública. A lista gere-se em Configurações → Quotas e tipos. Um sócio pode estar em várias e continua com um só nº.'}),
     h('div',{class:'full',style:{fontWeight:'700',marginTop:'6px'},text:'Outras atividades / ofertas de quota'}),extBox,h('div',{class:'full small muted',text:'Campo livre, só para a equipa: escreva o que quiser (ex.: Cruzeiro, Formação de voz) para quem tem a quota oferecida por frequentar atividades extra.'}),
     SEC('Contactos'),F('Telemóvel',tel),F('Email',email),F('Morada',morada,'full'),F('Código postal',cp),
-    SEC('Quota'),F('Data de inscrição',di),F('Último pagamento',dp),F('Período da quota',per),F('Valor da quota (€)',quota),F('Válido até',val),fmt,fpg&&fpg.el,rq,
+    SEC('Quota'),F('Data de inscrição',di),F('Último pagamento',dp),F('Período da quota',per),F('Valor da quota (€)',quota),F('Válido até',val),fmt,fpg&&fpg.el,cpc&&cpc.el,rq,
     h('div',{class:'full small muted',text:'O período, o valor e a validade acertam-se sozinhos quando muda um deles. Pode sempre escrever outro valor ou outra data.'}),
     h('div',{class:'full'},info),
     h('label',{class:'chk full'},isento,h('span',null,'Isento de quotas (decisão da Direção). Sócios de tipos isentos ou da Direção (se a regra estiver ativa) ficam isentos automaticamente.')),
@@ -3651,9 +3742,9 @@ function editSocio(id){
       if(s){var r=await A.update('socios','id=eq.'+s.id,row);var i=S.socios.indexOf(s);if(r&&r[0])S.socios[i]=r[0];A.log('editar',row.nome);A.toast('Sócio atualizado.','ok')}
       else{var junto=!A.local&&paga; if(junto){row.data_pagamento=null;row.validade_quota=null;row.situacao='VENCIDO'}
         var r2=await A.insert('socios',row);
-        if(junto&&r2&&r2[0]){try{var cn=fpg.conta(),np=await A.rpc('registar_pagamento',{p_socio:r2[0].id,p_data:dp.value,p_periodo:per.value,p_valor:qn,p_validade:valid,p_metodo:mt.value||null});if(np&&np.id)r2[0]=np;A.finPag.mudou();if(cn)await A.finPag.guarda(r2[0].id,dp.value,cn).catch(function(){A.toast('A quota ficou guardada, mas a conta não. Indique-a na Gestão Financeira.','bad')})}catch(e){A.toast('O sócio foi criado, mas a quota não ficou registada. Carregue em «Registar pagamento» na ficha.','bad')}}
+        if(junto&&r2&&r2[0]){try{var cn=fpg.conta(),np=await A.rpc('registar_pagamento',{p_socio:r2[0].id,p_data:dp.value,p_periodo:per.value,p_valor:qn,p_validade:valid,p_metodo:mt.value||null});if(np&&np.id)r2[0]=np;A.finPag.mudou();try{var pu=await pagUltimo(r2[0].id,dp.value);if(pu){envia=[r2[0],pu];if(cpc.fich())await compGuarda(r2[0],pu.id,cpc.fich(),mt.value)}}catch(e){A.toast('A quota ficou guardada, mas o comprovativo não: '+e.message,'bad')}if(cn)await A.finPag.guarda(r2[0].id,dp.value,cn).catch(function(){A.toast('A quota ficou guardada, mas a conta não. Indique-a na Gestão Financeira.','bad')})}catch(e){A.toast('O sócio foi criado, mas a quota não ficou registada. Carregue em «Registar pagamento» na ficha.','bad')}}
         if(r2&&r2[0]){S.socios.push(r2[0]);S.sel=r2[0].id}S.socios.sort(function(a,b){return a.num-b.num});A.log('criar',row.nome);A.toast('Sócio adicionado.','ok')}
-      refreshList();
+      refreshList(); if(envia)enviarComp(envia[0],envia[1],0,true);
     }}]});
 }
 async function toggleEstado(s){
@@ -3686,7 +3777,7 @@ async function delSocio(s){
     m=A.modal({title:'Eliminar sócio',body:bd,onClose:function(v){res(v===true)}});
   });
   if(!ok)return;
-  try{await A.remove('socios','id=eq.'+s.id);S.socios=S.socios.filter(function(x){return x!==s});A.log('eliminar',s.nome);A.toast('Sócio eliminado.','ok');refreshList()}
+  try{var cf=compsDe(s).map(function(c){return c.ficheiro}).filter(Boolean);await A.remove('socios','id=eq.'+s.id);cf.forEach(compFichApaga);S.socios=S.socios.filter(function(x){return x!==s});A.log('eliminar',s.nome);A.toast('Sócio eliminado.','ok');refreshList()}
   catch(e){A.toast(e.message,'bad')}
 }
 function copy(text,msg){
@@ -3757,11 +3848,11 @@ function cfgPagamentos(c){
     A.log('config:formas de pagamento',pagLista().length+' à vista',mudaIban?'IBAN ou MB WAY alterado':''); A.toast('Dados de pagamento guardados.','ok'); cfgPagamentos(c);
   }
   var ac=h('div',{class:'toolbar',style:{margin:'16px 0 0'}},pode?h('button',{class:'btn',type:'button',text:'Guardar',onclick:async function(e){var b=e.currentTarget;b.disabled=true;try{await guarda()}catch(x){A.toast(x.message,'bad')}b.disabled=false}}):h('span',{class:'muted small',text:'Só quem pode editar muda estes dados.'}));
-  c.appendChild(h('div',{class:'pag-g'},h('div',{class:'card'},h('h3',{text:'Formas de pagamento da quota'}),h('p',{class:'muted small',style:{marginBottom:'6px'},text:'Preencha só o que o clube usa. O sócio vê apenas o que tiver o visto, nas mensagens de renovação e na página de pagamento.'}),
+  c.appendChild(h('div',{class:'pag-g'},h('div',{class:'card'},h('h3',{text:'Formas de pagamento da quota'}),h('p',{class:'muted small',style:{marginBottom:'6px'},text:'Preencha só o que o clube usa. O sócio vê apenas o que tiver o visto, nas mensagens de renovação, na página de pagamento'+(A.tem('inscricao')?' e no fim da inscrição online':'')+'.'}),
       bloco('mbway','MB WAY',[['Número de telemóvel','assoc_mbway']]),bloco('mb','Multibanco',[['Entidade','assoc_entidade'],['Referência','assoc_referencia']],'Só com contrato de pagamentos do clube. É a mesma referência para todos os sócios.'),bloco('iban','Transferência bancária',[['IBAN','assoc_iban'],['Nome do titular (opcional)','pag_titular']]),
       bloco('link','Link de pagamento',[['Endereço','pag_link']],'Se o clube tiver um, por exemplo do banco ou de um serviço de pagamentos.'),bloco('num','Numerário',[['Onde e quando','pag_numerario']]),
       h('div',{class:'pag-b'},A.field('Nota para o sócio (opcional)',i.pag_nota)),
-      h('label',{class:'chk',style:{marginTop:'14px'}},pg,h('span',{text:'Criar a página de pagamento e juntar o link às mensagens'})),ac),
+      h('label',{class:'chk',style:{marginTop:'14px'}},pg,h('span',{text:'Criar a página de pagamento e juntar o link às mensagens'+(A.tem('inscricao')?'. É preciso para quem se inscreve online ver como pagar':'')})),ac),
     h('div',{class:'card pag-e'},h('h3',{text:'O que o sócio recebe'}),h('p',{class:'muted small',style:{marginBottom:'10px'},text:'É acrescentado às mensagens de quota a terminar e em atraso. O valor vem dos preços do tipo de sócio.'}),ex,lk)));
   pinta();
   if(!A.local&&S.cfg.pag_pagina==='true')lerLink().then(function(){var u=linkPagar();if(!u)return;pinta();lk.appendChild(h('div',{style:{marginTop:'14px'}},h('b',{class:'small',text:'Página de pagamento'}),h('div',{style:{overflowWrap:'anywhere',margin:'4px 0 10px'},text:u.replace(/^https?:\/\//,'')}),h('div',{class:'toolbar',style:{margin:0}},h('button',{class:'btn line sm',type:'button',text:'Copiar link',onclick:function(){copy(u,'Link copiado.')}}),h('a',{class:'btn line sm',href:u,target:'_blank',rel:'noopener',text:'Ver página'}))))});
@@ -3933,8 +4024,8 @@ async function printCard(s){
   w.document.write('<!doctype html><html lang="pt"><head><meta charset="utf-8"><title>Cartão de sócio</title><style>*{box-sizing:border-box;margin:0;padding:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{display:flex;flex-direction:column;align-items:center;gap:14px;padding:24px;font-family:Arial,sans-serif;background:#f5f5f5}@page{size:A4;margin:8mm}.cut{position:relative;width:'+(dois?'171.2':'85.6')+'mm;height:54mm;margin:7mm}.cut i.d{width:0;background:none;border-left:.3mm dashed #000}.cut .k{position:absolute;left:0;top:0;width:340px;height:214px;transform:scale(.9515);transform-origin:0 0}.cut i{position:absolute;background:#000}.nota{max-width:150mm;font-size:13px;color:#333;text-align:center;line-height:1.45}@media print{.np{display:none}body{background:#fff}}</style></head><body><div class="np"><button onclick="window.print()" style="padding:9px 20px">Imprimir</button></div><div class="np nota"><b>Tamanho real: 85,6 × 54 mm</b> — cabe nas saquetas NIF de 62 × 91 mm.<br>Imprima a 100% (“Tamanho real”, sem “ajustar à página”) e corte pelas marcas nos cantos.'+(dois?' Depois dobre ao meio, pelas marcas tracejadas: o verso fica por trás da frente.':'')+'</div><div class="cut">'+K1+'<i style="left:-3.5mm;top:-.1mm;width:2.5mm;height:.2mm"></i><i style="left:-.1mm;top:-3.5mm;width:.2mm;height:2.5mm"></i><i style="left:-3.5mm;bottom:-.1mm;width:2.5mm;height:.2mm"></i><i style="left:-.1mm;bottom:-3.5mm;width:.2mm;height:2.5mm"></i><i style="right:-3.5mm;top:-.1mm;width:2.5mm;height:.2mm"></i><i style="right:-.1mm;top:-3.5mm;width:.2mm;height:2.5mm"></i><i style="right:-3.5mm;bottom:-.1mm;width:2.5mm;height:.2mm"></i><i style="right:-.1mm;bottom:-3.5mm;width:.2mm;height:2.5mm"></i></div></body></html>');
   w.document.close(); A.log('imprimir cartão',s.nome);
 }
-async function pngCard(s,partilhar){
-  var lado=await pedeLado(partilhar?'Partilhar imagem':'Guardar imagem'); if(!lado)return; if(lado==='costas')return pngCostas(s,partilhar);
+async function pngCard(s,partilhar,dev){
+  var lado=dev?'frente':await pedeLado(partilhar?'Partilhar imagem':'Guardar imagem'); if(!lado)return; if(lado==='costas')return pngCostas(s,partilhar);
   try{
     await loadQR(); var logo=await getLogo();
     var K=3,W=340*K,H=214*K,c=document.createElement('canvas');c.width=W;c.height=H;var x=c.getContext('2d');x.scale(K,K);
@@ -3967,6 +4058,7 @@ async function pngCard(s,partilhar){
     x.drawImage(await telaQR(qrUrl(s),992),QX+(QL-ladoQR())/2,QY+(QL-ladoQR())/2,ladoQR(),ladoQR());
     }
     c.toBlob(function(b){
+      if(dev){dev(b);return}
       var nomeF='Cartao_Socio_'+s.num+'.png';
       if(partilhar){
         try{
@@ -3980,8 +4072,8 @@ async function pngCard(s,partilhar){
       }
       var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=nomeF;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
     });
-    A.log(partilhar?'partilhar cartão':'guardar cartão',s.nome);
-  }catch(e){A.toast(e.message,'bad')}
+    if(!dev)A.log(partilhar?'partilhar cartão':'guardar cartão',s.nome);
+  }catch(e){if(dev)dev(null);else A.toast(e.message,'bad')}
 }
 
 /* ---------- VERIFICAR ---------- */
@@ -4141,7 +4233,7 @@ function fvResumo(c,refaz){
   if(ps.length)av.push(li(ps.length===1?'1 patrocínio sem valor':ps.length+' patrocínios sem valor',ps.slice(0,3).map(function(p){return p.nome}).join(', ')+(ps.length>3?'…':''),'Preencher',function(){A.go('socios/financeira/patrocinios')}));
   if(av.length)c.appendChild(h('div',{class:'card',style:{padding:0,marginBottom:'14px'}},h('h3',{style:{padding:'16px 20px 6px'},text:'Para tratar'}),av));
   c.appendChild(h('div',{class:'fi-s'},h('div',{class:'fi-c'},h('span',{text:'Recebido'}),h('b',{class:'pos',text:A.eur(r)})),h('div',{class:'fi-c'},h('span',{text:'Pago'}),h('b',{class:'neg',text:A.eur(d)})),h('div',{class:'fi-c'},h('span',{text:'Resultado'}),h('b',{class:r-d<0?'neg':'',text:A.eur(r-d)}))));
-  c.appendChild(fMeses(R,D));
+  var fm=fMeses(R,D); if(fm)c.appendChild(fm);
   var por=function(l){var g={};l.forEach(function(x){var k=x.grupo;(g[k]=g[k]||{t:0,c:{}}).t+=x.valor;g[k].c[x.cat]=(g[k].c[x.cat]||0)+x.valor});return Object.keys(g).map(function(k){return [k,g[k]]}).sort(function(a,b){return b[1].t-a[1].t})};
   var quadro=function(t,l,tt,cl,nota){return h('div',{class:'card'},h('h3',{text:t}),l.length?l.map(function(x){var cs=Object.keys(x[1].c).sort(function(a,b){return x[1].c[b]-x[1].c[a]});return h('div',{class:'fi-g'},h('div',{class:'fi-gt'},h('b',{text:x[0]}),h('b',{text:A.eur(x[1].t)})),h('div',{class:'fi-b'},h('i',{class:cl,style:{width:Math.max(1,Math.round(100*x[1].t/tt))+'%'}})),cs.length>1||cs[0]!==x[0]?cs.map(function(k){return h('div',{class:'fi-gs'},h('span',{text:k}),h('span',{text:A.eur(x[1].c[k])}))}):null)}):h('p',{class:'muted',text:'Nada registado neste período.'}),nota?h('p',{class:'small muted',style:{marginTop:'12px'},text:nota}):null)};
   c.appendChild(h('div',{class:'fi-2'},quadro('De onde veio',por(R),r,'r','As quotas entram sozinhas quando regista o pagamento na ficha do sócio. Não as escreva aqui outra vez.'),quadro('Para onde foi',por(D),d,'d')));
@@ -4219,7 +4311,7 @@ function formMov(m,tipo,refaz,pre){
   fi.onchange=function(){var f=fi.files[0];fi.value='';if(!f)return;if(f.type!=='application/pdf'&&!/^image\//.test(f.type)){A.toast('Use um PDF ou uma fotografia.','bad');return}if(f.size>(f.type==='application/pdf'?10e6:30e6)){A.toast('O ficheiro é grande demais (máximo 10 MB).','bad');return}fich=f;pf()};
   var bp=h('div',{class:'form-grid'},A.field(de?'Pago a':'Recebido a',pd),A.field('Forma de pagamento',mt),A.field(de?'Saiu de que conta':'Entrou em que conta',ct),novo?A.field('Comissão do banco (opcional)',cm):null),bn=h('div',{class:'form-grid'},A.field(de?'Pagar até (opcional)':'Receber até (opcional)',ve));
   var vis=function(){bp.hidden=!pg.checked;bn.hidden=pg.checked;var k=fCat(Number(ca.value));fpb.hidden=!(k&&k.chave==='patrocinios')}; pg.onchange=ca.onchange=vis; vis();
-  pb.onchange=function(){var p=(S.pubs||[]).filter(function(x){return String(x.id)===pb.value})[0];if(p){if(!en.value)en.value=p.nome;if(!ds.value)ds.value='Patrocínio de '+p.nome}};
+  var pbA=((S.pubs||[]).filter(function(x){return String(x.id)===pb.value})[0]||{}).nome||''; pb.onchange=function(){var p=(S.pubs||[]).filter(function(x){return String(x.id)===pb.value})[0],n=p?p.nome:'';if(!en.value||pbA&&en.value===pbA)en.value=n;if(!ds.value||pbA&&ds.value==='Patrocínio de '+pbA)ds.value=n?'Patrocínio de '+n:'';pbA=n};
   var corpo=tr?h('div',null,h('p',{class:'small muted',style:{marginBottom:'10px'},text:'Dinheiro que muda de uma conta do clube para outra, por exemplo um depósito ou um levantamento. Não conta como receita nem como despesa.'}),h('div',{class:'form-grid'},A.field('Sai de',ct),A.field('Entra em',cd),A.field('Valor (€) *',vl),A.field('Data',pd)),A.field('Descrição',ds),A.field('Notas',ob))
     :h('div',null,A.field('Descrição *',ds),h('div',{class:'form-grid'},A.field('Valor (€) *',vl),A.field('Categoria',ca)),fpb,h('div',{class:'form-grid'},A.field(de?'Fornecedor ou pessoa':'De quem',en),A.field(de?'Data da fatura ou da despesa':'Data',dt)),dl,
       h('div',{class:'em-v'},h('label',{class:'chk'},pg,h('span',null,h('b',{text:de?'Já foi pago':'Já foi recebido'}),h('small',{text:'Sem o visto, fica em «Por pagar e receber» e não mexe nos saldos'}))),bp,bn),
@@ -4366,6 +4458,11 @@ A.finPag={
     return {el:cx,conta:function(){var c=fContaDe(mt.value);return sel&&sel.value&&Number(sel.value)!==(c&&c.id)?Number(sel.value):null}};
   },
   guarda:async function(socio,data,conta){var p=await A.api('/rest/v1/pagamentos?socio_id=eq.'+socio+'&data=eq.'+data+'&select=id&order=id.desc&limit=1');if(p&&p[0])await A.upsert('fin_quotas',{pagamento_id:p[0].id,conta_id:conta},'pagamento_id')},
+  gere:function(){return A.finPag.ligada()&&finPode()},
+  donativo:async function(s,data,met,conta,v){
+    await finLer(); var k=FN.cats.filter(function(c){return c.tipo==='receita'&&normNome(c.nome)==='donativos'})[0],c=conta||(fContaDe(met)||{}).id; if(!c)throw new Error('falta a conta.');
+    await A.insert('fin_movimentos',[{tipo:'receita',descricao:'Donativo de '+s.nome,valor:v,data:data,pago_em:data,metodo:met||null,conta_id:Number(c),categoria_id:k?k.id:null,entidade:s.nome}]); A.log('financeira+','Donativo de '+s.nome,A.eur(v)); FN.lido=0;
+  },
   mudou:function(){FN.lido=0}
 };
 /* ---------- DIGITALIZAR: fotografias do telemóvel, do tablet ou do computador, juntas num só PDF ---------- */
@@ -4550,7 +4647,7 @@ var DM={
  certificado:[
   ['Participação','Certificado de Participação','','participou em [evento], que se realizou em [local], no dia [data].'],
   ['Formação','Certificado de Formação','','concluiu a ação de formação [nome], com a duração de [número] horas, realizada em [local], no dia [data].'],
-  ['Mérito','Diploma de Mérito','','{o clube} reconhece o seu mérito, a dedicação e o exemplo dado a todos.'],
+  ['Mérito','Diploma de Mérito','','se distinguiu {neste} pelo mérito, pela dedicação e pelo exemplo que dá a todos.'],
   ['Classificação numa prova','Diploma','','alcançou o [1.º] lugar em [prova], no escalão [escalão], no dia [data].'],
   ['Voluntariado','Certificado de Voluntariado','','colaborou como voluntário(a) em [evento], com dedicação e espírito de equipa.']],
  convite:[
@@ -4640,17 +4737,23 @@ function formArquivo(cat,refaz,d){
 }
 /* ---------- fazer ou editar um documento ---------- */
 function docEscolha(L,v,f){var s=h('select',{class:'select',onchange:f||null});L.forEach(function(o){s.appendChild(h('option',{value:o[0],text:o[1]}))});s.value=v==null?'':v;return s}
+/* o cargo é da pessoa: ao trocar o nome por alguém fora da Direção, o cargo do anterior sai */
+function docCargoDe(n,c){var de=function(v){return docDir().filter(function(y){return y.nome===v})[0]},a=n.value;return function(){var m=de(n.value),q=de(a);if(m)c.value=m.cargo;else if(q&&c.value===q.cargo&&n.value!==a)c.value='';a=n.value}}
 function docPessoa(v,id){var i=h('input',{class:'input',maxlength:120,value:v||'',list:id});return i}
 function formDoc(d,cat,refaz,ini){
   var D=DT[cat],novo=!d,x=(d&&d.dados)||ini||{},pode=podeMexer()&&(novo||d.estado==='aberto'),I=function(v,o){return h('input',Object.assign({class:'input',maxlength:250,value:v==null?'':v},o||{}))},T=function(v,n,o){return h('textarea',Object.assign({class:'textarea',rows:String(n||4),maxlength:20000,spellcheck:'true',lang:'pt-PT',text:v||''},o||{}))};
   var dl=h('datalist',{id:'dc-dir'},docDir().map(function(m){return h('option',{value:m.nome,text:m.cargo})})),dt=I(d?d.data:A.today(),{type:'date'}),ti=I(d?d.titulo:''),de=I(d&&d.dest||''),co=T(x.corpo,cat==='protocolo'?16:cat==='oficio'||cat==='circular'?12:6),P=docPres(),an=I(novo?P.nome:x.an,{list:'dc-dir',maxlength:120}),ac=I(novo?P.cargo:x.ac,{maxlength:80}),nm=h('p',{class:'dc-nu'}),av=h('div',{class:'q-av'}),sujo=false,guardado=false,le,campos,base='',G={};
-  an.onchange=function(){var m=docDir().filter(function(y){return y.nome===an.value})[0];if(m)ac.value=m.cargo}; var assina=h('div',{class:'form-grid'},A.field('Quem assina',an),A.field('Cargo',ac));
+  an.onchange=docCargoDe(an,ac); var assina=h('div',{class:'form-grid'},A.field('Quem assina',an),A.field('Cargo',ac));
   var numero=function(){nm.textContent=novo?'Fica com o número '+docProx(cat,dt.value)+', dado ao guardar.':d.numero?D.um.charAt(0).toUpperCase()+D.um.slice(1)+' n.º '+d.numero:''}; dt.addEventListener('change',numero); numero();
   /* modelos */
   var ML=(DM[cat]||[]).map(function(m,i){return ['p'+i,m[0]]}).concat(DC.mods.filter(function(m){return m.categoria===cat}).map(function(m){return ['c'+m.id,m.nome+' (do clube)']})),mod=ML.length?docEscolha([['','Escolher um texto pronto…']].concat(ML),x.modelo||''):null;
   var usa=function(k){var m=k.charAt(0)==='p'?DM[cat][Number(k.slice(1))]:null,c=!m&&DC.mods.filter(function(y){return 'c'+y.id===k})[0];return m?{nome:m[0],titulo:docFrase(m[1]),dest:m[2],corpo:m[3]}:c?{nome:c.nome,titulo:c.titulo,dest:c.dest,corpo:c.corpo}:null};
-  var poe=function(){var m=usa(mod.value);if(!m)return;base=m.corpo;if(cat!=='declaracao'&&m.titulo)ti.value=m.titulo.charAt(0).toUpperCase()+m.titulo.slice(1);if(m.dest)de.value=m.dest;co.value=G.troca?G.troca(m.corpo):docFrase(m.corpo);G.auto=co.value;if(G.depois)G.depois();verAv()};
-  if(mod)mod.onchange=async function(){if(co.value.trim()&&co.value!==G.auto&&!await A.confirm('Trocar o texto que está escrito pelo texto pronto?',{ok:'Trocar'})){mod.value=x.modelo||'';return}poe();sujo=true};
+  /* ao trocar de texto pronto sai o que veio do anterior; o que a pessoa escreveu por si fica */
+  var ant=!novo&&x.modelo?usa(x.modelo):null,mai=function(t){return t?t.charAt(0).toUpperCase()+t.slice(1):''},doAnt=function(v,m){m=(m||'').split('[')[0].trim();return !!m&&v.trim().indexOf(m)===0};
+  G.k=x.modelo||''; var quem=function(m){if(cat==='oficio')de.placeholder=/parceria|patroc/i.test(m&&m.nome||'')?'Nome da empresa':'A quem se dirige'};
+  var poe=function(){var m=usa(mod.value);if(!m)return;base=m.corpo;if(cat!=='declaracao'){if(m.titulo)ti.value=mai(m.titulo);else if(ant&&(ti.value===mai(ant.titulo)||doAnt(ti.value,mai(ant.titulo))))ti.value=''}
+    if(m.dest)de.value=m.dest;else if(ant&&cat!=='declaracao'&&doAnt(de.value,ant.dest))de.value='';ant=m;G.k=mod.value;quem(m);co.value=G.troca?G.troca(m.corpo):docFrase(m.corpo);G.auto=co.value;if(G.depois)G.depois();verAv()};
+  if(mod)mod.onchange=async function(){if(co.value.trim()&&co.value!==G.auto&&!await A.confirm('Trocar o texto que está escrito pelo texto pronto?',{ok:'Trocar'})){mod.value=G.k||'';return}poe();sujo=true};
   var verAv=function(){var t=[ti.value,de.value,co.value].join(' '),n=(t.match(/\[[^\]]+\]/g)||[]).length;av.hidden=!n;av.textContent=n===1?'Falta preencher 1 parte entre parênteses retos [ ].':'Faltam preencher '+n+' partes entre parênteses retos [ ].'};
   var gm=mod&&pode&&cat!=='certificado'?h('button',{class:'btn line sm',type:'button',text:'Guardar este texto como modelo do clube',onclick:function(){var n=h('input',{class:'input',maxlength:80,placeholder:'Ex: Pedido de policiamento'});A.modal({title:'Novo modelo',body:A.field('Nome do modelo',n),actions:[{text:'Cancelar',cls:'sec'},{text:'Guardar',onClick:async function(){if(!n.value.trim()||!co.value.trim()){A.toast('Falta o nome ou o texto.','bad');return false}await A.upsert('doc_modelos',{categoria:cat,nome:n.value.trim(),titulo:cat==='declaracao'?null:ti.value.trim()||null,dest:cat==='declaracao'?null:de.value.trim()||null,corpo:G.modelo?G.modelo(co.value):co.value.trim()},'categoria,nome');DC.lido=0;try{await docLer()}catch(e){}A.toast('Modelo guardado. Aparece na lista dos textos prontos.','ok')}}]})}}):null;
   /* campos de cada tipo */
@@ -4665,7 +4768,8 @@ function formDoc(d,cat,refaz,ini){
     campos=[h('div',{class:'form-grid'},A.field('Reunião',re),A.field('Data *',dt),A.field('Começou às',hi),A.field('Acabou às',hf)),A.field('Onde',lo),h('div',{class:'form-grid'},A.field('Quem presidiu',pr),A.field('Quem secretariou',se),fns),h('div',{class:'field'},h('label',{text:'Presentes da Direção'}),lp),h('div',{class:'form-grid'},A.field('Outros presentes (opcional)',ou),A.field('Faltas justificadas (opcional)',fa)),h('div',{class:'field'},h('label',{text:'Ordem de trabalhos'}),lt),h('p',{class:'small muted',text:'O parágrafo de abertura e o de encerramento são escritos pela aplicação, com a data por extenso. Veja em «Ver e imprimir».'})];
     le=function(){return {titulo:re.value,dest:null,dados:{hi:hi.value,hf:hf.value,lo:lo.value.trim(),pr:pr.value.trim(),se:se.value.trim(),ns:AG()?ns.value.trim():'',ps:PS,ou:ou.value.trim(),fa:fa.value.trim(),pt:PT.filter(function(p){return p.t.trim()||p.x.trim()}).map(function(p){return {t:p.t.trim(),x:p.x.trim(),v:p.v}})}}};
   } else if(cat==='oficio'||cat==='circular'){
-    campos=[A.field('Texto pronto',mod),h('div',{class:'form-grid'},A.field('Para',de),A.field('Data *',dt)),A.field('Assunto *',ti),A.field('Texto *',co),av,gm,assina]; le=function(){return {titulo:ti.value.trim(),dest:de.value.trim()||null,dados:{modelo:mod.value,corpo:co.value.trim(),an:an.value.trim(),ac:ac.value.trim()}}};
+    var ple=h('datalist',{id:'dc-emp'}),ne={}; if(cat==='oficio'){(S.pars||[]).concat(S.pubs||[]).forEach(function(p){if(!ne[p.nome]){ne[p.nome]=1;ple.appendChild(h('option',{value:p.nome}))}});de.setAttribute('list','dc-emp');quem(ant)}
+    campos=[A.field('Texto pronto',mod),ple,h('div',{class:'form-grid'},A.field('Para',de),A.field('Data *',dt)),A.field('Assunto *',ti),A.field('Texto *',co),av,gm,assina]; le=function(){return {titulo:ti.value.trim(),dest:de.value.trim()||null,dados:{modelo:mod.value,corpo:co.value.trim(),an:an.value.trim(),ac:ac.value.trim()}}};
   } else if(cat==='protocolo'){
     var enif=I(x.enif,{maxlength:20}),emo=I(x.emo),ere=I(x.ere),eca=I(x.eca),pi=I(x.pi,{type:'date'}),pf=I(x.pf,{type:'date'}),pl=h('datalist',{id:'dc-emp'}),nn={}; (S.pars||[]).concat(S.pubs||[]).forEach(function(p){if(!nn[p.nome]){nn[p.nome]=1;pl.appendChild(h('option',{value:p.nome}))}}); de.setAttribute('list','dc-emp');
     campos=[A.field('Texto pronto',mod),A.field('Título *',ti),h('div',{class:'field'},h('label',{text:'A outra parte'}),h('div',{class:'form-grid'},A.field('Empresa ou entidade *',de),A.field('NIF',enif),A.field('Morada',emo),A.field('Quem a representa',ere),A.field('Cargo',eca))),pl,h('div',{class:'form-grid'},A.field('Data de assinatura *',dt),A.field('Começa a (opcional)',pi),A.field('Acaba a (opcional)',pf)),A.field('Cláusulas *',co),av,gm,assina];
@@ -4678,11 +4782,11 @@ function formDoc(d,cat,refaz,ini){
     G.modelo=function(t){var n=so.value.trim();return n?t.split(n).join('{nome}'):t}; if(!novo&&x.modelo){var mm=usa(x.modelo);if(mm&&G.troca(mm.corpo)===x.corpo){base=mm.corpo;G.auto=x.corpo}}
     var atual=function(){var s=soc();sa.textContent=!s?(so.value.trim()?'Este nome não é de um sócio registado.':'Escolha o sócio ou escreva o nome de outra pessoa.'):'Sócio n.º '+s.num+', '+(sitOf(s)==='VENCIDO'?'com a quota vencida. Por isso a declaração não diz que está em dia.':sitTexto(s).toLowerCase()+'.');sa.className='small '+(s&&sitOf(s)==='VENCIDO'?'q-av':'muted');if(base&&co.value===G.auto){co.value=G.auto=G.troca(base)}verAv()};
     so.oninput=function(){var v=so.value.trim(),l=S.socios.filter(function(s){return s.nome===v});if(/^\d+$/.test(v)){l=S.socios.filter(function(s){return String(s.num)===v});if(!l.length||S.socios.some(function(s){return String(s.num).indexOf(v)===0&&String(s.num)!==v}))l=l.length&&G.cert?l:[]}sn=l.length===1?l[0].num:null;atual()}; so.onchange=function(){var v=so.value.trim();if(/^\d+$/.test(v)){var s=S.socios.filter(function(y){return String(y.num)===v})[0];if(s){so.value=s.nome;sn=s.num;atual()}}else if(S.socios.filter(function(s){return s.nome===v}).length>1){sa.className='small q-av';sa.textContent='Há mais do que um sócio com este nome. Escreva antes o número de sócio.'}};
-    dn.oninput=fi.oninput=ep.oninput=atual;
+    var dnDe=dn.value?so.value.trim():''; dn.addEventListener('input',function(){dnDe=dn.value.trim()?so.value.trim():''}); so.addEventListener('change',function(){var v=so.value.trim();if(dn.value.trim()&&dnDe&&v!==dnDe){dn.value='';dnDe='';atual();A.toast('Mudou a pessoa. Escreva o Cartão de Cidadão de novo.')}}); dn.oninput=fi.oninput=ep.oninput=atual;
     campos=[A.field('Declaração de',mod),A.field('Para quem é *',h('div',null,so,sa)),sl,h('div',{class:'form-grid'},A.field('N.º do Cartão de Cidadão (opcional)',dn),A.field('Destina-se a',fi),A.field('Época',ep),A.field('Data *',dt)),A.field('Texto *',co),av,gm,assina];
     le=function(){var m=usa(mod.value);return {titulo:'Declaração: '+(m?m.nome:'outra'),dest:so.value.trim()||null,dados:{modelo:mod.value,corpo:co.value.trim(),sn:sn,dn:dn.value.trim(),fi:fi.value.trim(),ep:ep.value.trim(),an:an.value.trim(),ac:ac.value.trim()}}};
   } else {
-    var ce=cat==='certificado',cv=cat==='convite',no=T(ce?(x.nomes||[]).join('\n'):'',4,{placeholder:'Um nome por linha'}),fu=x.fu||{certificado:'v_trofeu',convite:'v_creme',agradecimento:'v_ramos'}[cat],gr=h('div',{class:'dc-fu',role:'group','aria-label':'Fundo'}),an2=I(novo?'':x.an2,{list:'dc-dir',maxlength:120}),ac2=I(novo?'':x.ac2,{maxlength:80}),pv=h('div',{class:'dc-pv'}),ed=I(x.ed,{type:'date'}),eh=I(x.eh,{type:'time'}),el=I(x.el),rs=I(x.rs,{placeholder:'Ex: Confirme até dia 10, pelo 912 345 678'}); an2.onchange=function(){var m=docDir().filter(function(y){return y.nome===an2.value})[0];if(m)ac2.value=m.cargo};
+    var ce=cat==='certificado',cv=cat==='convite',no=T(ce?(x.nomes||[]).join('\n'):'',4,{placeholder:'Um nome por linha'}),fu=x.fu||{certificado:'v_trofeu',convite:'v_creme',agradecimento:'v_ramos'}[cat],gr=h('div',{class:'dc-fu',role:'group','aria-label':'Fundo'}),an2=I(novo?'':x.an2,{list:'dc-dir',maxlength:120}),ac2=I(novo?'':x.ac2,{maxlength:80}),pv=h('div',{class:'dc-pv'}),ed=I(x.ed,{type:'date'}),eh=I(x.eh,{type:'time'}),el=I(x.el),rs=I(x.rs,{placeholder:'Ex: Confirme até dia 10, pelo 912 345 678'}); an2.onchange=docCargoDe(an2,ac2);
     fundosDoc().forEach(function(f){var b=h('button',{type:'button',class:'dc-fb'+(f.id===fu?' on':''),title:f.nome,'aria-label':'Fundo: '+f.nome,'aria-pressed':String(f.id===fu),disabled:!pode,onclick:function(){fu=f.id;[].forEach.call(gr.children,function(y){var o=y===b;y.classList.toggle('on',o);y.setAttribute('aria-pressed',String(o))});sujo=true;prev()}},h('img',{src:docFundoUri(f),alt:'',loading:'lazy'}));gr.appendChild(b)});
     var prev=function(){var r=le(),n=novo?docProx(cat,dt.value):d.numero;pv.innerHTML='';var f=h('div',{class:'dc-fo'});f.innerHTML=docFolha(cat,Object.assign({numero:n,data:dt.value||A.today()},r),ce?(r.dados.nomes[0]||'Nome da pessoa'):null,0);pv.appendChild(f);docEscala(pv,f)}; G.depois=function(){prev()}; G.prev=prev;
     campos=[pv,A.field('Texto pronto',mod),ce?A.field('Nomes *',no):A.field(cv?'Convidado (opcional)':'A quem *',de),ce?h('p',{class:'small muted',text:'Sai um certificado por pessoa, todos com o mesmo desenho.'}):null,A.field('Título *',ti),A.field('Texto *',co),av,gm,cv?h('div',{class:'form-grid'},A.field('Dia do evento',ed),A.field('Hora',eh),A.field('Local',el),A.field('Confirmar presença (opcional)',rs)):null,h('div',{class:'field'},h('label',{text:'Fundo'}),gr),A.field('Data *',dt),assina,ce?h('div',{class:'form-grid'},A.field('Segunda assinatura (opcional)',an2),A.field('Cargo',ac2)):null];
@@ -5031,11 +5135,15 @@ var T=[
   ['Como importo a lista de um Excel?','Em Configurações → Dados e registo → Importar sócios. Veja o tema «Cópias, importar e exportar».']],[['inscricao','Os sócios inscrevem-se pela internet','O clube tem um link e um QR próprios. A pessoa preenche os dados e recebe logo o número de sócio. Deixa de os escrever à mão.']]],
  ['quotas','Quotas e pagamentos',[
   ['Como registo um pagamento?','Abra a ficha do sócio e carregue em «Registar pagamento». Escolha o período, confirme a data e o valor, e guarde. A validade nova aparece antes de guardar.'],
+  ['Como guardo o comprovativo de um pagamento presencial?','Ao registar o pagamento, escolha a forma. Se não for numerário, aparece «Comprovativo»: tire uma fotografia ou escolha um PDF. Também pode juntar depois, na ficha, em Pagamentos → «Ver todos» → «Juntar».'],
+  ['Como dou um comprovativo ao sócio?','No primeiro pagamento e sempre que for em numerário, a aplicação abre logo o comprovativo e o cartão, prontos a enviar. No telemóvel seguem os dois juntos por WhatsApp ou email. No computador, a mensagem vai escrita e os ficheiros ficam nas transferências, para os juntar. Para os outros pagamentos: «Ver todos» → «Enviar ao sócio». Não substitui a fatura ou o recibo fiscal, quando forem obrigatórios.'],
+  ['Os comprovativos ocupam espaço?','Pouco: as fotografias são reduzidas. Cada clube tem {?maisespaco}200 MB{/}{!maisespaco}50 MB{/}. Se encher, apague os mais antigos em «Ver todos». A cópia de segurança não os inclui.'],
   ['Como é calculada a validade?','Conta a partir da data do pagamento, mais o período escolhido. Se mudar «Válido até» à mão, a aplicação vê a que período corresponde e acerta o valor. Por exemplo, com mais 2 anos, passa para 2 anos e para o dobro do preço.'],
   ['Um sócio quer pagar 2 ou 3 anos de uma vez.','Escolha 2 Anos ou 3 Anos. O valor é o preço de 1 ano vezes 2 ou 3. Se fizer desconto, escreva por cima o valor recebido.{?inscricao} Na ficha de inscrição pública só aparecem os períodos até 1 ano.{/}'],
   ['Posso escrever outro valor ou outra data?','Sim, sempre. Se o valor for diferente do preço, ou a data não corresponder a nenhum período, a aplicação avisa mas deixa guardar.'],
   ['O sócio pagou antes de a quota acabar. Perde dias?','Se puser a data de hoje, a validade conta a partir de hoje. Para não perder dias, mude «Válido até» para a data certa quando regista o pagamento.'],
   ['Enganei-me num pagamento. Como corrijo?','Na ficha, em «Pagamentos», carregue em «Ver todos» e depois em «Anular». A quota volta ao pagamento anterior e pode registar o certo. Para acertar só um pormenor do último, use Editar.'],
+  ['Escolho o período e o valor fica vazio. Porquê?','Porque esse tipo de sócio ainda não tem preço para esse período. Escreva o valor e ponha o visto em «Guardar como preço»: da próxima vez aparece sozinho. Também pode definir todos em Configurações → Quotas e tipos. Se esse tipo não paga quota, marque-o aí como isento.'],
   ['O valor sugerido está errado.','Pode escrever outro valor nesse pagamento. Para mudar o que é sugerido, vá a Configurações → Quotas e tipos → Preços e carregue em «Guardar preços».'],
   ['Mudar o preço altera pagamentos antigos?','Não. Só muda o valor sugerido daí em diante{?inscricao} e o que aparece na ficha de inscrição{/}.'],
   ['O que querem dizer os estados?','Em dia: quota válida.\nA terminar: faltam 30 dias ou menos.\nVencido: passou a validade, ou nunca foi registado um pagamento.\nIsento: não paga quota. O motivo aparece na ficha.'],
@@ -5155,7 +5263,9 @@ var T=[
   ['Posso ter um link mais curto?','Sim. O link acaba com o nome do clube, por exemplo gerirmais.com/inscricao/?dab. Em baixo, em «Nome do clube no link», escreva a sigla ou o nome e carregue em Mudar. Os cartazes já feitos com o nome antigo deixam de funcionar. O link de entrada do clube também muda.'],
   ['O que faz cada botão dessa janela?','Copiar link: para colar numa mensagem ou no site.\nAbrir: vê a página como o público a vê.\nGuardar QR: descarrega uma imagem para pôr num cartaz.'],
   ['O que acontece quando alguém se inscreve?','Aparece no Início, em «Inscrições online por confirmar», e na lista como vencido. Só fica em dia quando registarem o pagamento. Se for engano, elimine-o.'],
-  ['A pessoa paga na ficha de inscrição?','Não. A ficha só regista o pedido e o valor. O pagamento é combinado com o clube.'],
+  ['A pessoa vê como pagar?','Sim. Ao submeter, vê o valor, o donativo se o houver, e as formas de pagamento do clube, com botões para copiar. Só aparecem se, em Configurações → Pagamentos, tiverem o visto «Mostrar ao sócio» e o visto de baixo, «Criar a página de pagamento». A aplicação não cobra nada: a pessoa paga no banco ou no MB WAY.'],
+  ['A pessoa pode enviar logo o comprovativo?','Sim, na mesma página: uma fotografia, uma imagem do ecrã ou um PDF até 5 MB. Tem 24 horas, na mesma janela. Cada inscrição só aceita um ficheiro, que fica numa pasta privada. Só o clube o vê.'],
+  ['Como confirmo uma inscrição com comprovativo?','No Início, a pessoa aparece com «já enviou o comprovativo». Abra a ficha: a imagem está à vista. Confirme no banco, ou com o tesoureiro, que o dinheiro entrou, e carregue em «Confirmar pagamento». O valor, a forma e o donativo já vêm preenchidos. A imagem sozinha não prova que o dinheiro chegou.'],
   ['Que tipos de sócio aparecem na ficha?','Os que tiverem visto em Configurações → Quotas e tipos → Tipos na ficha de inscrição pública. Se não houver nenhum, ninguém consegue inscrever-se.'],
   ['Alguém pode ver os sócios nessa página?','Não. A ficha só recebe dados. Não mostra nada dos sócios que já existem.']]],
  ['mensagens','Mensagens',[
