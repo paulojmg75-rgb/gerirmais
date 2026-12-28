@@ -35,7 +35,7 @@
   .link-cartao{display:inline-block;margin-top:16px;padding:11px 20px;background:#1B4570;color:#fff;text-decoration:none;border-radius:10px;font-size:13.5px;font-weight:700}
   .cx{text-align:left;margin-top:22px;padding:18px 16px;border-radius:12px;background:#F6F8FB;border:1px solid #DCE4EC}.cx h2{font-size:17px;color:#1B2733;margin-bottom:4px}.cx p{font-size:14px;color:#44515E;line-height:1.5}
   .tot{font-size:26px;font-weight:800;color:#1B2733;margin:6px 0 2px}.pg{border-top:1px solid #DCE4EC;margin-top:12px;padding-top:10px}.pg h3{font-size:14px;color:#1B2733}.pg .l{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:6px}.pg small{display:block;font-size:12.5px;color:#5A6773}.pg strong{font-size:16px;overflow-wrap:anywhere}
-  .cx button,.bt{width:auto;margin:0;min-height:44px;padding:0 16px;font-size:14px;border-radius:10px;border:1px solid #1B4570;background:#fff;color:#1B4570;font-weight:700;cursor:pointer;flex:none}.cx button.ch,.cx a.ch{background:#1B4570;color:#fff;width:100%;margin-top:12px}.cx a.ch{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px}.esc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cx img.mini{display:block;max-width:100%;max-height:240px;margin:12px auto 0;border:1px solid #DCE4EC;border-radius:8px}.cx label{font-size:14px}.bem{background:#E4F4EA;border-color:#BCE0CA}.mal{color:#A23B2E!important;font-weight:600}[hidden]{display:none!important}
+  .cx button,.bt{width:auto;margin:0;min-height:44px;padding:0 16px;font-size:14px;border-radius:10px;border:1px solid #1B4570;background:#fff;color:#1B4570;font-weight:700;cursor:pointer;flex:none}.cx button.ch,.cx a.ch{background:#1B4570;color:#fff;width:100%;margin-top:12px}.cx a.ch{display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px}.esc{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.cx img.mini{display:block;max-width:100%;max-height:240px;margin:12px auto 0;border:1px solid #DCE4EC;border-radius:8px}.cx label{font-size:14px}#f-dados .pg:first-child{border-top:0;margin-top:0;padding-top:4px}#f-dados{font-size:14px}#f-dados .pg p{font-size:14px;color:#44515E;line-height:1.5}.bem{background:#E4F4EA;border-color:#BCE0CA}.mal{color:#A23B2E!important;font-weight:600}[hidden]{display:none!important}
   .rodape{text-align:center;margin-top:18px;font-size:11px;color:rgba(255,255,255,.75)}
   .chk{display:flex;align-items:center;gap:8px;margin-top:16px;cursor:pointer}
   .chk input{width:16px;height:16px;cursor:pointer;flex-shrink:0;margin:0}
@@ -99,6 +99,23 @@
       <div class="donativo-linha" id="donativo-linha">Donativo incluído: <span id="donativo-valor">0,00 €</span></div>
       <div class="ajuda">Se pagares mais do que o valor da quota, a diferença fica registada como donativo à associação. A quota só fica válida depois de a Direção confirmar o pagamento.</div>
       <div class="ajuda" id="formas" style="font-size:13px;color:#555;margin-top:8px" hidden></div>
+    </div>
+
+    <div id="f-pagamento" hidden>
+      <div class="seccao">Pagamento</div>
+      <label for="i-met">Como pagas</label>
+      <select id="i-met" onchange="mudouForma()"></select>
+      <div id="f-dados" class="cx" style="margin-top:10px"></div>
+      <div id="f-junta"><label>Comprovativo de pagamento</label>
+      <div class="cx" style="margin-top:0">
+        <p>Uma fotografia, uma imagem do ecrã ou o PDF do banco. Só a Direção o vê. Não envies cartões bancários nem documentos de identificação.</p>
+        <div class="esc"><button type="button" id="i-cam" hidden>Tirar fotografia</button><button type="button" id="i-gal">Escolher ficheiro</button><button type="button" id="i-tira" hidden>Remover</button></div>
+        <input type="file" id="i-f1" accept="image/*" capture="environment" hidden><input type="file" id="i-f2" accept="application/pdf,image/*" hidden>
+        <p id="i-nome" style="margin-top:8px;overflow-wrap:anywhere" hidden></p><img class="mini" id="i-img" alt="Comprovativo escolhido" hidden>
+        <p id="i-msg" class="mal" role="status" style="margin-top:8px" hidden></p>
+        <p id="i-falta" role="alert" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:#FFF4D6;color:#6B4700" hidden>Falta juntar o comprovativo. Se já pagaste, junta-o agora: a tua inscrição é confirmada mais depressa. Se ainda não pagaste, podes submeter na mesma e enviá-lo a seguir.</p>
+      </div>
+      </div>
     </div>
 
     <div class="seccao">Outros</div>
@@ -188,8 +205,9 @@ async function carregarPrecos(){
   if(!fic){ document.getElementById('form-area').innerHTML='<p style="font-size:14px;line-height:1.6;color:#334155">Esta ficha não está disponível. Peça o link certo ao seu clube.</p>'; return; }
   tiposCache=fic.tipos; precosCache=fic.precos; porNome({nome:fic.nome}); idPublica(porNome);
   try{ var rp=await pede('sc_pagamento_dados',{p_clube:CLUBE}); if(rp&&(rp.mbway||rp.iban||rp.entidade||rp.link||rp.numerario))PAGAR=rp }catch(e){}
-  var fo=document.getElementById('formas'), fl=formas(); if(fl.length){fo.textContent='Podes pagar por '+fl.join(', ').replace(/, ([^,]*)$/,' ou $1')+'. Os dados aparecem depois de submeteres, e podes enviar logo o comprovativo.';fo.hidden=false}
-  var gu=lembra(); if(gu){sucesso(gu);return}
+  var fo=document.getElementById('formas'), fl=formas(); if(fl.length){fo.textContent='Podes pagar por '+fl.join(', ').replace(/, ([^,]*)$/,' ou $1')+'. Escolhe a forma aqui em baixo.';fo.hidden=false}
+  prepara();
+  var gu=lembra(); if(gu){sucesso(gu);return} repoe();
 
   var sel = document.getElementById('f-tipo');
   if(tiposCache.length){
@@ -201,7 +219,7 @@ async function carregarPrecos(){
     sel.innerHTML = '<option value="EFETIVO">Efetivo</option>';
   }
 
-  atualizarValorQuota();
+  atualizarValorQuota(); repoeValor();
 }
 
 function tipoEhIsento(tipo){
@@ -231,6 +249,7 @@ function atualizarValorQuota(){
 }
 
 function calcularDonativo(){
+  EL('f-pagamento').hidden=tipoEhIsento(EL('f-tipo').value)||!(parseFloat(EL('f-valor-pago').value)>0);
     var pago = parseFloat(document.getElementById('f-valor-pago').value)||0;
   var padrao = getPrecoAtual();
   var diff = pago - padrao;
@@ -256,28 +275,55 @@ function sucesso(g){
   if(g.cod)EL('link-cartao').href='/sociosclube/verificar/?c='+g.cod; else EL('link-cartao').style.display='none';
   EL('outra').onclick=function(){try{sessionStorage.removeItem('insc_'+CLUBE)}catch(e){}location.reload()};
   if(!(g.total>0))return;
-  var d=PAGAR,cx=EL('cx-pagar'),L=function(t,v,c){return '<div class="l"><div><small>'+esc(t)+'</small><strong>'+esc(v)+'</strong></div><button type="button" data-c="'+esc(c||v)+'" aria-label="Copiar '+esc(t)+'">Copiar</button></div>'},B=function(t,x){return '<div class="pg"><h3>'+t+'</h3>'+x+'</div>'},sem=function(x){return String(x).replace(/\s/g,'')};
-  cx.innerHTML='<h2>Pagamento</h2><div class="tot">'+eur(g.total)+'</div>'+(g.don>0?'<p>Quota '+eur(g.total-g.don)+' e donativo '+eur(g.don)+'. Podes pagar tudo junto.</p>':'')+(d?(d.mbway?B('MB WAY',L('Número',d.mbway,sem(d.mbway))):'')+(d.entidade&&d.referencia?B('Multibanco',L('Entidade',d.entidade)+L('Referência',d.referencia,sem(d.referencia))):'')+(d.iban?B('Transferência bancária',L('IBAN',d.iban,sem(d.iban))+(d.titular?'<small style="margin-top:6px">Em nome de '+esc(d.titular)+'</small>':'')):'')+(d.link&&/^https:\/\//i.test(d.link)?B('Pagar online','<a class="ch" href="'+esc(d.link)+'" target="_blank" rel="noopener noreferrer">Abrir a página de pagamento</a>'):'')+(d.numerario?B('Numerário','<p>'+esc(d.numerario)+'</p>'):'')+(d.nota?B('Nota do clube','<p>'+esc(d.nota)+'</p>'):'')+'<p style="margin-top:12px">Confirma o nome do clube antes de pagar e indica o teu número de sócio, '+esc(g.num)+'.</p>':'<p style="margin-top:8px">O clube diz-te como pagar quando confirmar a inscrição.</p>'); cx.hidden=false;
-  [].forEach.call(cx.querySelectorAll('[data-c]'),function(b){b.onclick=function(){var ok=function(){b.textContent='Copiado';setTimeout(function(){b.textContent='Copiar'},1600)};if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.c).then(ok).catch(function(){});}});
+  var cx=EL('cx-pagar');
+  cx.innerHTML='<h2>Pagamento</h2><div class="tot">'+eur(g.total)+'</div>'+(g.don>0?'<p>Quota '+eur(g.total-g.don)+' e donativo '+eur(g.don)+'. Podes pagar tudo junto.</p>':'')+(PAGAR?dadosPagar()+'<p style="margin-top:12px">Confirma o nome do clube antes de pagar e indica o teu número de sócio, '+esc(g.num)+'.</p>':'<p style="margin-top:8px">O clube diz-te como pagar quando confirmar a inscrição.</p>'); cx.hidden=false; copiar(cx);
   if(g.enviado){feito();return} if(!g.chave)return;
-  EL('cx-comp').hidden=false; var M=[['MB WAY',d&&d.mbway],['Transferência',d&&d.iban],['Multibanco',d&&d.entidade],['Link de pagamento',d&&d.link],['Numerário',d&&d.numerario]].filter(function(m){return d?m[1]:m[0]!=='Link de pagamento'}); EL('c-met').innerHTML=M.map(function(m){return '<option>'+m[0]+'</option>'}).join('');
-  var fich=null,subiu=false,msg=function(t,mal){var p=EL('c-msg');p.hidden=!t;p.textContent=t||'';p.className=mal?'mal':''};
-  EL('c-cam').hidden=!matchMedia('(any-pointer:coarse)').matches; EL('c-cam').onclick=function(){EL('c-f1').click()}; EL('c-gal').onclick=function(){EL('c-f2').click()};
-  var escolhe=async function(){var f=this.files[0];this.value='';if(!f)return;msg('');
-    try{
-      if(f.type==='application/pdf'){if(f.size>5e6)throw new Error('O PDF é grande demais (máximo 5 MB).');fich={b:f,x:'pdf'};EL('c-img').hidden=true}
-      else{fich={b:await imagem(f),x:'jpg'};EL('c-img').src=URL.createObjectURL(fich.b);EL('c-img').hidden=false}
-      EL('c-nome').textContent=f.name;EL('c-nome').hidden=false;EL('c-env').hidden=false;
-    }catch(e){fich=null;EL('c-env').hidden=true;msg(e.message,true)}
-  }; EL('c-f1').onchange=EL('c-f2').onchange=escolhe;
+  EL('cx-comp').hidden=false; EL('c-met').innerHTML=metodos(); if(g.met)EL('c-met').value=g.met;
+  var msg=function(t,mal){var p=EL('c-msg');p.hidden=!t;p.textContent=t||'';p.className=mal?'mal':''}, E=escolher('c',function(f){EL('c-env').hidden=!f}); if(g.falhou)msg('A inscrição ficou feita, mas o comprovativo não seguiu. Escolhe-o outra vez.',true);
   EL('c-env').onclick=async function(){
-    var b=this; if(!fich)return; b.disabled=true;b.textContent='A enviar…';msg('');
-    try{
-      if(!subiu){var r=await fetch(SUPA_URL+'/storage/v1/object/sc-comprovativos/'+CLUBE+'/'+g.chave+'.'+fich.x,{method:'POST',headers:{'Content-Type':fich.x==='pdf'?'application/pdf':'image/jpeg',apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY},body:fich.b});if(r.ok)subiu=true;else if(r.status===413)throw new Error('O ficheiro é grande demais (máximo 5 MB).')}
-      if(!await pede('sc_comprovativo_enviado',{p_chave:g.chave,p_metodo:EL('c-met').value}))throw new Error('x'); g.enviado=true;guardaLembra(g);feito();
-    }catch(e){msg(/grande/.test(e.message)?e.message:'Não foi possível enviar. Tenta de novo ou mostra o comprovativo ao clube.',true);b.disabled=false;b.textContent='Enviar comprovativo'}
+    var b=this,f=E.fich(); if(!f)return; b.disabled=true;b.textContent='A enviar…';msg('');
+    try{await envia(g,f,EL('c-met').value);feito()}
+    catch(e){msg(/grande/.test(e.message)?e.message:'Não foi possível enviar. Tenta de novo ou mostra o comprovativo ao clube.',true);b.disabled=false;b.textContent='Enviar comprovativo'}
   };
 }
+/* os dados de pagamento do clube, com botões para copiar: iguais na ficha e depois de submeter */
+function dadosPagar(so){
+  var d=PAGAR; if(so&&d)d={nota:d.nota,mbway:so==='MB WAY'&&d.mbway,entidade:so==='Multibanco'&&d.entidade,referencia:so==='Multibanco'&&d.referencia,iban:so==='Transferência'&&d.iban,titular:d.titular,link:so==='Link de pagamento'&&d.link,numerario:so==='Numerário'&&d.numerario}; if(!d)return '<p style="font-size:14px;color:#44515E">O clube diz-te como pagar quando confirmar a inscrição.</p>';
+  var L=function(t,v,c){return '<div class="l"><div><small>'+esc(t)+'</small><strong>'+esc(v)+'</strong></div><button type="button" class="bt" data-c="'+esc(c||v)+'" aria-label="Copiar '+esc(t)+'">Copiar</button></div>'},B=function(t,x){return '<div class="pg"><h3>'+t+'</h3>'+x+'</div>'},sem=function(x){return String(x).replace(/\s/g,'')};
+  return (d.mbway?B('MB WAY',L('Número',d.mbway,sem(d.mbway))):'')+(d.entidade&&d.referencia?B('Multibanco',L('Entidade',d.entidade)+L('Referência',d.referencia,sem(d.referencia))):'')+(d.iban?B('Transferência bancária',L('IBAN',d.iban,sem(d.iban))+(d.titular?'<small style="margin-top:6px">Em nome de '+esc(d.titular)+'</small>':'')):'')+(d.link&&/^https:\/\//i.test(d.link)?B('Pagar online','<a class="ch" href="'+esc(d.link)+'" target="_blank" rel="noopener noreferrer">Abrir a página de pagamento</a>'):'')+(d.numerario?B('Numerário','<p>'+esc(d.numerario)+'</p>'):'')+(d.nota?B('Nota do clube','<p>'+esc(d.nota)+'</p>'):'');
+}
+function copiar(el){[].forEach.call(el.querySelectorAll('[data-c]'),function(b){b.onclick=function(){var ok=function(){b.textContent='Copiado';setTimeout(function(){b.textContent='Copiar'},1600)};if(navigator.clipboard)navigator.clipboard.writeText(b.dataset.c).then(ok).catch(function(){})}})}
+function metodos(){var d=PAGAR;return [['MB WAY',d&&d.mbway],['Transferência',d&&d.iban],['Multibanco',d&&d.entidade],['Link de pagamento',d&&d.link],['Numerário',d&&d.numerario]].filter(function(m){return d?m[1]:m[0]!=='Link de pagamento'}).map(function(m){return '<option>'+m[0]+'</option>'}).join('')}
+/* escolher ou fotografar: p é o prefixo dos campos (i na ficha, c depois de submeter) */
+function escolher(p,mudou){
+  var fich=null,X=function(n){return EL(p+'-'+n)},msg=function(t){X('msg').hidden=!t;X('msg').textContent=t||'';X('msg').className='mal'},limpa=function(){fich=null;X('nome').hidden=X('img').hidden=true;if(X('tira'))X('tira').hidden=true;mudou(null)};
+  X('cam').hidden=!matchMedia('(any-pointer:coarse)').matches; X('cam').onclick=function(){X('f1').click()}; X('gal').onclick=function(){X('f2').click()}; if(X('tira'))X('tira').onclick=limpa;
+  X('f1').onchange=X('f2').onchange=async function(){var f=this.files[0];this.value='';if(!f)return;msg('');
+    try{
+      if(f.type==='application/pdf'){if(f.size>5e6)throw new Error('O PDF é grande demais (máximo 5 MB).');fich={b:f,x:'pdf'};X('img').hidden=true}
+      else{fich={b:await imagem(f),x:'jpg'};X('img').src=URL.createObjectURL(fich.b);X('img').hidden=false}
+      X('nome').textContent=f.name;X('nome').hidden=false;if(X('tira'))X('tira').hidden=false;mudou(fich);
+    }catch(e){limpa();msg(e.message)}
+  };
+  return {fich:function(){return fich}};
+}
+async function envia(g,f,met){
+  if(!g.subiu){var r=await fetch(SUPA_URL+'/storage/v1/object/sc-comprovativos/'+CLUBE+'/'+g.chave+'.'+f.x,{method:'POST',headers:{'Content-Type':f.x==='pdf'?'application/pdf':'image/jpeg',apikey:SUPA_KEY,Authorization:'Bearer '+SUPA_KEY},body:f.b});if(r.ok)g.subiu=true;else if(r.status===413)throw new Error('O ficheiro é grande demais (máximo 5 MB).')}
+  if(!await pede('sc_comprovativo_enviado',{p_chave:g.chave,p_metodo:met}))throw new Error('x'); g.enviado=true;g.falhou=false;guardaLembra(g);
+}
+var NAFICHA=null;
+function prepara(){EL('i-met').innerHTML=metodos();mudouForma();if(!NAFICHA)NAFICHA=escolher('i',function(){semComp(false)})}
+/* mostra só os dados da forma escolhida; em numerário não há nada para juntar */
+function mudouForma(){var m=EL('i-met').value;EL('f-dados').innerHTML=dadosPagar(m);copiar(EL('f-dados'));EL('f-junta').hidden=m==='Numerário';semComp(false)}
+/* sem comprovativo, avisa uma vez; o segundo toque segue na mesma */
+var AVISADO=false;
+function semComp(v){AVISADO=v;var b=EL('btn-submeter');b.textContent=v?'Submeter sem comprovativo':'Submeter Inscrição';EL('i-falta').hidden=!v}
+function faltaComp(){if(AVISADO||!NAFICHA||EL('f-pagamento').hidden||EL('f-junta').hidden||NAFICHA.fich())return false;semComp(true);EL('i-gal').scrollIntoView({block:'center'});return true}
+/* quem sai para pagar no telemóvel pode voltar com a página recarregada: o que já escreveu fica, só nesta janela */
+var RASC=['f-nome','f-sexo','f-nif','f-nasc','f-tel','f-email','f-morada','f-cp','f-obs'],rasc=null;
+function guardaRasc(){try{var o={};RASC.concat(['f-tipo','f-periodo','f-valor-pago','i-met']).forEach(function(i){o[i]=EL(i).value});o.man=EL('f-valor-pago').dataset.editadoManual||'';sessionStorage.setItem('rasc_'+CLUBE,JSON.stringify(o))}catch(e){}}
+function repoe(){try{rasc=JSON.parse(sessionStorage.getItem('rasc_'+CLUBE))}catch(e){} if(rasc)RASC.forEach(function(i){if(rasc[i])EL(i).value=rasc[i]}); EL('form-area').addEventListener('input',guardaRasc);EL('form-area').addEventListener('change',guardaRasc)}
+function repoeValor(){if(!rasc)return;['f-tipo','f-periodo','i-met'].forEach(function(i){if(rasc[i]&&[].some.call(EL(i).options,function(o){return o.value===rasc[i]}))EL(i).value=rasc[i]});mudouForma();atualizarValorQuota();if(rasc.man){EL('f-valor-pago').value=rasc['f-valor-pago'];EL('f-valor-pago').dataset.editadoManual='1';calcularDonativo()}}
 function feito(){var c=EL('cx-comp');c.hidden=false;c.className='cx bem';c.innerHTML='<h2>Comprovativo enviado</h2><p>A Direção confirma o pagamento e a tua quota fica em dia.</p>';EL('cx-pagar').hidden=true}
 /* a fotografia é redesenhada aqui: fica mais pequena e perde a localização e os outros dados escondidos */
 function imagem(f){return new Promise(function(ok,no){var i=new Image(),u=URL.createObjectURL(f);i.onerror=function(){URL.revokeObjectURL(u);no(new Error('Não foi possível ler este ficheiro. Usa uma fotografia ou um PDF.'))};i.onload=function(){URL.revokeObjectURL(u);var k=Math.min(1,1700/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);c.toBlob(function(b){b?ok(b):no(new Error('Não foi possível preparar a fotografia.'))},'image/jpeg',.75)};i.src=u})}
@@ -305,6 +351,7 @@ async function submeterInscricao(){
     return;
   }
 
+  if(faltaComp())return;
   var btn = document.getElementById('btn-submeter');
   btn.disabled = true; btn.textContent = 'A enviar...';
 
@@ -328,7 +375,7 @@ async function submeterInscricao(){
     p_morada: document.getElementById('f-morada').value.trim() || null,
     p_cp: cp || null,
     p_email: document.getElementById('f-email').value.trim() || null,
-    p_obs: obsFinal || null,
+    p_obs: ((obsFinal ? obsFinal + ' | ' : '') + (EL('f-pagamento').hidden ? '' : 'Pagamento indicado: ' + EL('i-met').value)).replace(/ \| $/,'') || null,
     p_aceita_email: document.getElementById('f-aceita-email').checked,
     p_aceita_sms: document.getElementById('f-aceita-sms').checked,
     p_data_nascimento: nasc,
@@ -348,7 +395,9 @@ async function submeterInscricao(){
     }
     var novoSocio = await res.json();
     var g={num:novoSocio.num,cod:novoSocio.codigo_verificacao||'',chave:novoSocio.comprovativo||'',total:valorPago,don:valorPadrao>0?Math.max(0,Math.round((valorPago-valorPadrao)*100)/100):0,em:Date.now()};
-    guardaLembra(g); sucesso(g); window.scrollTo(0,0);
+    g.met=EL('f-pagamento').hidden?'':EL('i-met').value; try{sessionStorage.removeItem('rasc_'+CLUBE)}catch(e){} guardaLembra(g);
+    var fj=NAFICHA&&!EL('f-pagamento').hidden&&NAFICHA.fich(); if(fj&&g.chave){btn.textContent='A enviar o comprovativo…';try{await envia(g,fj,g.met)}catch(e){g.falhou=true;guardaLembra(g)}}
+    sucesso(g); window.scrollTo(0,0);
   }catch(e){
     console.error(e);
     erroEl.textContent = 'Não foi possível enviar a inscrição. Tenta novamente ou contacta a associação diretamente.';
