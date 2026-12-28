@@ -1650,7 +1650,7 @@ function home(v){
   v.appendChild(A.h('div',{class:'ver',text:A.versaoFull,title:A.versaoFull}));
   if(!any)v.appendChild(A.h('div',{class:'card'},A.h('p',{class:'muted',text:'A sua conta ainda não tem áreas atribuídas. Fale com a direção.'})));
 }
-var VER='3.5.1|28/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
+var VER='3.5.2|28/12/2026'.split('|'); A.versao='v'+VER[0]; A.versaoFull='Versão '+VER[0]+' · atualizada em '+(VER[1]||'');
 (function(){
   var cur=VER[0], shown=false;
   function num(v){return String(v).split('.').map(function(x){return parseInt(x,10)||0})}
@@ -2733,7 +2733,7 @@ function viewInicio(body){
   };
   var on=all.filter(function(s){return extraMatch(s,'online')}), sd=V.filter(function(s){return !s.validade_quota&&!eOnline(s)}), vd=V.filter(function(s){return s.validade_quota});
   vd.sort(function(a,b){return a.validade_quota<b.validade_quota?1:-1}); TE.sort(function(a,b){return a.validade_quota<b.validade_quota?-1:1});
-  grupo('Inscrições online por confirmar','nov',on.sort(function(a,b){return (compPend(b)?1:0)-(compPend(a)?1:0)}),function(s){var c=compPend(s);return c&&c.ficheiro?'já enviou o comprovativo':'confirme o pagamento'},'Ver as # inscrições',{extra:'online'});
+  grupo('Inscrições online por confirmar','nov',on.sort(function(a,b){return (compPend(b)?1:0)-(compPend(a)?1:0)}),function(s){var c=compPend(s);return c&&c.ficheiro?'já enviou o comprovativo':compForma(s)==='Numerário'?'vai pagar em numerário':'ainda sem comprovativo'},'Ver as # inscrições',{extra:'online'});
   grupo('Quota vencida','ven',vd,function(s){return 'venceu a '+A.date(s.validade_quota)},'Ver os # com quota vencida',{estado:'ATIVO',sit:'VENCIDO',ord:'val'});
   grupo('Termina nos próximos 30 dias','ter',TE,function(s){return 'válida até '+A.date(s.validade_quota)},'Ver os # que terminam em breve',{estado:'ATIVO',sit:'A TERMINAR',ord:'val'});
   grupo('Sem data de quota','',sd,function(){return 'falta registar o pagamento'},'Ver os # sem data de quota',{extra:'semval'});
@@ -3489,6 +3489,9 @@ function pngCor(x,rr,logo,s,fd,fdi){
 function compsDe(s){return (S.comps||[]).filter(function(c){return c.socio_id===s.id})}
 /* o que veio da inscrição online e ainda não foi confirmado */
 function compPend(s){return compsDe(s).filter(function(c){return c.online&&!c.pagamento_id&&(c.ficheiro||Number(c.donativo)>0)})[0]||null}
+/* a inscrição online por confirmar, mesmo sem comprovativo, e a forma de pagamento que a pessoa indicou */
+function compInsc(s){return compsDe(s).filter(function(c){return c.online&&!c.pagamento_id})[0]||null}
+function compForma(s){var m=/Pagamento indicado: (MB WAY|Transferência|Multibanco|Numerário|Link de pagamento)/.exec(s.obs||'');return m&&m[1]||''}
 async function compLer(){S.comps=await A.getAll('comprovativos','order=id.desc')}
 async function compBlob(c){var r=await A.api('/storage/v1/object/authenticated/sc-comprovativos/'+c.ficheiro,{raw:true});if(!r.ok)throw new Error('Não foi possível abrir o comprovativo ('+r.status+').');return new Blob([await r.blob()],{type:/\.pdf$/.test(c.ficheiro)?'application/pdf':'image/jpeg'})}
 async function compAbre(c){
@@ -3557,11 +3560,11 @@ function pagamento(s){
   function marca(){[].forEach.call(gp.children,function(b){var on=certo&&b.dataset.k===per.value;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))})} marca();
   var val=h('input',{class:'input',type:'text',value:String(preco(s.tipo,per.value)||(s.quota!=null?s.quota:''))});
   var mt=h('select',{class:'select'}); ['','Numerário','MB WAY','Transferência','Multibanco','Link de pagamento','Cartão','Outra'].forEach(function(x){mt.appendChild(h('option',{value:x,text:x||(A.finPag.ligada()?'Escolher…':'Não indicar')}))}); var fpg=A.finPag.campo(mt);
-  var cp=A.local?null:compPend(s), cpc=!A.local&&!(cp&&cp.ficheiro)?compCampo(mt):null, dnI=cp&&Number(cp.donativo)>0?h('input',{class:'input',inputmode:'decimal',value:String(cp.donativo).replace('.',',')}):null, prim=!s.data_pagamento;
+  var cp=A.local?null:compInsc(s), cpc=!A.local&&!(cp&&cp.ficheiro)?compCampo(mt):null, dnI=cp&&Number(cp.donativo)>0?h('input',{class:'input',inputmode:'decimal',value:String(cp.donativo).replace('.',',')}):null, prim=!s.data_pagamento;
   /* o que a pessoa disse que pagou, e o dia em que enviou: não o preço da tabela nem o dia de hoje */
   if(cp&&Number(cp.valor)>0)val.value=String(cent(Number(cp.valor)-Number(cp.donativo||0))).replace('.',',');
   if(cp&&cp.enviado_em&&String(cp.enviado_em).slice(0,10)<=A.today())dp.value=String(cp.enviado_em).slice(0,10);
-  if(cp&&cp.metodo){mt.value=cp.metodo;mt.dispatchEvent(new Event('change'))}
+  var fI=cp?cp.metodo||compForma(s):''; if(fI){mt.value=fI;mt.dispatchEvent(new Event('change'))}
   var prev=h('div',{class:'s2-prev'});
   function upd(){
     prev.innerHTML=''; if(!dp.value){prev.textContent='Indique a data do pagamento.';return}
@@ -5270,8 +5273,8 @@ var T=[
   ['Posso ter um link mais curto?','Sim. O link acaba com o nome do clube, por exemplo gerirmais.com/inscricao/?dab. Em baixo, em «Nome do clube no link», escreva a sigla ou o nome e carregue em Mudar. Os cartazes já feitos com o nome antigo deixam de funcionar. O link de entrada do clube também muda.'],
   ['O que faz cada botão dessa janela?','Copiar link: para colar numa mensagem ou no site.\nAbrir: vê a página como o público a vê.\nGuardar QR: descarrega uma imagem para pôr num cartaz.'],
   ['O que acontece quando alguém se inscreve?','Aparece no Início, em «Inscrições online por confirmar», e na lista como vencido. Só fica em dia quando registarem o pagamento. Se for engano, elimine-o.'],
-  ['A pessoa vê como pagar?','Sim. Ao submeter, vê o valor, o donativo se o houver, e as formas de pagamento do clube, com botões para copiar. Só aparecem se, em Configurações → Pagamentos, tiverem o visto «Mostrar ao sócio» e o visto de baixo, «Criar a página de pagamento». A aplicação não cobra nada: a pessoa paga no banco ou no MB WAY.'],
-  ['A pessoa pode enviar logo o comprovativo?','Sim, na mesma página: uma fotografia, uma imagem do ecrã ou um PDF até 5 MB. Tem 24 horas, na mesma janela. Cada inscrição só aceita um ficheiro, que fica numa pasta privada. Só o clube o vê.'],
+  ['A pessoa vê como pagar?','Sim, na própria ficha: o valor, o donativo se o houver, e as formas de pagamento do clube, com botões para copiar. Só aparecem se, em Configurações → Pagamentos, tiverem o visto «Mostrar ao sócio» e o visto de baixo, «Criar a página de pagamento». A aplicação não cobra nada: a pessoa paga no banco ou no MB WAY.'],
+  ['A pessoa pode enviar logo o comprovativo?','Sim, na própria ficha: uma fotografia, uma imagem do ecrã ou um PDF até 5 MB, que segue com a inscrição. Se ainda não pagou, submete na mesma e envia a seguir, na mesma janela, até 24 horas depois. Cada inscrição só aceita um ficheiro, que fica numa pasta privada. Só o clube o vê.'],
   ['Como confirmo uma inscrição com comprovativo?','No Início, a pessoa aparece com «já enviou o comprovativo». Abra a ficha: a imagem está à vista. Confirme no banco, ou com o tesoureiro, que o dinheiro entrou, e carregue em «Confirmar pagamento». O valor que a pessoa indicou, o dia, a forma e o donativo já vêm preenchidos. Se o banco mostrar outro valor, corrija antes de guardar. A imagem sozinha não prova que o dinheiro chegou.'],
   ['Que tipos de sócio aparecem na ficha?','Os que tiverem visto em Configurações → Quotas e tipos → Tipos na ficha de inscrição pública. Se não houver nenhum, ninguém consegue inscrever-se.'],
   ['Alguém pode ver os sócios nessa página?','Não. A ficha só recebe dados. Não mostra nada dos sócios que já existem.']]],
